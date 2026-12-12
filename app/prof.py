@@ -1,0 +1,289 @@
+"""Stratégie du prof : ouverture des leçons, bacs, tirage des exercices, vocabulaire, devoirs et commentaire.
+
+Hyperparamètres : MAXIP (items sous 85 % au plus) et D (durée d'une séance)."""
+import json
+import random
+import time
+
+from . import exercises
+from .course import (CREA_SIDS, FOCUS_SIDS, ITEM_ORDER, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB, VOCAB_BY_ID,
+                     sentence_items)
+from .db import dumps
+from .tracking import (S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_SATISFAISANT, bin_of, recall, update)
+
+MAXIP = 6
+D_SECONDS = 30 * 60
+W_INSUFFISANT, W_SATISFAISANT = 2, 1
+P_CREATION = 2 / 3
+N_VOCAB_RECENT, N_VOCAB_RANDOM = 5, 5
+
+
+# ---------- horloge (décalage de développement par élève) ----------
+def now(conn, uid):
+    off = conn.execute("SELECT clock_offset_days FROM users WHERE id = ?", (uid,)).fetchone()[0]
+    return time.time() + off * 86400
+
+
+# ---------- état ----------
+def states(conn, uid):
+    return {r["item_id"]: dict(r) for r in conn.execute("SELECT * FROM item_state WHERE user_id = ?", (uid,))}
+
+
+def r_of(st, t):
+    return recall(st["m"], st["s"], st["last_at"], t)
+
+
+def last_lesson(conn, uid):
+    return conn.execute("SELECT last_lesson FROM users WHERE id = ?", (uid,)).fetchone()[0]
+
+
+def below_count(sts, t):
+    return sum(1 for st in sts.values() if r_of(st, t) < SEUIL_MAITRISE)
+
+
+def lessons_to_add(cur, below):
+    """Leçons que le prof peut ajouter, dans l'ordre, tant que le nombre d'items sous 85 % reste <= MAXIP.
+    Démarrage à froid (aucune leçon) : la leçon 0.01 est ajoutée d'office."""
+    out = []
+    if cur < 0:
+        out.append(0)
+        below += len(NEW_ITEMS[0])
+        cur = 0
+    while cur + 1 < len(LESSONS) and below + len(NEW_ITEMS[cur + 1]) <= MAXIP:
+        cur += 1
+        below += len(NEW_ITEMS[cur])
+        out.append(cur)
+    return out
+
+
+def add_lessons(conn, uid, t, session_id):
+    sts = states(conn, uid)
+    add = lessons_to_add(last_lesson(conn, uid), below_count(sts, t))
+    for li in add:
+        conn.execute("INSERT OR IGNORE INTO user_lessons VALUES (?, ?, ?, ?)", (uid, li, t, session_id))
+        for it in NEW_ITEMS[li]:
+            conn.execute("INSERT OR IGNORE INTO item_state (user_id, item_id, m, s, last_at, added_at) "
+                         "VALUES (?, ?, ?, ?, NULL, ?)", (uid, it, M_INITIAL, S_INITIAL, t))
+    if add:
+        conn.execute("UPDATE users SET last_lesson = ? WHERE id = ?", (add[-1], uid))
+    return [LESSONS[i] for i in add]
+
+
+def summary(conn, uid):
+    t = now(conn, uid)
+    sts = states(conn, uid)
+    items = []
+    for it in ITEM_ORDER:
+        if it not in sts:
+            continue
+        st = sts[it]
+        r = r_of(st, t)
+        items.append({"id": it, "r": r, "bin": bin_of(r), "m": st["m"], "s": st["s"], "last_at": st["last_at"],
+                      "n_eval": st["n_eval"], "added_at": st["added_at"]})
+    bins = {"insuffisant": 0, "satisfaisant": 0, "maitrise": 0}
+    for x in items:
+        bins[x["bin"]] += 1
+    ll = last_lesson(conn, uid)
+    v = conn.execute("SELECT COUNT(*), SUM(success) FROM vocab_questions WHERE user_id = ? AND success IS NOT NULL",
+                     (uid,)).fetchone()
+    return {"now": t, "items": items, "bins": bins, "last_lesson": LESSONS[ll] if ll >= 0 else None,
+            "n_lessons": ll + 1, "vocab": {"n": v[0], "ok": v[1] or 0, "score": (v[1] or 0) / v[0] if v[0] else None}}
+
+
+# ---------- séance ----------
+def active_session(conn, uid):
+    return conn.execute("SELECT * FROM sessions WHERE user_id = ? AND status != 'done' ORDER BY id DESC LIMIT 1",
+                        (uid,)).fetchone()
+
+
+def start(conn, uid):
+    t = now(conn, uid)
+    cur = active_session(conn, uid)
+    if cur:
+        if cur["status"] == "main" and t - cur["started_at"] < cur["duration"]:
+            return cur["id"], False
+        if cur["status"] == "vocab" and t - cur["started_at"] < cur["duration"] + 3600:
+            return cur["id"], False
+        close(conn, uid, cur["id"], interrupted=cur["status"] == "main")
+    sid = conn.execute("INSERT INTO sessions (user_id, started_at, status, duration) VALUES (?, ?, 'main', ?)",
+                       (uid, t, D_SECONDS)).lastrowid
+    added = add_lessons(conn, uid, t, sid)
+    sts = states(conn, uid)
+    r_start = {it: r_of(st, t) for it, st in sts.items()}
+    pool = {it: bin_of(r) for it, r in r_start.items() if bin_of(r) != "maitrise"}
+    conn.execute("UPDATE sessions SET lessons_added = ?, r_start = ?, pool = ? WHERE id = ?",
+                 (dumps(added), dumps(r_start), dumps(pool), sid))
+    return sid, True
+
+
+def session_view(conn, uid, sid):
+    s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
+    t = now(conn, uid)
+    ex = conn.execute("SELECT result FROM exercises WHERE session_id = ? AND result IS NOT NULL", (sid,)).fetchall()
+    pool = json.loads(s["pool"])
+    return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
+            "remaining": max(0.0, s["duration"] - (t - s["started_at"])),
+            "lessons_added": json.loads(s["lessons_added"]),
+            "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 - r[0] for r in ex),
+            "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
+                     "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant")}}
+
+
+def pending_exercise(conn, sid):
+    return conn.execute("SELECT * FROM exercises WHERE session_id = ? AND result IS NULL ORDER BY id DESC LIMIT 1",
+                        (sid,)).fetchone()
+
+
+def pick_exercise(conn, uid, sid, rng=random):
+    """Tire un item du pool (insuffisant : poids 2, satisfaisant : poids 1, avec remise), puis le type d'exercice
+    (insuffisant : focus ; satisfaisant : création 2/3 si l'item en a, sinon focus) et une phrase d'une leçon ouverte,
+    pas encore vue dans la séance. Un item sans exercice disponible est retiré du tirage."""
+    s = conn.execute("SELECT * FROM sessions WHERE id = ?", (sid,)).fetchone()
+    pool = dict(json.loads(s["pool"]))
+    ll = last_lesson(conn, uid)
+    used = {r[0] for r in conn.execute("SELECT sentence_id FROM exercises WHERE session_id = ?", (sid,))}
+    ok_lesson = lambda x: LI[SENTENCES[x]["l"]] <= ll
+    while pool:
+        ids = list(pool)
+        it = rng.choices(ids, weights=[W_INSUFFISANT if pool[i] == "insuffisant" else W_SATISFAISANT for i in ids])[0]
+        crea = [x for x in CREA_SIDS[it] if ok_lesson(x)]
+        foc = [x for x in FOCUS_SIDS[it] if ok_lesson(x)]
+        kind = "creation" if pool[it] == "satisfaisant" and crea and rng.random() < P_CREATION else "focus"
+        cands = crea if kind == "creation" else foc
+        if not cands:
+            del pool[it]
+            continue
+        fresh = [x for x in cands if x not in used] or cands
+        sent = rng.choice(fresh)
+        ex = (exercises.creation if kind == "creation" else exercises.focus)(sent, it, rng)
+        ex["item"] = it
+        ex["bin"] = pool[it]
+        ex["annex"] = [x for x in sentence_items(sent) if x != it]
+        eid = conn.execute("INSERT INTO exercises (session_id, user_id, created_at, item_id, kind, sentence_id, "
+                           "payload) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                           (sid, uid, now(conn, uid), it, kind, sent, dumps(ex))).lastrowid
+        return eid
+    return None
+
+
+def evaluate(conn, uid, item, success, kind, target, sid, eid, t):
+    st = conn.execute("SELECT * FROM item_state WHERE user_id = ? AND item_id = ?", (uid, item)).fetchone()
+    if not st:  # item hors de la liste (ne devrait pas arriver : les phrases sont des leçons ouvertes)
+        return
+    m, s = update(st["m"], st["s"], st["last_at"], success, t)
+    conn.execute("UPDATE item_state SET m = ?, s = ?, last_at = ?, n_eval = n_eval + 1 "
+                 "WHERE user_id = ? AND item_id = ?",
+                 (m, s, t, uid, item))
+    conn.execute("INSERT INTO evaluations (user_id, item_id, session_id, exercise_id, at, success, kind, target, m, s) "
+                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                 (uid, item, sid, eid, t, int(success), kind, int(target), m, s))
+
+
+def answer(conn, uid, sid, eid, success):
+    """Réussite : tous les items couverts par l'exercice (création) reçoivent une évaluation positive ; échec : seul
+    l'item ciblé reçoit un échec."""
+    ex = conn.execute("SELECT * FROM exercises WHERE id = ? AND session_id = ? AND user_id = ?",
+                      (eid, sid, uid)).fetchone()
+    if not ex or ex["result"] is not None:
+        return
+    t = now(conn, uid)
+    p = json.loads(ex["payload"])
+    conn.execute("UPDATE exercises SET result = ?, answered_at = ? WHERE id = ?", (int(success), t, eid))
+    evaluate(conn, uid, ex["item_id"], success, ex["kind"], True, sid, eid, t)
+    if success and ex["kind"] == "creation":
+        for it in p.get("covered", []):
+            if it != ex["item_id"]:
+                evaluate(conn, uid, it, True, ex["kind"], False, sid, eid, t)
+
+
+def item_session_counts(conn, sid, item):
+    r = conn.execute("SELECT COUNT(*), SUM(success) FROM evaluations WHERE session_id = ? AND item_id = ?",
+                     (sid, item)).fetchone()
+    return {"ok": r[1] or 0, "ko": r[0] - (r[1] or 0)}
+
+
+# ---------- vocabulaire ----------
+def draw_vocab(conn, uid, sid, rng=random):
+    ll = last_lesson(conn, uid)
+    pool = [v for v in VOCAB if LI[v["lesson"]] <= ll]
+    chosen = []
+    cand = pool[:]
+    for _ in range(min(N_VOCAB_RECENT, len(cand))):  # pondéré par la récence : poids = rang de la leçon (1 = 0.01)
+        v = rng.choices(cand, weights=[LI[x["lesson"]] + 1 for x in cand])[0]
+        chosen.append((v, "recence"))
+        cand.remove(v)
+    for v in rng.sample(cand, min(N_VOCAB_RANDOM, len(cand))):
+        chosen.append((v, "hasard"))
+    for v, d in chosen:
+        conn.execute("INSERT INTO vocab_questions (user_id, session_id, element_id, draw) VALUES (?, ?, ?, ?)",
+                     (uid, sid, v["id"], d))
+
+
+def end_main(conn, uid, sid):
+    s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
+    if s["status"] == "main":
+        # l'exercice affiché sans réponse est abandonné
+        conn.execute("DELETE FROM exercises WHERE session_id = ? AND result IS NULL", (sid,))
+        conn.execute("UPDATE sessions SET status = 'vocab' WHERE id = ?", (sid,))
+        draw_vocab(conn, uid, sid)
+
+
+def vocab_list(conn, sid):
+    out = []
+    for r in conn.execute("SELECT * FROM vocab_questions WHERE session_id = ? ORDER BY id", (sid,)):
+        v = VOCAB_BY_ID[r["element_id"]]
+        out.append({"id": r["id"], "fr": v["fr"], "he": v["he"], "lesson": v["lesson"], "draw": r["draw"],
+                    "success": r["success"]})
+    return out
+
+
+def vocab_answer(conn, uid, sid, qid, success):
+    conn.execute("UPDATE vocab_questions SET success = ?, answered_at = ? "
+                 "WHERE id = ? AND session_id = ? AND user_id = ?",
+                 (int(success), now(conn, uid), qid, sid, uid))
+
+
+# ---------- fin de séance ----------
+def recap(conn, sid):
+    rows = conn.execute("SELECT item_id, SUM(success) ok, COUNT(*) n, SUM(target) nt FROM evaluations "
+                        "WHERE session_id = ? GROUP BY item_id", (sid,)).fetchall()
+    out = [{"id": r["item_id"], "ok": r["ok"], "ko": r["n"] - r["ok"], "targeted": r["nt"]} for r in rows]
+    out.sort(key=lambda x: ITEM_ORDER.index(x["id"]))
+    return out
+
+
+def close(conn, uid, sid, interrupted=False):
+    s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
+    if s["status"] == "done":
+        return
+    t = now(conn, uid)
+    conn.execute("DELETE FROM exercises WHERE session_id = ? AND result IS NULL", (sid,))
+    conn.execute("UPDATE sessions SET status = 'done', ended_at = ?, interrupted = ? WHERE id = ?",
+                 (min(t, s["started_at"] + s["duration"]) if interrupted else t, int(interrupted), sid))
+    sts = states(conn, uid)
+    # Devoirs : fiches des items sous 65 %, et des items des leçons que le prof s'apprête à ajouter (places libres)
+    weak = [it for it in ITEM_ORDER if it in sts and r_of(sts[it], t) < SEUIL_SATISFAISANT]
+    nxt = lessons_to_add(last_lesson(conn, uid), below_count(sts, t))
+    new = [(LESSONS[li], it) for li in nxt for it in NEW_ITEMS[li]]
+    devoirs = [{"item": it, "raison": "insuffisant"} for it in weak] + \
+              [{"item": it, "raison": "nouveau", "lesson": l} for l, it in new]
+    if devoirs:
+        conn.execute("INSERT INTO messages (user_id, session_id, at, kind, title, body) "
+                     "VALUES (?, ?, ?, 'devoir', ?, ?)",
+                     (uid, sid, t, f"Fiches à lire avant la prochaine séance ({len(devoirs)})", dumps(devoirs)))
+    # Commentaire du prof (généré à partir des résultats)
+    rc = recap(conn, sid)
+    r_start = json.loads(s["r_start"])
+    n_ex = conn.execute("SELECT COUNT(*), SUM(result) FROM exercises WHERE session_id = ?", (sid,)).fetchone()
+    up = [(it, r_start.get(it, 0), r_of(sts[it], t)) for it in (x["id"] for x in rc) if it in sts]
+    progres = sorted([x for x in up if x[2] - x[1] > 0.005], key=lambda x: x[1] - x[2])[:5]
+    vq = conn.execute("SELECT COUNT(*), SUM(success) FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL",
+                      (sid,)).fetchone()
+    body = {"exercices": n_ex[0], "reussites": n_ex[1] or 0, "interrompue": bool(interrupted),
+            "lecons": json.loads(s["lessons_added"]),
+            "progres": [{"item": a, "avant": b, "apres": c} for a, b, c in progres],
+            "difficultes": weak[:8], "vocab": {"n": vq[0], "ok": vq[1] or 0},
+            "prochaines": [LESSONS[li] for li in nxt]}
+    conn.execute("INSERT INTO messages (user_id, session_id, at, kind, title, body) "
+                 "VALUES (?, ?, ?, 'commentaire', ?, ?)",
+                 (uid, sid, t, "Commentaire du prof sur la séance", dumps(body)))

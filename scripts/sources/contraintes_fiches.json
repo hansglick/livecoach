@@ -1,0 +1,1639 @@
+{
+ "conjugaison:paal:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:paal:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "declinaison:ל": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:0.19": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "conjugaison:paal:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:piel:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:0.14": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le complément d'objet direct défini",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:0.16": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le superlatif",
+    "variante": "Utilise le mot הכי",
+    "schema": 1
+   }
+  ]
+ },
+ "conjugaison:hifil:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:0.38a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le comparatif de supériorité",
+    "variante": "Utilise le mot יותר",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise le comparatif d'infériorité",
+    "variante": "Utilise le mot פחות",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise le comparatif d'égalité",
+    "variante": "Utilise le mot כמו",
+    "schema": 3
+   }
+  ],
+  "manuel": true
+ },
+ "concept:0.44": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime l'idée selon laquelle quelqu'un perçoit quelqu'un en train de faire quelque chose",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "declinaison:אל": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:1.11b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « pendant » pour exprimer une durée",
+    "variante": "Utilise le mot במשך",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « pendant » pour situer une action lors d'une activité",
+    "variante": "Utilise ב־ ou בזמן",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "conjugaison:hitpael:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:1.19": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un participe adjectif pour décrire un état au présent",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une action subie au passé",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.20": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime quelque chose qui provoque la douleur",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.23": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le verbe « pouvoir » au passé",
+    "variante": "Utilise le mot יכול",
+    "schema": 1
+   }
+  ]
+ },
+ "conjugaison:nifal:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "declinaison:כמו": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "conjugaison:nifal:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:hifil:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:hitpael:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:piel:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:nifal:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:2.26": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise une relative, ex. : ce DONT je t'ai parlé",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.32": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un complément d'objet direct réfléchi, ex. : tu t'entends ?",
+    "variante": "Utilise le mot עצם",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "conjugaison:hifil:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:pual:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:pual:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:pual:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:houfal:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:houfal:present": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps présent",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:2.44": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Oppose deux idées avec « mais »",
+    "variante": "Utilise le mot אבל",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une cause avec une proposition",
+    "variante": "Utilise le mot כי",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime une cause avec un groupe nominal",
+    "variante": "Utilise le mot בגלל",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime un but avec un infinitif",
+    "variante": "Utilise le mot כדי",
+    "schema": 4
+   }
+  ]
+ },
+ "concept:3.03a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « partager » au sens d’utiliser en commun",
+    "variante": "Utilise le mot לחלוק + עם",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « partager » au sens de diviser en parts",
+    "variante": "Utilise le mot לחלק + ל־",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise « partager » au sens de communiquer quelque chose à quelqu’un",
+    "variante": "Utilise le mot לשתף + ב־",
+    "schema": 3
+   }
+  ]
+ },
+ "conjugaison:piel:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:imperatif": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps impératif",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:passe_futur": {
+  "categorie": "ignored",
+  "contraintes": [],
+  "manuel": true
+ },
+ "conjugaison:hitpael:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:houfal:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le temps passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:0.07": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un verbe de mouvement avec la préposition de destination",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:0.11": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « ensuite » pour enchaîner des actions",
+    "variante": "Utilise l'expression israélienne אחר כך",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « après » comme préposition de temps",
+    "variante": "Utilise le mot אחרי",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise la locution de subordination temporelle « après que »",
+    "variante": "Utilise l'expression israélienne אחרי ש",
+    "schema": 3
+   }
+  ]
+ },
+ "interrogatif": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:0.17": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime un besoin ou une nécessité personnelle au présent",
+    "variante": "Utilise le mot צריך",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une possibilité personnelle au présent",
+    "variante": "Utilise le mot יכול",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:0.23": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime l'âge d'une personne masculine",
+    "variante": "Utilise le mot בן",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime l'âge d'une personne féminine",
+    "variante": "Utilise le mot בת",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime l'âge d'un groupe masculin",
+    "variante": "Utilise le mot בני",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime l'âge d'un groupe féminin",
+    "variante": "Utilise le mot בנות",
+    "schema": 4
+   }
+  ]
+ },
+ "declinaison:של": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:0.28": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime la totalité d'un groupe avec « tous »",
+    "variante": "Utilise le mot כל",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime la distribution avec « chaque »",
+    "variante": "Utilise le mot כל",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:0.29": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise une smikhut au masculin singulier",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise une smikhut au féminin singulier",
+    "variante": null,
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise une smikhut au masculin pluriel",
+    "variante": null,
+    "schema": 3
+   },
+   {
+    "consigne": "Utilise une smikhut au féminin pluriel",
+    "variante": null,
+    "schema": 4
+   },
+   {
+    "consigne": "Utilise une smikhut définie",
+    "variante": null,
+    "schema": 5
+   }
+  ]
+ },
+ "concept:0.30": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « pour » pour désigner un bénéficiaire",
+    "variante": "Utilise le mot בשביל",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « pour » pour exprimer un but",
+    "variante": "Utilise le mot כדי",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:0.31": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un nombre ordinal au masculin singulier",
+    "variante": null,
+    "schema": null
+   },
+   {
+    "consigne": "Utilise un nombre ordinal au féminin singulier",
+    "variante": null,
+    "schema": null
+   },
+   {
+    "consigne": "Utilise un nombre ordinal au masculin pluriel",
+    "variante": null,
+    "schema": null
+   },
+   {
+    "consigne": "Utilise un nombre ordinal au féminin pluriel",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "concept:0.32": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise la forme duale d'un mot",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:0.33a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « quelque chose » pour une chose indéfinie",
+    "variante": "Utilise le mot משהו",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « quelqu’un » pour une personne masculine",
+    "variante": "Utilise le mot מישהו",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise « quelqu’un » pour une personne féminine",
+    "variante": "Utilise le mot מישהי",
+    "schema": 3
+   }
+  ]
+ },
+ "concept:0.33b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une possibilité de façon impersonnelle",
+    "variante": "Utilise le mot אפשר",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une impossibilité de façon impersonnelle",
+    "variante": "Utilise l'expression israélienne אי אפשר",
+    "schema": 2
+   }
+  ]
+ },
+ "declinaison:את": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:0.37": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise la formule déclinable pour demander des nouvelles de quelqu'un",
+    "variante": "Utilise l'expression israélienne מה שלום… ?",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:0.38b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime un excès d’action",
+    "variante": "Utilise l'expression israélienne יותר מדי",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime un excès de qualité",
+    "variante": "Utilise le mot מדי",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:0.39": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression « près de »",
+    "variante": "Utilise l'expression israélienne קרוב ל",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise l'expression « loin de »",
+    "variante": "Utilise l'expression israélienne רחוק מ",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:0.40b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « demander » au sens de poser une question",
+    "variante": "Utilise le mot לשאול",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « demander » au sens de solliciter un objet, une faveur ou un service",
+    "variante": "Utilise le mot לבקש + מ־",
+    "schema": 2
+   }
+  ]
+ },
+ "declinaison:מ": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:0.41": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression commune pour « demander quelque chose » poliment",
+    "variante": "Utilise l'expression israélienne אפשר לקבל",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:0.42a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « encore » au sens d'un ajout de quantité",
+    "variante": "Utilise le mot עוד",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « toujours » au sens d'une situation qui continue",
+    "variante": "Utilise le mot עדיין",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise « toujours » au sens d'une habitude",
+    "variante": "Utilise le mot תמיד",
+    "schema": 3
+   }
+  ]
+ },
+ "concept:0.42b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression idiomatique pour donner un conseil à quelqu'un",
+    "variante": "Utilise le mot כדאי + ל־",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "declinaison:עם": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:0.48": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « jamais » avec un verbe pour une action jamais réalisée",
+    "variante": "Utilise l'expression israélienne אף פעם",
+    "schema": null
+   },
+   {
+    "consigne": "Utilise « rien » comme un pronom indéfini dans la négation d'une action",
+    "variante": "Utilise le mot כלום",
+    "schema": null
+   },
+   {
+    "consigne": "Utilise « rien » comme un pronom indéfini dans la négation d'une existence",
+    "variante": "Utilise l'expression israélienne שום דבר",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.01": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « libre » au sens de la disponibilité d'une personne",
+    "variante": "Utilise le mot פנוי",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « occupé » au sens de déjà pris",
+    "variante": "Utilise le mot תפוס",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise « occupé » au sens d'absorbé par une activité",
+    "variante": "Utilise le mot עסוק + ב־",
+    "schema": 3
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.02": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un participe passé",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.04": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime le risque d'un événement indésirable",
+    "variante": "Utilise le mot עלול + infinitif",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:1.07": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « se souvenir » au sens d’un souvenir conservé en mémoire",
+    "variante": "Utilise le mot לזכור",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « rappeler » au sens d’un rappel à autrui",
+    "variante": "Utilise le mot להזכיר + ל־",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise « se souvenir » au sens d’un souvenir qui revient",
+    "variante": "Utilise le mot להיזכר + ב־",
+    "schema": 3
+   }
+  ]
+ },
+ "concept:1.08": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime la possession au passé ou au futur avec un possédé masculin singulier",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime la possession au passé ou au futur avec un possédé féminin singulier",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.09": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une obligation passée",
+    "variante": "Utilise la combinaison להיות (au passé) + צריך + infinitif",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime le regret de ne pas avoir fait quelque chose",
+    "variante": "Utilise la combinaison להיות (au passé) + צריך + infinitif",
+    "schema": 2
+   }
+  ],
+  "manuel": true
+ },
+ "declinaison:אצל": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:על": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:1.17": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « il y a » pour situer un fait passé",
+    "variante": "Utilise le mot לפני",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime « depuis » au sens d'une durée toujours en cours",
+    "variante": "Utilise le mot כבר",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime « depuis » au sens d'un événement servant de point de départ",
+    "variante": "Utilise le mot מאז",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime « depuis » au sens d'une année servant de point de départ",
+    "variante": null,
+    "schema": 4
+   }
+  ]
+ },
+ "concept:1.21a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime l'action d'examiner (dans le contexte médical) à la forme active",
+    "variante": "Utilise le mot לבדוק",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime le fait de se faire examiner (dans le contexte médical)",
+    "variante": "Utilise le mot להיבדק",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime l'état résultant d'un examen (dans le contexte médical) terminé",
+    "variante": "Utilise le mot בדוק",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.21b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le verbe « supporter » au sens de tolérer quelque chose",
+    "variante": "Utilise le mot לסבול",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise l'expression « souffrir de quelque chose »",
+    "variante": "Utilise l'expression israélienne לסבול מ",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.22": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Indique un horaire jusqu’à la demie",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Indique un horaire après la demie",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.24": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime la lassitude à l'égard de quelqu'un ou de quelque chose",
+    "variante": "Utilise le mot נמאס + ל־",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime la lassitude liée à une action",
+    "variante": "Utilise le mot נמאס + ל־",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.27a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime le fait de ne pas réussir à faire quelque chose",
+    "variante": "Utilise le mot להצליח + infinitif",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:1.27b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Annonce un délai maximal",
+    "variante": "Utilise le mot תוך",
+    "schema": 1
+   }
+  ]
+ },
+ "declinaison:ב": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:בגלל": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:בשביל": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:מול": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:על יד": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:נגד": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:אחרי": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:בין": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:בלי": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:לפני": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "declinaison:מאחורי": {
+  "categorie": "ignored",
+  "contraintes": []
+ },
+ "concept:1.30": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise la tournure « être censé faire quelque chose »",
+    "variante": "Utilise le mot אמור + infinitif",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:1.31": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le conditionnel composé",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.32": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise une couleur comme adjectif",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.34a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime de qui ou de quoi dépend une situation",
+    "variante": "Utilise le mot תלוי + ב־",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:1.34b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime un prix par unité de temps",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une fréquence ou une quantité par unité de temps",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:1.35": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « le même » au sens d’une identité",
+    "variante": "Utilise le mot אותו",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:1.36b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression commune qui permet de dire que « quelque chose va bien à quelqu'un »",
+    "variante": "Utilise le mot מתאים + ל־",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.40": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le suffixe de direction dans un mot",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:1.41": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime « ne plus » au sens de la fin d’un état",
+    "variante": "Utilise l'expression israélienne כבר לא",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime l’arrêt d’un mouvement",
+    "variante": "Utilise le mot לעצור",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime l’arrêt d’une activité",
+    "variante": "Utilise le mot להפסיק",
+    "schema": 4
+   }
+  ]
+ },
+ "concept:1.43": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une position à l’extérieur",
+    "variante": "Utilise le mot בחוץ",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une position à l’intérieur",
+    "variante": "Utilise le mot בפנים",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime une direction vers l’extérieur",
+    "variante": "Utilise le mot החוצה",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime une direction vers l’intérieur",
+    "variante": "Utilise le mot פנימה",
+    "schema": 4
+   }
+  ]
+ },
+ "concept:2.05a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une négation au futur",
+    "variante": "Utilise le mot לא",
+    "schema": 1
+   },
+   {
+    "consigne": "Formule une consigne négative",
+    "variante": "Utilise le mot אל",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.05b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime le manque de quelque chose à quelqu'un",
+    "variante": "Utilise le mot חסר + ל־",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.06a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime l'idée de la possession au futur",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.11": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Désigne un groupe de personnes pronominalement (nous trois, vous deux…)",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.12": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le pronom de possession, c'est-à-dire le suffixe possessif accroché au nom",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.13b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le verbe « dire »",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.17a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « finalement » au sens du résultat d’une situation",
+    "variante": "Utilise le mot בסוף",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « enfin » au sens de la fin d’une attente",
+    "variante": "Utilise l'expression israélienne סוף סוף",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.17b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « pays » au sens d’État politique ou institutionnel",
+    "variante": "Utilise le mot מדינה",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « pays » au sens géographique",
+    "variante": "Utilise le mot ארץ",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.17c": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression « rendre un service à quelqu'un »",
+    "variante": "Utilise l'expression israélienne לעשות טובה + ל־",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:2.19": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime qu’une quantité suffit",
+    "variante": "Utilise le mot להספיק + ל־",
+    "schema": null
+   },
+   {
+    "consigne": "Exprime le fait d’avoir le temps d’accomplir une action",
+    "variante": "Utilise le mot להספיק",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:2.21a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une véritable obligation de faire quelque chose",
+    "variante": "Utilise le mot חייב",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.21b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « personne ne » comme sujet négatif d'un verbe",
+    "variante": "Utilise l'expression israélienne אף אחד לא",
+    "schema": 2
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.22": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression « plaire à quelqu'un »",
+    "variante": "Utilise l'expression israélienne למצוא חן בעיני",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:2.25a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une possibilité plutôt positive",
+    "variante": "Utilise le mot עשוי",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une action attendue",
+    "variante": "Utilise le mot אמור",
+    "schema": 2
+   },
+   {
+    "consigne": "Exprime une possibilité négative",
+    "variante": "Utilise le mot עלול",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime une possibilité neutre",
+    "variante": "Utilise le mot יכול",
+    "schema": 4
+   }
+  ]
+ },
+ "concept:2.25c": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime la réciprocité, c'est-à-dire « l'un l'autre »",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.29b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une cause positive avec « grâce à » suivi d’un nom",
+    "variante": "Utilise le mot בזכות",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une cause positive avec « grâce à » et un pronom personnel",
+    "variante": "Utilise le mot בזכות",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.33": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise une construction corrélative de proportion, ex. : plus tu [verbe A conjugué], plus tu [verbe B conjugué]",
+    "variante": "Utilise l'expression israélienne ככל ש... ככה",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.34": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime la convenance d'une action pour quelqu'un",
+    "variante": "Utilise l'expression israélienne נוח ל",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime le confort de quelque chose pour quelqu'un",
+    "variante": "Utilise l'expression israélienne נוח ל",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.37": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un nom d'action construit d'après un verbe",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.41": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « tout en » pour deux actions parallèles d'un même sujet",
+    "variante": "Utilise l'expression israélienne תוך כדי",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « pendant que » pour des actions de sujets différents",
+    "variante": "Utilise l'expression israélienne בזמן ש",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise l'expression « en même temps »",
+    "variante": "Utilise l'expression israélienne באותו זמן",
+    "schema": 3
+   },
+   {
+    "consigne": "Utilise « quand » au sens d'un enchaînement d'actions",
+    "variante": null,
+    "schema": 4
+   }
+  ]
+ },
+ "concept:2.42": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « devenir » avec un adjectif",
+    "variante": "Utilise le mot נהיה",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « devenir » avec un nom",
+    "variante": "Utilise l'expression israélienne להפוך ל",
+    "schema": 2
+   }
+  ]
+ },
+ "concept:2.43": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime le fait qu'une action est causée par quelqu'un",
+    "variante": "Utilise le mot לגרום + ל־",
+    "schema": null
+   },
+   {
+    "consigne": "Attribue une faute à quelqu'un",
+    "variante": "Utilise le mot אשמה",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.45": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime une envie de quelque chose",
+    "variante": "Utilise l'expression israélienne לבוא ל",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une envie naissante",
+    "variante": "Utilise l'expression israélienne להתחשק + ל־",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime une absence d'envie de faire quelque chose",
+    "variante": "Utilise l'expression israélienne לא בא ל",
+    "schema": 4
+   }
+  ],
+  "manuel": true
+ },
+ "concept:2.47a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression \"se perdre\" au sens de ne plus savoir où l'on est",
+    "variante": "Utilise l'expression israélienne ללכת לאיבוד",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:2.47b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise l'expression « pousser un soupir de soulagement »",
+    "variante": "Utilise l'expression israélienne לנשום לרווחה",
+    "schema": 1
+   }
+  ]
+ },
+ "concept:3.06b": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le mot « la plupart » dans sa forme de base",
+    "variante": "Utilise le mot רוב",
+    "schema": null
+   },
+   {
+    "consigne": "Utilise le mot « la plupart » dans une forme déclinée",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:3.07": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise la forme active",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise la forme pronominale",
+    "variante": null,
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise le participe passif",
+    "variante": null,
+    "schema": 3
+   }
+  ]
+ },
+ "concept:4.02": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise une relative dans un registre courant",
+    "variante": null,
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise une relative dans un registre soutenu",
+    "variante": null,
+    "schema": 2
+   }
+  ]
+ },
+ "concept:4.03a": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise « juste » pour minimiser",
+    "variante": "Utilise le mot כולה",
+    "schema": 1
+   },
+   {
+    "consigne": "Utilise « pile » pour marquer une correspondance exacte",
+    "variante": "Utilise le mot בול",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise l’exclamation « quelle histoire » pour exprimer l’étonnement",
+    "variante": "Utilise l'expression israélienne איזה קטע",
+    "schema": 3
+   },
+   {
+    "consigne": "Utilise l’exclamation « qu’est-ce qu’on a ri » pour exprimer l’amusement",
+    "variante": "Utilise l'expression israélienne איזה קטעים",
+    "schema": 4
+   }
+  ]
+ },
+ "concept:4.04": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise un verbe résultant d'une racine secondaire augmentée",
+    "variante": null,
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:4.05": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le préfixe adéquat pour exprimer le sens contraire d'un mot",
+    "variante": "Utilise le mot אי",
+    "schema": null
+   }
+  ],
+  "manuel": true
+ },
+ "concept:4.08": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Exprime un engagement volontaire",
+    "variante": "Utilise le mot להתחייב + ל־",
+    "schema": 1
+   },
+   {
+    "consigne": "Exprime une obligation imposée à quelqu'un",
+    "variante": "Utilise le mot לחייב",
+    "schema": 2
+   },
+   {
+    "consigne": "Utilise l'expression « sans engagement »",
+    "variante": "Utilise l'expression israélienne ללא התחייבות",
+    "schema": 3
+   },
+   {
+    "consigne": "Exprime un état d'obligation",
+    "variante": "Utilise le mot מחויב + ל־",
+    "schema": 4
+   }
+  ]
+ },
+ "concept:4.09": {
+  "categorie": "no conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le préfixe de sens « sous- » ou « sub- »",
+    "variante": "Utilise le mot תת",
+    "schema": 2
+   }
+  ],
+  "manuel": true
+ },
+ "conjugaison:lihyot:passe": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le verbe être au passé",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ },
+ "conjugaison:lihyot:futur": {
+  "categorie": "conjugaison",
+  "contraintes": [
+   {
+    "consigne": "Utilise le verbe être au futur",
+    "variante": null,
+    "schema": null
+   }
+  ]
+ }
+}

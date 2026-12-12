@@ -1,0 +1,18 @@
+services:
+  - name: prof-hebreu
+    type: web
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # Le disque d'un service Render est effacé à chaque déploiement : la base SQLite (comptes, historiques)
+    # vit sur un disque monté.
+    disk:
+      name: prof-hebreu-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /var/data/prof.sqlite3
+      # Horloge simulée (boutons +1 j, +7 j, +30 j) : 1 pour l'activer en ligne, 0 pour la masquer.
+      - key: DEV_TOOLS
+        value: "1"

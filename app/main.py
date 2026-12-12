@@ -1,0 +1,220 @@
+"""API du prof d'hébreu et pages statiques (web/)."""
+import hashlib
+import json
+import os
+import re
+import secrets
+import time
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import db, prof, tracking
+from .course import ITEMS, LESSONS
+
+ROOT = db.ROOT
+WEB = os.path.join(ROOT, "web")
+# Outils de développement (horloge simulée) : actifs en local, sur Render seulement avec DEV_TOOLS=1.
+DEV = os.environ.get("DEV_TOOLS", "0" if os.environ.get("RENDER") else "1") == "1"
+
+app = FastAPI(title="Prof d'hébreu")
+db.init()
+
+
+def conn():
+    c = db.connect()
+    try:
+        yield c
+        c.commit()
+    finally:
+        c.close()
+
+
+def hash_pin(pin, salt):
+    return hashlib.pbkdf2_hmac("sha256", pin.encode(), bytes.fromhex(salt), 100_000).hex()
+
+
+def user_id(authorization: str = Header(default=""), c=Depends(conn)):
+    tok = authorization.removeprefix("Bearer ").strip()
+    r = c.execute("SELECT user_id FROM tokens WHERE token = ?", (tok,)).fetchone() if tok else None
+    if not r:
+        raise HTTPException(401, "Non connecté")
+    return r[0]
+
+
+class Cred(BaseModel):
+    pseudo: str
+    pin: str
+
+
+def check(cred):
+    p = cred.pseudo.strip()
+    if not p or len(p) > 40:
+        raise HTTPException(400, "Identifiant invalide")
+    if not re.fullmatch(r"\d{4}", cred.pin):
+        raise HTTPException(400, "Le code PIN doit comporter 4 chiffres")
+    return p
+
+
+def new_token(c, uid):
+    tok = secrets.token_urlsafe(32)
+    c.execute("INSERT INTO tokens VALUES (?, ?, ?)", (tok, uid, time.time()))
+    return tok
+
+
+@app.post("/api/register")
+def register(cred: Cred, c=Depends(conn)):
+    p = check(cred)
+    if c.execute("SELECT 1 FROM users WHERE pseudo = ?", (p,)).fetchone():
+        raise HTTPException(409, "Cet identifiant existe déjà")
+    salt = secrets.token_hex(16)
+    uid = c.execute("INSERT INTO users (pseudo, pin_hash, salt, created_at) VALUES (?, ?, ?, ?)",
+                    (p, hash_pin(cred.pin, salt), salt, time.time())).lastrowid
+    return {"token": new_token(c, uid), "pseudo": p}
+
+
+@app.post("/api/login")
+def login(cred: Cred, c=Depends(conn)):
+    p = check(cred)
+    r = c.execute("SELECT * FROM users WHERE pseudo = ?", (p,)).fetchone()
+    if not r or hash_pin(cred.pin, r["salt"]) != r["pin_hash"]:
+        raise HTTPException(401, "Identifiant ou code PIN incorrect")
+    return {"token": new_token(c, r["id"]), "pseudo": p}
+
+
+@app.post("/api/logout")
+def logout(authorization: str = Header(default=""), c=Depends(conn)):
+    c.execute("DELETE FROM tokens WHERE token = ?", (authorization.removeprefix("Bearer ").strip(),))
+    return {}
+
+
+@app.get("/api/me")
+def me(uid=Depends(user_id), c=Depends(conn)):
+    r = c.execute("SELECT pseudo, clock_offset_days FROM users WHERE id = ?", (uid,)).fetchone()
+    a = prof.active_session(c, uid)
+    return {"pseudo": r["pseudo"], "dev": DEV, "offset_days": r["clock_offset_days"], "now": prof.now(c, uid),
+            "active_session": a["id"] if a else None}
+
+
+@app.get("/api/course")
+def course():
+    return {"lessons": LESSONS, "items": list(ITEMS.values()),
+            "constants": {k: getattr(tracking, k) for k in ("ALPHA", "GAMMA", "DELTA", "S_MIN", "S_MAX", "S_INITIAL",
+                                                             "RHO", "SEUIL_SATISFAISANT", "SEUIL_MAITRISE")},
+            "params": {"MAXIP": prof.MAXIP, "D": prof.D_SECONDS}}
+
+
+class Days(BaseModel):
+    days: float
+
+
+@app.post("/api/dev/advance")
+def advance(d: Days, uid=Depends(user_id), c=Depends(conn)):
+    if not DEV:
+        raise HTTPException(403, "Outils de développement désactivés")
+    c.execute("UPDATE users SET clock_offset_days = clock_offset_days + ? WHERE id = ?", (d.days, uid))
+    return me(uid, c)
+
+
+@app.get("/api/state")
+def state(uid=Depends(user_id), c=Depends(conn)):
+    return prof.summary(c, uid)
+
+
+@app.get("/api/history")
+def history(uid=Depends(user_id), c=Depends(conn)):
+    ev = [dict(r) for r in c.execute("SELECT item_id, at, success, kind, target, m, s, session_id FROM evaluations "
+                                     "WHERE user_id = ? ORDER BY at, id", (uid,))]
+    ss = [{"id": r["id"], "started_at": r["started_at"], "r_start": json.loads(r["r_start"])}
+          for r in c.execute("SELECT * FROM sessions WHERE user_id = ? ORDER BY id", (uid,))]
+    return {"evaluations": ev, "sessions": ss, "state": prof.summary(c, uid)}
+
+
+# ---------- séance ----------
+def exercise_view(c, row, sid):
+    p = json.loads(row["payload"])
+    return {"id": row["id"], **p, "counts": prof.item_session_counts(c, sid, row["item_id"])}
+
+
+def session_payload(c, uid, sid):
+    v = prof.session_view(c, uid, sid)
+    if v["status"] == "main":
+        ex = prof.pending_exercise(c, sid)
+        if not ex:
+            eid = prof.pick_exercise(c, uid, sid)
+            ex = c.execute("SELECT * FROM exercises WHERE id = ?", (eid,)).fetchone() if eid else None
+        v["exercise"] = exercise_view(c, ex, sid) if ex else None
+    elif v["status"] == "vocab":
+        v["vocab"] = prof.vocab_list(c, sid)
+    else:
+        v["recap"] = prof.recap(c, sid)
+        v["vocab"] = prof.vocab_list(c, sid)
+    return v
+
+
+@app.post("/api/session/start")
+def session_start(uid=Depends(user_id), c=Depends(conn)):
+    sid, new = prof.start(c, uid)
+    return {**session_payload(c, uid, sid), "new": new}
+
+
+class Answer(BaseModel):
+    exercise_id: int
+    success: bool
+
+
+@app.post("/api/session/{sid}/answer")
+def session_answer(sid: int, a: Answer, uid=Depends(user_id), c=Depends(conn)):
+    prof.answer(c, uid, sid, a.exercise_id, a.success)
+    return session_payload(c, uid, sid)
+
+
+@app.post("/api/session/{sid}/end_main")
+def session_end_main(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    prof.end_main(c, uid, sid)
+    return session_payload(c, uid, sid)
+
+
+class VocabAnswer(BaseModel):
+    question_id: int
+    success: bool
+
+
+@app.post("/api/session/{sid}/vocab")
+def session_vocab(sid: int, a: VocabAnswer, uid=Depends(user_id), c=Depends(conn)):
+    prof.vocab_answer(c, uid, sid, a.question_id, a.success)
+    return session_payload(c, uid, sid)
+
+
+@app.post("/api/session/{sid}/close")
+def session_close(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    prof.close(c, uid, sid)
+    return session_payload(c, uid, sid)
+
+
+# ---------- correspondance ----------
+@app.get("/api/messages")
+def messages(uid=Depends(user_id), c=Depends(conn)):
+    return [{**dict(r), "body": json.loads(r["body"])}
+            for r in c.execute("SELECT * FROM messages WHERE user_id = ? ORDER BY at DESC, id DESC", (uid,))]
+
+
+class Done(BaseModel):
+    done: bool
+
+
+@app.post("/api/messages/{mid}/done")
+def message_done(mid: int, d: Done, uid=Depends(user_id), c=Depends(conn)):
+    c.execute("UPDATE messages SET done = ? WHERE id = ? AND user_id = ?", (int(d.done), mid, uid))
+    return {}
+
+
+# ---------- pages ----------
+@app.get("/")
+def index():
+    return FileResponse(os.path.join(WEB, "index.html"))
+
+
+app.mount("/", StaticFiles(directory=WEB), name="web")

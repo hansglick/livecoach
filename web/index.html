@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Prof d'hébreu</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <a class="brand" href="#/menu">Prof d'hébreu</a>
+  <nav id="nav">
+    <a href="#/seance">Séance</a><a href="#/parcours">Mon parcours</a><a href="#/ressources">Ressources</a>
+    <a href="#/correspondance">Correspondance <span id="badge" class="badge" hidden></span></a>
+  </nav>
+  <div class="who">
+    <span id="devclock" class="devclock" hidden></span>
+    <span id="pseudo"></span>
+    <button class="link" id="logout" type="button">Déconnexion</button>
+  </div>
+</header>
+<main id="view"></main>
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-bar"><span id="drawer-title">Fiche</span>
+    <button class="link" type="button" id="drawer-close">Fermer ✕</button></div>
+  <iframe id="drawer-frame" title="Fiche vidéo"></iframe>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
