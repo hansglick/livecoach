@@ -89,8 +89,11 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 22px; margin-bottom: 18px; }
 .info h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--grey); margin: 0 0 4px; }
 .info .wide { grid-column: 1 / -1; }
-.fiche { display: flex; gap: 10px; align-items: center; color: var(--grey); font-size: 14px; margin: 4px 0 6px; }
-.fiche .link { margin-left: auto; }
+.tools { display: inline-flex; gap: 6px; vertical-align: middle; margin: 0 14px; }
+.icon { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 50%; background: #fff; color: var(--violet); padding: 0; }
+.icon:hover { background: var(--violet-bg); }
+.icon.on { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
 .sent { font-family: var(--he); font-size: 26px; line-height: 1.7; margin: 14px 0; }
 .sent mark, .instr mark { background: var(--orange-bg); color: inherit; border-bottom: 2px solid var(--orange);
   padding: 0 2px; }

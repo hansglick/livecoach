@@ -181,6 +181,12 @@ function sentenceHtml(he, marks) {
   return h + esc(he.slice(p));
 }
 
+const svg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1
+  3-3h7z"/>`);
+const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0
+  1.3.4 2.5 1.5 3.5.7.7 1.2 1.5 1.4 2.5"/>`);
 // « surligné(e) » d'une consigne : même marque que le passage surligné de l'énoncé
 const instrHtml = t => esc(t.replace(/\s*:$/, ".")).replace(/(surlign[ée]+)/, "<mark>$1</mark>");
 
@@ -224,19 +230,21 @@ function drawMain(s) {
         en cas d'échec, seul l'item ciblé reçoit l'échec.</p>` : ""}</section></div>`;
   const hints = e.hint && e.hint.length, variants = (e.constraints || []).some(c => c.v);
   // énoncé : la phrase (hébreu surligné, question de l'expression guidée, ou phrase française à traduire)
+  // icônes placées juste après la phrase : livre ouvert = fiche vidéo, ampoule = aide (indices, variantes)
+  const ficheTitle = `Voir la fiche : ${item(e.item).label}${e.famille ? ` · ${e.famille}` : ""}`;
+  const tools = `<span class="tools" dir="ltr"><button class="icon" type="button" data-fiche="${esc(e.item)}"
+      data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
+    ${hints || variants ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
+      ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
+      aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he">${e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he,
-    e.marks)}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}`
-    : e.fr ? `<div class="frs">${esc(e.fr)}</div>` : "";
-  const fiche = `<div class="fiche"><button class="helpbtn" type="button" data-fiche="${esc(e.item)}"
-      data-rang="${e.fiche_rang || ""}" title="Voir la fiche vidéo" aria-label="Voir la fiche vidéo">?</button>
-    <span>${itemLabel(e.item)}${e.famille ? ` · ${esc(e.famille)}` : ""}</span>
-    ${hints || variants ? `<button class="link small" id="hintbtn" type="button">${SE.hint ? "Masquer l'aide"
-      : "Afficher l'aide"}</button>` : ""}</div>
-    ${hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : ""}`;
-  const question = `<div class="instr">${instrHtml(e.instruction)}</div>
+    e.marks)}${tools}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}`
+    : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
+  const hint = hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
+  const question = `<div class="instr">${instrHtml(e.instruction)}${enonce ? "" : tools}</div>
     ${e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
       ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : ""}`;
-  const body = enonce ? enonce + fiche + question : question + fiche;
+  const body = enonce + hint + question + (enonce ? "" : hint);
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div></div>`;
