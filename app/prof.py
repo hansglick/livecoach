@@ -6,8 +6,8 @@ import random
 import time
 
 from . import exercises
-from .course import (CREA_SIDS, FOCUS_SIDS, ITEM_ORDER, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB, VOCAB_BY_ID,
-                     sentence_items)
+from .course import (CREA_SIDS, FAM_SIDS, FOCUS_SIDS, ITEM_ORDER, ITEMS, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB,
+                     VOCAB_BY_ID, sentence_items)
 from .db import dumps
 from .tracking import (S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_SATISFAISANT, bin_of, recall, update)
 
@@ -153,9 +153,14 @@ def pick_exercise(conn, uid, sid, rng=random):
         if not cands:
             del pool[it]
             continue
+        fam = None
+        if ITEMS[it]["type"] == "interrogatif":  # mots interrogatifs : famille tirée uniformément, puis une phrase
+            fams = sorted(p for p, xs in FAM_SIDS.items() if any(ok_lesson(x) for x in xs))
+            fam = rng.choice(fams)
+            cands = [x for x in FAM_SIDS[fam] if ok_lesson(x)]
         fresh = [x for x in cands if x not in used] or cands
         sent = rng.choice(fresh)
-        ex = (exercises.creation if kind == "creation" else exercises.focus)(sent, it, rng)
+        ex = (exercises.creation(sent, it, rng) if kind == "creation" else exercises.focus(sent, it, rng, fam))
         ex["item"] = it
         ex["bin"] = pool[it]
         ex["annex"] = [x for x in sentence_items(sent) if x != it]

@@ -1,7 +1,7 @@
 # Prof d'hébreu (prototype)
 
-Un professeur d'hébreu simulé : il suit pour chaque élève la maîtrise de 201 items pédagogiques (concepts, moules de
-conjugaison, déclinaisons, familles d'interrogatifs), ouvre les leçons du cours une à une et propose des exercices
+Un professeur d'hébreu simulé : il suit pour chaque élève la maîtrise de 193 items pédagogiques (concepts, moules de
+conjugaison, déclinaisons, mots interrogatifs), ouvre les leçons du cours une à une et propose des exercices
 focus et création. Version desktop.
 
 ## Lancer en local

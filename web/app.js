@@ -32,16 +32,17 @@ const fmtDate = t => new Date(t * 1000).toLocaleString("fr-FR", {day: "2-digit",
 const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit"});
 
 // ---------- fiche (tiroir) ----------
-const ficheUrl = id => { const f = item(id).fiche;
-  return `/fiches.html?embed=1#k=${encodeURIComponent(f.id)}|${f.rang}`; };
-function openFiche(id) {
+// rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
+const ficheUrl = (id, rang) => { const f = item(id).fiche;
+  return `/fiches.html?embed=1#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
-  $("drawer-frame").src = ficheUrl(id);
+  $("drawer-frame").src = ficheUrl(id, rang);
   $("drawer").hidden = false;
 }
 $("drawer-close").onclick = () => { $("drawer").hidden = true; };
 document.addEventListener("click", e => { const b = e.target.closest("[data-fiche]"); if (b)
-  openFiche(b.dataset.fiche); });
+  openFiche(b.dataset.fiche, b.dataset.rang); });
 
 // ---------- navigation ----------
 function logout(silent) {
@@ -218,8 +219,10 @@ function drawMain(s) {
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div>
     <div class="panel side">
-      <section><h3>Item ciblé</h3><div class="target"><span>${itemLabel(e.item)}</span>
-        <button class="helpbtn" type="button" data-fiche="${esc(e.item)}" title="Voir la fiche vidéo"
+      <section><h3>Item ciblé</h3><div class="target"><span>${itemLabel(e.item)}${e.famille
+          ? ` <span class="small muted">· ${esc(e.famille)}</span>` : ""}</span>
+        <button class="helpbtn" type="button" data-fiche="${esc(e.item)}" data-rang="${e.fiche_rang || ""}"
+          title="Voir la fiche vidéo"
           aria-label="Voir la fiche vidéo">?</button></div>
         <div style="margin-top:6px"><span class="bin ${e.bin}">${BIN_NAME[e.bin]}</span>
           <span class="small muted">· ${TYPE_NAME[item(e.item).type] || ""}</span></div></section>

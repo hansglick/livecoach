@@ -1,6 +1,7 @@
 """Base SQLite. Chemin : variable DB_PATH (sur Render, un disque monté), sinon prof.sqlite3 à la racine du repo."""
 import json
 import os
+import re
 import sqlite3
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +54,62 @@ def init():
         os.makedirs(d, exist_ok=True)
     with connect() as conn:
         conn.executescript(SCHEMA)
+        merge_interrogatifs(conn)
+
+
+def merge_interrogatifs(conn):
+    """Migration : les 9 items « interrogatif:<famille> » deviennent un seul item « interrogatif ». Les évaluations
+    sont regroupées et M, S rejoués dans l'ordre chronologique."""
+    from .tracking import M_INITIAL, S_INITIAL, update
+    fam = "item_id LIKE 'interrogatif:%'"
+    users = [r[0] for r in conn.execute(f"SELECT DISTINCT user_id FROM item_state WHERE {fam}")]
+    for uid in users:
+        added = conn.execute(f"SELECT MIN(added_at) FROM item_state WHERE user_id = ? AND {fam}", (uid,)).fetchone()[0]
+        for table in ("evaluations", "exercises"):
+            conn.execute(f"UPDATE {table} SET item_id = 'interrogatif' WHERE user_id = ? AND {fam}", (uid,))
+        m, s, last = M_INITIAL, S_INITIAL, None
+        evs = conn.execute("SELECT id, at, success FROM evaluations WHERE user_id = ? AND item_id = 'interrogatif' "
+                           "ORDER BY at, id", (uid,)).fetchall()
+        for e in evs:
+            m, s = update(m, s, last, bool(e["success"]), e["at"])
+            last = e["at"]
+            conn.execute("UPDATE evaluations SET m = ?, s = ? WHERE id = ?", (m, s, e["id"]))
+        conn.execute("DELETE FROM item_state WHERE user_id = ? AND item_id LIKE 'interrogatif%'", (uid,))
+        conn.execute("INSERT INTO item_state (user_id, item_id, m, s, last_at, added_at, n_eval) "
+                     "VALUES (?, 'interrogatif', ?, ?, ?, ?, ?)", (uid, m, s, last, added, len(evs)))
+        for ss in conn.execute("SELECT id, r_start, pool FROM sessions WHERE user_id = ?", (uid,)).fetchall():
+            r, pool = json.loads(ss["r_start"]), json.loads(ss["pool"])
+            fam_r = [v for k, v in r.items() if k.startswith("interrogatif:")]
+            fam_b = [v for k, v in pool.items() if k.startswith("interrogatif:")]
+            r = {k: v for k, v in r.items() if not k.startswith("interrogatif:")}
+            pool = {k: v for k, v in pool.items() if not k.startswith("interrogatif:")}
+            if fam_r:
+                r["interrogatif"] = sum(fam_r) / len(fam_r)
+            if fam_b:
+                pool["interrogatif"] = "insuffisant" if "insuffisant" in fam_b else fam_b[0]
+            conn.execute("UPDATE sessions SET r_start = ?, pool = ? WHERE id = ?", (dumps(r), dumps(pool), ss["id"]))
+        for table, col in (("messages", "body"), ("exercises", "payload")):
+            for row in conn.execute(f"SELECT id, {col} FROM {table} WHERE user_id = ?", (uid,)).fetchall():
+                if "interrogatif:" in row[col]:
+                    x = _merge_items(json.loads(re.sub(r'"interrogatif:[a-z-]+"', '"interrogatif"', row[col])))
+                    conn.execute(f"UPDATE {table} SET {col} = ? WHERE id = ?", (dumps(x), row["id"]))
+
+
+def _merge_items(x):
+    """Après fusion des familles : supprime les doublons d'une liste (entrées {"item": ...} ou identifiants)."""
+    if isinstance(x, dict):
+        return {k: _merge_items(v) for k, v in x.items()}
+    if isinstance(x, list):
+        seen, out = set(), []
+        for v in x:
+            key = v["item"] if isinstance(v, dict) and "item" in v else v if isinstance(v, str) else None
+            if key is not None:
+                if key in seen:
+                    continue
+                seen.add(key)
+            out.append(_merge_items(v))
+        return out
+    return x
 
 
 def dumps(x):

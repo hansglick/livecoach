@@ -6,9 +6,9 @@ Sources : elements_ch0_4.json, sentence_data_ch0_4.json, fiches_video_ch0_4.json
 (hebrew-app) ; scripts/sources/ : contraintes des fiches, contraintes retenues par phrase (concepts), verbes en
 français.
 
-Items pédagogiques (201) : concepts, moules de conjugaison, déclinaisons (un item par élément) et 9 familles
-d'interrogatifs (un item par partie de la fiche « interrogatif »). Leçon d'un item = sa première apparition dans une
-phrase du cours."""
+Items pédagogiques (193) : concepts, moules de conjugaison, déclinaisons (un item par élément) et un seul item
+« mots interrogatifs » (ses 9 familles = les 9 parties de la fiche « interrogatif »). Leçon d'un item = sa première
+apparition dans une phrase du cours."""
 import json
 import os
 import re
@@ -46,8 +46,6 @@ for p in parts:
     m = re.match(r"Les mots interrogatifs \((\d+)/9\) : (.+?) —", p["titre"])
     FAMILLES[int(m.group(1))] = m.group(2).strip()
 assert len(FAMILLES) == 9, FAMILLES
-SLUG = {"qui ?": "qui", "quoi ?": "quoi", "où ?": "ou", "quel ?": "quel", "comment ?": "comment", "quand ?": "quand",
-        "pourquoi ?": "pourquoi", "combien ?": "combien", "combien de temps ?": "combien-de-temps"}
 
 
 def item_of(el):
@@ -56,7 +54,7 @@ def item_of(el):
     if not e or e["type"] not in GRAM:
         return None
     if e["type"] == "interrogatif":
-        return "interrogatif:" + SLUG[FAMILLES[e["partie"]]]
+        return "interrogatif"
     return el
 
 
@@ -86,9 +84,8 @@ for el, e in E.items():
     if not it or it not in first:
         continue
     if e["type"] == "interrogatif":
-        fam = FAMILLES[e["partie"]]
-        x = items.setdefault(it, {"id": it, "type": "interrogatif", "label": f"Interrogatifs · {fam}",
-                                  "fiche": {"id": "interrogatif", "rang": e["partie"]}, "members": []})
+        x = items.setdefault(it, {"id": it, "type": "interrogatif", "label": "Mots interrogatifs",
+                                  "fiche": {"id": "interrogatif", "rang": 1}, "members": []})
         x["members"].append(el)
     else:
         fiche = e["fiche"]
@@ -102,7 +99,7 @@ for x in order:
     rank[l] = rank.get(l, 0) + 1
     c, n = l.split(".")
     x["lesson"], x["index"] = l, f"{c}.{int(n)}.{rank[l]}"
-assert len(order) == 201, len(order)
+assert len(order) == 193, len(order)
 
 
 # Contraintes de création par phrase (même logique que l'explorateur : constraintsOf, contraintes retenues seulement).
@@ -166,7 +163,9 @@ KEEP = ("element", "roles", "forme", "infinitif", "traduction", "temps", "pronom
 sentences = {sid: {"l": s["lesson"], "he": s["he"], "fr": s["fr"], "tok": s.get("tokens", []),
                    "occ": [{k: o[k] for k in KEEP if k in o} for o in s["occurrences"]]} for sid, s in S.items()}
 elements = {el: {"t": e["type"], "label": label(el), "lv": e.get("level", ""),
-                 **({"he": e["he"], "fr": e["fr"]} if "he" in e and "fr" in e else {})} for el, e in E.items()}
+                 **({"he": e["he"], "fr": e["fr"]} if "he" in e and "fr" in e else {}),
+                 **({"p": e["partie"], "fam": FAMILLES[e["partie"]]} if e["type"] == "interrogatif" else {})}
+            for el, e in E.items()}
 vocab = [{"id": el, "he": with_prep(e["he"]) if e["type"] == "verbe" else e["he"], "fr": e["fr"], "lesson": e["level"]}
          for el, e in E.items() if e["type"] in ("mot", "verbe") and e.get("level") in LI]
 

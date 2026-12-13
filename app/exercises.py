@@ -65,7 +65,7 @@ def etype(el):
     return (ELEMENTS.get(el) or {}).get("t")
 
 
-def focus(sid, item, rng=random):
+def focus(sid, item, rng=random, fam=None):
     s, occ = SENTENCES[sid], SENTENCES[sid]["occ"]
     t = item.split(":")[0]
     base = {"kind": "focus", "sub": t, "sentence": sid}
@@ -97,8 +97,11 @@ def focus(sid, item, rng=random):
                 "instruction": f"Remplace la forme surlignée par celle de « {p['fr']} ».",
                 "hint": [f"« {p['fr']} » : {p['he']}"], "covered": [item]}
     if t == "interrogatif":
-        qs = [o for o in occ if ELEM_ITEM.get(o["element"]) == item and (o.get("roles") or {}).get("cible")]
+        qs = [o for o in occ if ELEM_ITEM.get(o["element"]) == item and (o.get("roles") or {}).get("cible")
+              and (fam is None or ELEMENTS[o["element"]]["p"] == fam)]
         o = rng.choice(qs)
+        base["fiche_rang"] = ELEMENTS[o["element"]]["p"]
+        base["famille"] = ELEMENTS[o["element"]]["fam"]
         return {**base, "title": "Focus question", "he": s["he"], "marks": ranges(s, o["roles"]["cible"]),
                 "instruction": "Pose la question dont la réponse est le passage surligné.",
                 "hint": [f"{o.get('indice', '')} {o.get('forme', '')}".strip()], "covered": [item]}

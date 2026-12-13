@@ -16,7 +16,7 @@ VOCAB = C["vocab"]
 VOCAB_BY_ID = {v["id"]: v for v in VOCAB}
 GRAM = ("concept", "conjugaison", "declinaison", "interrogatif")
 
-# Élément grammatical -> item pédagogique (les interrogatifs vont à leur famille)
+# Élément grammatical -> item pédagogique (les 45 mots interrogatifs forment un seul item)
 ELEM_ITEM = {el: x["id"] for x in C["items"] for el in x["members"]}
 
 # Items nouveaux par leçon (leçon de première apparition)
@@ -36,7 +36,9 @@ def sentence_items(sid):
 
 
 # Phrases utilisables pour un focus / une création sur chaque item
+# (mots interrogatifs : aussi par famille = partie de la fiche, FAM_SIDS[p])
 FOCUS_SIDS = {i: [] for i in ITEMS}
+FAM_SIDS = {}
 CREA_SIDS = {i: [] for i in ITEMS}
 for sid, s in SENTENCES.items():
     seen = set()
@@ -44,8 +46,12 @@ for sid, s in SENTENCES.items():
         it = ELEM_ITEM.get(o["element"])
         if not it or it in seen:
             continue
-        if ITEMS[it]["type"] == "interrogatif" and not (o.get("roles") or {}).get("cible"):
-            continue
+        if ITEMS[it]["type"] == "interrogatif":
+            if not (o.get("roles") or {}).get("cible"):
+                continue
+            fs = FAM_SIDS.setdefault(ELEMENTS[o["element"]]["p"], [])
+            if not fs or fs[-1] != sid:
+                fs.append(sid)
         seen.add(it)
         FOCUS_SIDS[it].append(sid)
 for sid, c in CREATION.items():
