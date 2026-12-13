@@ -186,7 +186,8 @@ HOOK = """
 <script>
 (() => {
   const embed = new URLSearchParams(location.search).has("embed");
-  if (embed) document.body.classList.add("embed");
+  // intégrée : seule la zone de lecture défile (pas de second ascenseur sur la page de la fiche)
+  if (embed) { document.body.classList.add("embed"); document.documentElement.style.overflow = "hidden"; }
   const open = () => {
     const m = location.hash.match(/^#k=([^|]+)\\|(\\d+)$/);
     if (!m) return;
@@ -201,6 +202,7 @@ HOOK = """
 </script>
 <style>
 body.embed .bar, body.embed .list { display: none !important; }
+body.embed { overflow: hidden; }
 body.embed .main { grid-template-columns: 1fr !important; }
 </style>
 """

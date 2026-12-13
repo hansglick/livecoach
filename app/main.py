@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import db, prof, tracking
-from .course import ITEMS, LESSONS
+from .course import ITEMS, LESSONS, VOCAB_BY_ID
 
 ROOT = db.ROOT
 WEB = os.path.join(ROOT, "web")
@@ -129,7 +129,12 @@ def history(uid=Depends(user_id), c=Depends(conn)):
                                      "WHERE user_id = ? ORDER BY at, id", (uid,))]
     ss = [{"id": r["id"], "started_at": r["started_at"], "r_start": json.loads(r["r_start"])}
           for r in c.execute("SELECT * FROM sessions WHERE user_id = ? ORDER BY id", (uid,))]
-    return {"evaluations": ev, "sessions": ss, "state": prof.summary(c, uid)}
+    vq = [{"element": r["element_id"], "at": r["answered_at"], "success": r["success"], "session_id": r["session_id"],
+           "fr": VOCAB_BY_ID[r["element_id"]]["fr"], "he": VOCAB_BY_ID[r["element_id"]]["he"],
+           "lesson": VOCAB_BY_ID[r["element_id"]]["lesson"]}
+          for r in c.execute("SELECT * FROM vocab_questions WHERE user_id = ? AND success IS NOT NULL "
+                             "ORDER BY answered_at, id", (uid,))]
+    return {"evaluations": ev, "sessions": ss, "vocab": vq, "state": prof.summary(c, uid)}
 
 
 # ---------- séance ----------

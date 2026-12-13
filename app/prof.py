@@ -266,8 +266,13 @@ def close(conn, uid, sid, interrupted=False):
     conn.execute("UPDATE sessions SET status = 'done', ended_at = ?, interrupted = ? WHERE id = ?",
                  (min(t, s["started_at"] + s["duration"]) if interrupted else t, int(interrupted), sid))
     sts = states(conn, uid)
-    # Devoirs : fiches des items sous 65 %, et des items des leçons que le prof s'apprête à ajouter (places libres)
-    weak = [it for it in ITEM_ORDER if it in sts and r_of(sts[it], t) < SEUIL_SATISFAISANT]
+    rc = recap(conn, sid)
+    # Devoirs : fiches des items insuffisants (R < 65 %) pratiqués dans la séance avec moins de 65 % de réussite, et
+    # des items des leçons que le prof s'apprête à ajouter (places libres). Un item insuffisant non pratiqué dans la
+    # séance ne reçoit pas de devoir.
+    rate = {x["id"]: x["ok"] / (x["ok"] + x["ko"]) for x in rc if x["ok"] + x["ko"]}
+    weak = [it for it in ITEM_ORDER if it in sts and it in rate and r_of(sts[it], t) < SEUIL_SATISFAISANT
+            and rate[it] < SEUIL_SATISFAISANT]
     nxt = lessons_to_add(last_lesson(conn, uid), below_count(sts, t))
     new = [(LESSONS[li], it) for li in nxt for it in NEW_ITEMS[li]]
     devoirs = [{"item": it, "raison": "insuffisant"} for it in weak] + \
@@ -277,7 +282,6 @@ def close(conn, uid, sid, interrupted=False):
                      "VALUES (?, ?, ?, 'devoir', ?, ?)",
                      (uid, sid, t, f"Fiches à lire avant la prochaine séance ({len(devoirs)})", dumps(devoirs)))
     # Commentaire du prof (généré à partir des résultats)
-    rc = recap(conn, sid)
     r_start = json.loads(s["r_start"])
     n_ex = conn.execute("SELECT COUNT(*), SUM(result) FROM exercises WHERE session_id = ?", (sid,)).fetchone()
     up = [(it, r_start.get(it, 0), r_of(sts[it], t)) for it in (x["id"] for x in rc) if it in sts]
@@ -287,7 +291,7 @@ def close(conn, uid, sid, interrupted=False):
     body = {"exercices": n_ex[0], "reussites": n_ex[1] or 0, "interrompue": bool(interrupted),
             "lecons": json.loads(s["lessons_added"]),
             "progres": [{"item": a, "avant": b, "apres": c} for a, b, c in progres],
-            "difficultes": weak[:8], "vocab": {"n": vq[0], "ok": vq[1] or 0},
+            "vocab": {"n": vq[0], "ok": vq[1] or 0},
             "prochaines": [LESSONS[li] for li in nxt]}
     conn.execute("INSERT INTO messages (user_id, session_id, at, kind, title, body) "
                  "VALUES (?, ?, ?, 'commentaire', ?, ?)",

@@ -34,7 +34,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=2#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);
@@ -139,7 +139,7 @@ async function renderMenu() {
 }
 
 // ---------- séance ----------
-const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false};
+const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false, info: !!localStorage.getItem("prof-info")};
 async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
@@ -181,62 +181,66 @@ function sentenceHtml(he, marks) {
   return h + esc(he.slice(p));
 }
 
+// « surligné(e) » d'une consigne : même marque que le passage surligné de l'énoncé
+const instrHtml = t => esc(t.replace(/\s*:$/, ".")).replace(/(surlign[ée]+)/, "<mark>$1</mark>");
+
 function drawMain(s) {
   const e = s.exercise, r = remaining();
   const bar = `<div class="sbar"><div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
     String(Math.floor(r % 60)).padStart(2, "0")}</div>
-    <div class="stat">Exercices posés<b>${s.n_done}</b></div>
-    <div class="stat">Réussites / échecs<b><span class="ok">${s.n_ok}</span> / <span
-      class="ko">${s.n_ko}</span></b></div>
-    <div class="stat">Items de la séance<b>${s.pool.insuffisant} <span class="bin insuffisant">insuffisants</span>
-      ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span></b></div>
+    <label class="small infochk"><input type="checkbox" id="infochk" ${SE.info ? "checked" : ""}> Informations</label>
     <button class="btn ghost stop" id="stop" type="button">Arrêt de la séance</button></div>`;
-  const added = s.lessons_added.length && s.n_done === 0 ? `<div class="panel small" style="margin-bottom:14px">
-    Nouvelles leçons ajoutées à ta liste : <b>${s.lessons_added.join(", ")}</b></div>` : "";
+  const added = s.lessons_added.length ? `<section><h3>Leçons ajoutées en début de séance</h3>
+    ${esc(s.lessons_added.join(", "))}</section>` : "";
+  const general = `<section><h3>Exercices posés</h3><b>${s.n_done}</b></section>
+    <section><h3>Réussites / échecs</h3><b><span class="ok">${s.n_ok}</span> / <span class="ko">${s.n_ko}</span></b>
+    </section>
+    <section><h3>Items de la séance</h3>${s.pool.insuffisant} <span class="bin insuffisant">insuffisants</span>
+      ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span></section>${added}`;
+  const wire = () => {
+    $("stop").onclick = endMain;
+    $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
+      drawMain(SE.s); };
+  };
   if (!e) {
-    $("view").innerHTML = bar + added + `<div class="panel"><p>Aucun exercice à proposer : tous tes items sont maîtrisés
-      ou n'ont pas d'exercice disponible.</p><button class="btn" id="tovocab">Passer au vocabulaire</button></div>`;
-    $("stop").onclick = endMain; $("tovocab").onclick = endMain;
+    $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
+      <div class="panel"><p>Aucun exercice à proposer : tous tes items sont maîtrisés ou n'ont pas d'exercice
+      disponible.</p><button class="btn" id="tovocab">Passer au vocabulaire</button></div></div>`;
+    wire(); $("tovocab").onclick = endMain;
     return;
   }
+  const info = `<div class="panel info">${general}
+    <section><h3>Item ciblé</h3><b>${itemLabel(e.item)}</b>${e.famille ? ` <span class="small muted">·
+      ${esc(e.famille)}</span>` : ""}<div style="margin-top:4px"><span class="bin ${e.bin}">${BIN_NAME[e.bin]}</span>
+      <span class="small muted">· ${TYPE_NAME[item(e.item).type] || ""} · ${e.kind === "focus" ? "focus" :
+        `création (${SUB_NAME[e.sub]})`}</span></div></section>
+    <section><h3>Cet item dans la séance</h3><span class="ok">${e.counts.ok} réussite${e.counts.ok > 1 ? "s" :
+      ""}</span> · <span class="ko">${e.counts.ko} échec${e.counts.ko > 1 ? "s" : ""}</span></section>
+    <section class="wide"><h3>Items annexes</h3>${e.annex.length ? `<div class="chips">${e.annex.map(a =>
+      `<span class="chip">${itemLabel(a)}</span>`).join("")}</div>` : `<span class="small muted">aucun</span>`}
+      ${e.kind === "creation" ? `<p class="small muted" style="margin:6px 0 0">En cas de réussite,
+        ${e.covered.length > 1
+        ? `les ${e.covered.length} items couverts par l'exercice sont crédités` : "l'item ciblé est crédité"} ;
+        en cas d'échec, seul l'item ciblé reçoit l'échec.</p>` : ""}</section></div>`;
   const hints = e.hint && e.hint.length, variants = (e.constraints || []).some(c => c.v);
-  const body = [
-    e.he && e.sub !== "jdr" ? `<div class="sent" dir="rtl" lang="he">${sentenceHtml(e.he, e.marks)}</div>` : "",
-    e.sub === "jdr" ? `<div class="sent" dir="rtl" lang="he">${esc(e.he)}</div>${e.qfr ? `<div
-      class="qfr">${esc(e.qfr)}</div>` : ""}` : "",
-    `<div class="instr">${esc(e.instruction)}</div>`,
-    e.fr ? `<div class="frs">${esc(e.fr)}</div>` : "",
-    e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
-      ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "",
-    hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "",
-  ].join("");
-  $("view").innerHTML = bar + added + `<div class="exo"><div class="panel">
-      <div class="exo-head"><span class="kind ${e.kind}">${e.kind === "focus" ? "Focus" : "Création"}</span>
-        <span class="sub">${esc(SUB_NAME[e.sub] || e.sub)}</span>
-        ${hints || variants ? `<button class="link small" id="hintbtn" type="button" style="margin-left:auto">
-          ${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}</button>` : ""}</div>
-      ${body}
+  // énoncé : la phrase (hébreu surligné, question de l'expression guidée, ou phrase française à traduire)
+  const enonce = e.he ? `<div class="sent" dir="rtl" lang="he">${e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he,
+    e.marks)}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}`
+    : e.fr ? `<div class="frs">${esc(e.fr)}</div>` : "";
+  const fiche = `<div class="fiche"><button class="helpbtn" type="button" data-fiche="${esc(e.item)}"
+      data-rang="${e.fiche_rang || ""}" title="Voir la fiche vidéo" aria-label="Voir la fiche vidéo">?</button>
+    <span>${itemLabel(e.item)}${e.famille ? ` · ${esc(e.famille)}` : ""}</span>
+    ${hints || variants ? `<button class="link small" id="hintbtn" type="button">${SE.hint ? "Masquer l'aide"
+      : "Afficher l'aide"}</button>` : ""}</div>
+    ${hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : ""}`;
+  const question = `<div class="instr">${instrHtml(e.instruction)}</div>
+    ${e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
+      ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : ""}`;
+  const body = enonce ? enonce + fiche + question : question + fiche;
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
-        <button class="btn no" id="no" type="button">Échec</button></div></div>
-    <div class="panel side">
-      <section><h3>Item ciblé</h3><div class="target"><span>${itemLabel(e.item)}${e.famille
-          ? ` <span class="small muted">· ${esc(e.famille)}</span>` : ""}</span>
-        <button class="helpbtn" type="button" data-fiche="${esc(e.item)}" data-rang="${e.fiche_rang || ""}"
-          title="Voir la fiche vidéo"
-          aria-label="Voir la fiche vidéo">?</button></div>
-        <div style="margin-top:6px"><span class="bin ${e.bin}">${BIN_NAME[e.bin]}</span>
-          <span class="small muted">· ${TYPE_NAME[item(e.item).type] || ""}</span></div></section>
-      <section><h3>Cet item dans la séance</h3><span class="ok">${e.counts.ok} réussite${e.counts.ok > 1 ? "s" :
-        ""}</span>
-        · <span class="ko">${e.counts.ko} échec${e.counts.ko > 1 ? "s" : ""}</span></section>
-      <section><h3>Items annexes</h3>${e.annex.length ? `<div class="chips">${e.annex.map(a =>
-        `<span class="chip">${itemLabel(a)}</span>`).join("")}</div>` : `<span class="small muted">aucun</span>`}
-        ${e.kind === "creation" ? `<p class="small muted" style="margin-top:8px">En cas de réussite,
-          ${e.covered.length > 1
-          ? `les ${e.covered.length} items couverts par l'exercice sont crédités` : "l'item ciblé est crédité"} ;
-          en cas d'échec, seul l'item ciblé reçoit l'échec.</p>` : ""}</section>
-    </div></div>`;
-  $("stop").onclick = endMain;
+        <button class="btn no" id="no" type="button">Échec</button></div></div></div>`;
+  wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
@@ -307,135 +311,188 @@ document.addEventListener("mousemove", e => {
     + "px";
 });
 
-// chart({pts: [{x, y, ok, tip}], line: [[x, y]], dash: [[x, y]], xs: "date"|"index", ymax, yfmt, refs: [y], refLabels})
-function chart(o) {
-  const W = 360, H = 170, L = 38, R = 10, T = 8, B = 24;
-  const xs = [...o.pts.map(p => p.x), ...(o.line || []).map(p => p[0]), ...(o.dash || []).map(p => p[0])];
-  let x0 = Math.min(...xs), x1 = Math.max(...xs);
-  if (!xs.length) { x0 = 0; x1 = 1; }
-  if (x1 === x0) { x1 = x0 + (o.xs === "date" ? DAY : 1); x0 -= o.xs === "date" ? 0 : 0; }
-  const ymax = o.ymax, X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - y / ymax) * (H - T - B);
-  const ticksY = o.yticks;
-  let g = ticksY.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/>
-    <text x="${L - 5}" y="${Y(v) + 3}" text-anchor="end">${o.yfmt(v)}</text>`).join("");
-  (o.refs || []).forEach((v, k) => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#141414"
-    stroke-dasharray="3 3" stroke-width="1"/><text x="${W - R}" y="${Y(v) - 3}"
-      text-anchor="end">${o.refLabels[k]}</text>`; });
-  const nt = 4;
-  for (let k = 0; k <= nt; k++) {
-    const v = x0 + (x1 - x0) * k / nt;
-    const lab = o.xs === "date" ? fmtDay(v) : Math.round(v);
-    if (o.xs !== "date" && k > 0 && Math.round(v) === Math.round(x0 + (x1 - x0) * (k - 1) / nt)) continue;
-    g += `<text x="${X(v)}" y="${H - 6}" text-anchor="middle">${lab}</text>`;
-  }
-  g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#bbb"/>`;
-  const path = pts => pts.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
-  if (o.line && o.line.length > 1) g += `<path d="${path(o.line)}" fill="none" stroke="#6e6e6e" stroke-width="2"/>`;
-  if (o.dash && o.dash.length > 1) g += `<path d="${path(o.dash)}" fill="none" stroke="#6b3fd4" stroke-width="2"
-    stroke-dasharray="5 4"/>`;
-  g += o.pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${p.ok === undefined ? "#141414" : p.ok
-    ? "#1f6feb" : "#d62828"}" stroke="#fff" stroke-width="2"/><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="9"
-    fill="transparent" data-tip="${esc(p.tip)}"/>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${g}</svg>`;
-}
-
 // ---------- mon parcours ----------
-const PV = {sel: null, xs: "index", sort: "chrono"};
+// Un seul graphique : maîtrise M (et projection de R sur 30 jours) ou stabilité S, pour les items choisis dans les
+// cinq menus. Couleurs de série (validées daltonisme, ordre fixe), attribuées à l'item tant qu'il reste choisi.
+const SERIES = ["#6b3fd4", "#e8741c", "#00a888", "#d28e05", "#e24d8b", "#008a17"];
+const MENUS = [["conjugaison", "Conjugaison"], ["declinaison", "Déclinaison"], ["vocabulaire", "Vocabulaire"],
+  ["concept", "Concept"], ["interrogatif", "Mots interrogatifs"]];
+const VOC = "vocabulaire";
+const PV = {sel: null, stab: false, xs: "date", open: null, sort: "chrono"};
+
 async function renderParcours() {
   const h = await api("/history"), st = h.state, C = S.course.constants;
   const byItem = {};
   h.evaluations.forEach(e => (byItem[e.item_id] = byItem[e.item_id] || []).push(e));
   const stOf = Object.fromEntries(st.items.map(x => [x.id, x]));
-  if (!PV.sel) PV.sel = new Set(st.items.filter(x => x.bin !== "maitrise").slice(0, 3).map(x => x.id));
-  const order = [...st.items];
-  if (PV.sort === "bac") order.sort((a, b) => a.r - b.r);
+  if (!PV.sel) {
+    PV.sel = new Map();
+    st.items.filter(x => x.bin !== "maitrise" && x.n_eval).slice(0, 3).forEach(x => pick(x.id));
+  }
+  function pick(id) {
+    const used = new Set(PV.sel.values()), k = SERIES.findIndex((_, i) => !used.has(i));
+    if (k >= 0) PV.sel.set(id, k);
+  }
   const v = st.vocab;
+  const keep = f => { const y = scrollY; f(); draw(); scrollTo(0, y); };
+  const menuItems = t => t === VOC ? [{id: VOC, label: "Score de vocabulaire", r: v.score}]
+    : st.items.filter(x => item(x.id).type === t);
   const draw = () => {
+    const menus = MENUS.map(([t, name]) => {
+      const xs = menuItems(t), n = xs.filter(x => PV.sel.has(x.id)).length;
+      return `<div class="dd"><button class="ddbtn ${n ? "on" : ""}" data-dd="${t}" type="button">${name}${n
+        ? ` (${n})` : ""} ▾</button>${PV.open === t ? `<div class="ddpanel">${xs.map(x => `<label><input
+        type="checkbox" data-sel="${esc(x.id)}" ${PV.sel.has(x.id) ? "checked" : PV.sel.size >= SERIES.length
+          ? "disabled" : ""}>${PV.sel.has(x.id) ? `<i style="background:${SERIES[PV.sel.get(x.id)]}"></i>` : ""}
+        <span>${t === VOC ? esc(x.label) : itemLabel(x.id)}</span>${x.bin ? `<span class="bin ${x.bin}">${pct(x.r)}
+        </span>` : x.r !== null && x.r !== undefined ? `<span class="small muted">${pct(x.r)}</span>` : ""}</label>`)
+        .join("") || `<p class="small muted">Aucun item de ce type dans ta liste.</p>`}</div>` : ""}</div>`;
+    }).join("");
+    const sel = [...PV.sel.keys()];
+    const legend = sel.map(id => `<span><b class="sw" style="background:${SERIES[PV.sel.get(id)]}"></b>${id === VOC
+      ? "Score de vocabulaire" : itemLabel(id)}</span>`).join("");
     $("view").innerHTML = `<h1>Mon parcours</h1>
     <div class="tiles">${BINS.map(([k, n, r]) => `<div class="tile b-${k}"><div class="k">${n} (${r})</div>
       <div class="v">${st.bins[k]}</div></div>`).join("")}
       <div class="tile"><div class="k">Vocabulaire (questions de fin de séance)</div>
         <div class="v">${v.score === null ? "–" : pct(v.score)}</div><div class="small muted">${v.ok} / ${v.n}
           réussies</div></div></div>
-    <div class="panel"><div class="toolbar"><h2 style="margin:0">Items (${st.items.length})</h2>
-      <span class="muted small">leçons ouvertes jusqu'à ${esc(st.last_lesson || "–")}</span>
-      <span style="margin-left:auto" class="small muted">Trier</span>
-      <div class="seg" id="sort"><button data-v="chrono" class="${PV.sort === "chrono" ? "on" :
-        ""}">Chronologique</button>
-        <button data-v="bac" class="${PV.sort === "bac" ? "on" : ""}">Par maîtrise</button></div>
-      <button class="link small" id="all">Tout cocher</button><button class="link small" id="none">Tout
-        décocher</button></div>
-      <div class="itemlist"><table class="t"><thead><tr><th></th><th>Item</th><th>Bac</th><th class="n">R(t)</th>
-        <th class="n">M</th><th class="n">S (jours)</th><th
-          class="n">Évaluations</th><th>Dernière</th></tr></thead><tbody>
-        ${order.map(x => `<tr class="${PV.sel.has(x.id) ? "sel" : ""}"><td><input type="checkbox"
-          data-sel="${esc(x.id)}"
-          ${PV.sel.has(x.id) ? "checked" : ""} aria-label="Afficher les courbes"></td><td>${itemLabel(x.id)}</td>
-          <td><span class="bin ${x.bin}">${BIN_NAME[x.bin]}</span></td><td class="n">${pct(x.r)}</td>
-          <td class="n">${x.m.toFixed(2)}</td><td class="n">${x.s.toFixed(1)}</td><td class="n">${x.n_eval}</td>
-          <td class="small muted">${x.last_at ? fmtDate(x.last_at) :
-            "jamais"}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="toolbar" style="margin-top:20px"><h2 style="margin:0">Courbes des items cochés</h2>
-      <span class="small muted" style="margin-left:18px">Axe de M et S</span>
-      <div class="seg" id="xs"><button data-v="index" class="${PV.xs === "index" ? "on" : ""}">N° d'évaluation</button>
-        <button data-v="date" class="${PV.xs === "date" ? "on" : ""}">Date</button></div>
-      <div class="legend" style="margin-left:auto"><span><i style="background:#1f6feb"></i>réussite</span>
-        <span><i style="background:#d62828"></i>échec</span><span><i style="background:#141414"></i>R au début d'une
-          séance</span>
-        <span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#6b3fd4" stroke-width="2"
-          stroke-dasharray="5 4"/></svg> projection à 30 jours sans exercice</span></div></div>
-    <div class="charts">${[...PV.sel].filter(id => stOf[id]).sort((a, b) => S.course.items.indexOf(item(a))
-      - S.course.items.indexOf(item(b))).map(id => rowCharts(id, byItem[id] || [], stOf[id], h.sessions, st.now,
-        C)).join("")
-      || `<p class="muted">Coche des items dans le tableau pour afficher leurs courbes.</p>`}</div>`;
-    $("view").querySelectorAll("[data-sel]").forEach(c => c.onchange = () => {
-      c.checked ? PV.sel.add(c.dataset.sel) : PV.sel.delete(c.dataset.sel); const y = scrollY; draw(); scrollTo(0, y);
-        });
-    $("xs").onclick = e => { const b = e.target.closest("button"); if (b) { PV.xs = b.dataset.v; const y = scrollY;
-      draw(); scrollTo(0, y); } };
-    $("sort").onclick = e => { const b = e.target.closest("button"); if (b) { PV.sort = b.dataset.v; renderParcours();
-      } };
-    $("all").onclick = () => { st.items.forEach(x => PV.sel.add(x.id)); draw(); };
-    $("none").onclick = () => { PV.sel.clear(); draw(); };
+    <div class="panel"><div class="toolbar menus">${menus}
+      <label class="small stabchk"><input type="checkbox" id="stab" ${PV.stab ? "checked" : ""}> Stabilité</label>
+      <span class="small muted">Axe</span><div class="seg" id="xs"><button data-v="date" class="${PV.xs === "date"
+        ? "on" : ""}">Date</button><button data-v="index" class="${PV.xs === "index" ? "on" : ""}">N°
+        d'évaluation</button></div>
+      ${sel.length ? `<button class="link small" id="none" type="button">Tout effacer</button>` : ""}</div>
+      ${sel.length ? `<div class="legend series">${legend}</div>
+      <div class="legend"><span><i style="background:#1f6feb"></i>réussite</span><span><i
+        style="background:#d62828"></i>échec</span>${!PV.stab && PV.xs === "date" ? `<span><svg width="22"
+        height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#6e6e6e" stroke-width="2" stroke-dasharray="5 4"/></svg>
+        projection de R(t) sur 30 jours sans exercice</span>` : ""}</div>
+      ${bigChart(sel, byItem, stOf, h.vocab, st.now, C)}
+      ${PV.stab && PV.sel.has(VOC) ? `<p class="small muted">Le vocabulaire n'a pas de stabilité : il n'apparaît
+        qu'en mode maîtrise.</p>` : ""}${PV.xs === "index" && !PV.stab ? `<p class="small muted">La projection à 30
+        jours n'apparaît qu'avec l'axe des dates.</p>` : ""}`
+      : `<p class="muted">Choisis des items dans les menus pour afficher leurs courbes (${SERIES.length} au
+        plus).</p>`}</div>
+    ${vocabPanel(h.vocab, v)}
+    ${itemsTable(st)}`;
+    $("view").querySelectorAll("[data-dd]").forEach(b => b.onclick = ev => { ev.stopPropagation();
+      keep(() => { PV.open = PV.open === b.dataset.dd ? null : b.dataset.dd; }); });
+    $("view").querySelectorAll(".ddpanel").forEach(p => p.onclick = ev => ev.stopPropagation());
+    $("view").querySelectorAll("[data-sel]").forEach(c => c.onchange = () => keep(() => {
+      c.checked ? pick(c.dataset.sel) : PV.sel.delete(c.dataset.sel); }));
+    $("stab").onchange = ev => keep(() => { PV.stab = ev.target.checked; });
+    $("xs").onclick = e => { const b = e.target.closest("button"); if (b) keep(() => { PV.xs = b.dataset.v; }); };
+    if ($("none")) $("none").onclick = () => keep(() => PV.sel.clear());
+    if ($("sort")) $("sort").onclick = e => { const b = e.target.closest("button"); if (b) keep(() => {
+      PV.sort = b.dataset.v; }); };
   };
+  PV.closer = () => { if (PV.open && location.hash.startsWith("#/parcours")) { PV.open = null;
+    const y = scrollY; draw(); scrollTo(0, y); } };
   draw();
 }
+document.addEventListener("click", () => PV.closer && PV.closer());
 
-function rowCharts(id, evs, cur, sessions, now, C) {
-  const X = (e, k) => PV.xs === "index" ? k + 1 : e.at;
-  const tipE = (e, k) => `Évaluation ${k + 1} · ${fmtDate(e.at)}<br>${e.success ? "Réussite" : "Échec"} · ${e.kind}${
-    e.target ? "" : " (créditée par une création)"}<br>M = ${e.m.toFixed(3)} · S = ${e.s.toFixed(2)} j`;
-  const mPts = evs.map((e, k) => ({x: X(e, k), y: e.m, ok: !!e.success, tip: tipE(e, k)}));
-  const sPts = evs.map((e, k) => ({x: X(e, k), y: e.s, ok: !!e.success, tip: tipE(e, k)}));
-  const start = PV.xs === "index" ? [[0, C.S_INITIAL]] : [];
-  const sMax = Math.max(10, ...evs.map(e => e.s)) * 1.1;
-  const m = chart({pts: mPts, line: [...(PV.xs === "index" ? [[0, 0]] : []), ...mPts.map(p => [p.x, p.y])], xs: PV.xs,
-    ymax: 1,
-    yticks: [0, .25, .5, .75, 1], yfmt: v => v.toFixed(2), label: "Maîtrise M"});
-  const sc = chart({pts: sPts, line: [...start, ...sPts.map(p => [p.x, p.y])], xs: PV.xs, ymax: sMax,
-    yticks: niceTicks(sMax), yfmt: v => v + " j", label: "Stabilité S"});
-  // R(t) : valeurs au début de chaque séance où l'item était dans la liste, puis projection sur 30 jours
-  const rPts = sessions.filter(s => id in s.r_start).map(s => ({x: s.started_at, y: s.r_start[id],
-    tip: `Début de séance · ${fmtDate(s.started_at)}<br>R = ${pct(s.r_start[id])}`}));
-  const proj = [];
-  for (let d = 0; d <= 30; d += 0.5) {
-    const t = now + d * DAY;
-    proj.push([t, cur.last_at === null ? 0 : cur.m * Math.pow(C.RHO, ((t - cur.last_at) / DAY) / cur.s)]);
+function bigChart(sel, byItem, stOf, vocab, now, C) {
+  const W = 1000, H = 380, L = 50, R = 16, T = 12, B = 28;
+  const series = [];
+  for (const id of sel) {
+    const color = SERIES[PV.sel.get(id)];
+    if (id === VOC) {
+      if (PV.stab) continue;
+      let ok = 0;
+      const pts = vocab.map((q, k) => { ok += q.success ? 1 : 0; return {x: PV.xs === "date" ? q.at : k + 1,
+        y: ok / (k + 1), ok: !!q.success, tip: `Vocabulaire · question ${k + 1} · ${fmtDate(q.at)}<br>« ${esc(q.fr)} »
+        · ${q.success ? "réussie" : "échouée"}<br>Score cumulé : ${pct(ok / (k + 1))}`}; });
+      series.push({color, pts, line: pts.map(p => [p.x, p.y]), dash: []});
+      continue;
+    }
+    const evs = byItem[id] || [], cur = stOf[id], lab = esc(item(id).label);
+    const tipE = (e, k) => `${lab}<br>Évaluation ${k + 1} · ${fmtDate(e.at)}<br>${e.success ? "Réussite" :
+      "Échec"} · ${e.kind}${e.target ? "" : " (créditée par une création)"}<br>M = ${pct(e.m)} · S = ${
+      e.s.toFixed(1)} j`;
+    const pts = evs.map((e, k) => ({x: PV.xs === "date" ? e.at : k + 1, y: PV.stab ? e.s : e.m, ok: !!e.success,
+      tip: tipE(e, k)}));
+    const start = PV.xs === "index" ? [[0, PV.stab ? C.S_INITIAL : 0]] : [];
+    let dash = [];
+    if (!PV.stab && PV.xs === "date" && cur && cur.last_at !== null) {
+      // R(t) depuis la dernière évaluation jusqu'à dans 30 jours
+      const t0 = cur.last_at, t1 = now + 30 * DAY;
+      for (let k = 0; k <= 60; k++) { const t = t0 + (t1 - t0) * k / 60;
+        dash.push([t, cur.m * Math.pow(C.RHO, ((t - t0) / DAY) / cur.s)]); }
+      const r30 = dash[dash.length - 1][1];
+      pts.push({x: t1, y: r30, ok: undefined, color, tip: `${lab}<br>Dans 30 jours sans exercice : R = ${pct(r30)}
+        <br>Aujourd'hui : R = ${pct(cur.r)}`});
+    }
+    series.push({color, pts, line: [...start, ...pts.filter(p => p.ok !== undefined).map(p => [p.x, p.y])], dash});
   }
-  const r30 = proj[proj.length - 1][1];
-  const rc = chart({pts: [...rPts, {x: now, y: cur.r, ok: undefined, tip: `Maintenant · R = ${pct(cur.r)}<br>Dans 30
-    jours sans
-    exercice : ${pct(r30)}`}], dash: proj, xs: "date", ymax: 1, yticks: [0, .5, 1], yfmt: v => pct(v),
-    refs: [C.SEUIL_SATISFAISANT, C.SEUIL_MAITRISE], refLabels: ["65 %", "85 %"], label: "Maîtrise effective R(t)"});
-  return `<div class="chartrow"><h3>${itemLabel(id)} <span class="bin ${cur.bin}">${BIN_NAME[cur.bin]}</span>
-    <button class="helpbtn" type="button" data-fiche="${esc(id)}" title="Voir la fiche" aria-label="Voir la
-      fiche">?</button></h3>
-    <div class="chartgrid"><div class="chart"><div class="ct">Maîtrise M(i)</div>${m}</div>
-      <div class="chart"><div class="ct">Stabilité S(i), en jours</div>${sc}</div>
-      <div class="chart"><div class="ct">R(t) au début des séances · aujourd'hui ${pct(cur.r)} · dans 30 jours
-        ${pct(r30)}</div>${rc}</div>
-    </div></div>`;
+  const allX = series.flatMap(s => [...s.pts.map(p => p.x), ...s.line.map(p => p[0]), ...s.dash.map(p => p[0])]);
+  if (!PV.stab && PV.xs === "date") allX.push(now);
+  if (!allX.length) return `<p class="muted">Pas encore d'évaluation pour ces items.</p>`;
+  let x0 = Math.min(...allX), x1 = Math.max(...allX);
+  if (x1 === x0) x1 = x0 + (PV.xs === "date" ? DAY : 1);
+  const ymax = PV.stab ? Math.max(10, ...series.flatMap(s => s.pts.map(p => p.y))) * 1.1 : 1;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - y / ymax) * (H - T - B);
+  const yt = PV.stab ? niceTicks(ymax) : [0, .25, .5, .75, 1];
+  let g = yt.map(y => `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#eee"/><text x="${L - 6}"
+    y="${Y(y) + 4}" text-anchor="end">${PV.stab ? y + " j" : pct(y)}</text>`).join("");
+  if (!PV.stab) [[C.SEUIL_SATISFAISANT, "65 %"], [C.SEUIL_MAITRISE, "85 %"]].forEach(([y, t]) => {
+    g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#141414" stroke-dasharray="3 3"/>
+      <text x="${W - R}" y="${Y(y) - 4}" text-anchor="end">${t}</text>`; });
+  for (let k = 0; k <= 6; k++) {
+    const x = x0 + (x1 - x0) * k / 6;
+    if (PV.xs !== "date" && k && Math.round(x) === Math.round(x0 + (x1 - x0) * (k - 1) / 6)) continue;
+    g += `<text x="${X(x)}" y="${H - 8}" text-anchor="middle">${PV.xs === "date" ? fmtDay(x) : Math.round(x)}</text>`;
+  }
+  if (!PV.stab && PV.xs === "date") g += `<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${H - B}" stroke="#a3a3a3"
+    stroke-width="1"/><text x="${X(now) + 4}" y="${T + 10}">aujourd'hui</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#bbb"/>`;
+  const path = ps => ps.map((p, k) => `${k ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  for (const s of series) {
+    if (s.dash.length > 1) g += `<path d="${path(s.dash)}" fill="none" stroke="${s.color}" stroke-width="2"
+      stroke-dasharray="5 4" opacity=".8"/>`;
+    if (s.line.length > 1) g += `<path d="${path(s.line)}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
+  }
+  for (const s of series) g += s.pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.ok === undefined ? 4 : 5}"
+    fill="${p.ok === undefined ? "#fff" : p.ok ? "#1f6feb" : "#d62828"}" stroke="${p.ok === undefined ? s.color :
+    "#fff"}" stroke-width="2"/><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="10" fill="transparent"
+    data-tip="${esc(p.tip)}"/>`).join("");
+  return `<div class="chart big"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${PV.stab ? "Stabilité S"
+    : "Maîtrise M"} des items choisis">${g}</svg></div>`;
 }
+
+function vocabPanel(vocab, v) {
+  const by = {};
+  vocab.forEach(q => { const w = by[q.element] = by[q.element] || {fr: q.fr, he: q.he, lesson: q.lesson, ok: 0, ko: 0};
+    q.success ? w.ok++ : w.ko++; w.last = q.success; w.at = q.at; });
+  const rows = Object.values(by).sort((a, b) => b.at - a.at);
+  return `<div class="panel" style="margin-top:18px"><h2>Vocabulaire</h2>
+    <p class="small muted">Score : ${v.score === null ? "pas encore de question" : `${pct(v.score)} (${v.ok} / ${v.n}
+      questions réussies)`} · ${rows.length} mot${rows.length > 1 ? "s" : ""} ou verbe${rows.length > 1 ? "s" : ""}
+      déjà demandés</p>
+    ${rows.length ? `<div class="itemlist"><table class="t"><thead><tr><th>Français</th><th>Hébreu</th><th>Leçon</th>
+      <th class="n">Réussites</th><th class="n">Échecs</th><th>Dernière réponse</th></tr></thead><tbody>${rows.map(w =>
+      `<tr><td>${esc(w.fr)}</td><td dir="rtl" class="he">${esc(w.he)}</td><td class="muted">${esc(w.lesson)}</td>
+      <td class="n ok">${w.ok}</td><td class="n ko">${w.ko}</td><td class="small ${w.last ? "ok" : "ko"}">${w.last
+        ? "réussie" : "échouée"} · ${fmtDate(w.at)}</td></tr>`).join("")}</tbody></table></div>` : ""}</div>`;
+}
+
+function itemsTable(st) {
+  const order = [...st.items];
+  if (PV.sort === "bac") order.sort((a, b) => a.r - b.r);
+  return `<div class="panel" style="margin-top:18px"><div class="toolbar"><h2 style="margin:0">Détail des items
+    (${st.items.length})</h2><span class="muted small">leçons ouvertes jusqu'à ${esc(st.last_lesson || "–")}</span>
+    <div class="seg" id="sort" style="margin-left:auto"><button data-v="chrono" class="${PV.sort === "chrono" ? "on"
+      : ""}">Chronologique</button><button data-v="bac" class="${PV.sort === "bac" ? "on" : ""}">Par
+      maîtrise</button></div></div>
+    <div class="itemlist"><table class="t"><thead><tr><th>Item</th><th>Bac</th><th class="n">R(t)</th><th
+      class="n">M</th><th class="n">S (jours)</th><th class="n">Évaluations</th><th>Dernière</th></tr></thead><tbody>
+    ${order.map(x => `<tr><td>${itemLabel(x.id)}</td><td><span class="bin ${x.bin}">${BIN_NAME[x.bin]}</span></td>
+      <td class="n">${pct(x.r)}</td><td class="n">${x.m.toFixed(2)}</td><td class="n">${x.s.toFixed(1)}</td>
+      <td class="n">${x.n_eval}</td><td class="small muted">${x.last_at ? fmtDate(x.last_at) : "jamais"}</td></tr>`)
+      .join("")}</tbody></table></div></div>`;
+}
+
 function niceTicks(max) {
   const step = [1, 2, 5, 10, 20, 50, 100].find(s => max / s <= 5) || 100;
   const out = [];
@@ -479,7 +536,7 @@ async function renderCorrespondance() {
   const devHtml = m => `<div class="msg ${m.done ? "done" : ""}"><div class="when">${fmtDate(m.at)}</div>
     <b>${esc(m.title)}</b><ul>${m.body.map(d => `<li><a href="#" data-fiche="${esc(d.item)}">${itemLabel(d.item)}</a>
       <span class="small muted">· ${d.raison === "nouveau" ? `nouvelle leçon ${esc(d.lesson)}` :
-        "item insuffisant"}</span></li>`).join("")}</ul>
+        "insuffisant, moins de 65 % de réussite dans la séance"}</span></li>`).join("")}</ul>
     <label class="small"><input type="checkbox" data-done="${m.id}" ${m.done ? "checked" : ""}> fait</label></div>`;
   const comHtml = m => { const b = m.body, rate = b.exercices ? Math.round(100 * b.reussites / b.exercices) : 0;
     return `<div class="msg"><div class="when">${fmtDate(m.at)}</div><b>${esc(m.title)}</b>
@@ -489,9 +546,6 @@ async function renderCorrespondance() {
       ${b.lecons.length ? ` Leçons ajoutées : ${esc(b.lecons.join(", "))}.` : ""}</p>
     ${b.progres.length ? `<p>Tes plus nets progrès :</p><ul>${b.progres.map(p => `<li>${itemLabel(p.item)} :
       ${pct(p.avant)} → ${pct(p.apres)}</li>`).join("")}</ul>` : ""}
-    ${b.difficultes.length ? `<p>À retravailler (sous 65 %) :</p><ul>${b.difficultes.map(i =>
-      `<li>${itemLabel(i)}</li>`).join("")}</ul>`
-      : "<p>Aucun item sous 65 %.</p>"}
     <p>${b.prochaines.length ? `Si tout se passe bien, la prochaine séance ouvrira : ${esc(b.prochaines.join(", "))}.`
       : "Pas de nouvelle leçon à la prochaine séance : on consolide d'abord."}</p></div>`; };
   $("view").innerHTML = `<h1>Correspondance</h1><div class="mail">
