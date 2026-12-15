@@ -3,8 +3,8 @@
 M : maîtrise après la dernière évaluation, S : stabilité (demi-vie, en jours), R(t) : maîtrise effective à l'instant t.
 Les instants sont des secondes ; un jour vaut 24 heures. Aucun arrondi intermédiaire."""
 
-ALPHA = 0.15
-BETA = 0.15  # = ALPHA : la formule de M utilise ALPHA pour les réussites comme pour les échecs
+ALPHA = 0.25
+BETA = 0.25  # = ALPHA : la formule de M utilise ALPHA pour les réussites comme pour les échecs
 GAMMA = 0.26
 DELTA = 0.80
 S_MIN = 3.5
