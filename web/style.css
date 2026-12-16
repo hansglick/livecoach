@@ -217,3 +217,7 @@ mark.appear { animation: hl .5s ease-out both; }
 .vocab .consigne .dot { width: 9px; height: 9px; }
 .exo .verdict { margin-top: 66px; }
 main:has(> .col) { max-width: 1540px; }
+/* icônes après la phrase : deux fois plus grandes */
+.sent .icon, .frs .icon, .instr .icon { width: 68px; height: 68px; }
+.sent .icon svg, .frs .icon svg, .instr .icon svg { width: 40px; height: 40px; }
+.sent .tools { gap: 12px; margin: 0 20px; }
