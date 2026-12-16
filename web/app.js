@@ -327,18 +327,21 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   /* en séance : seules les rubriques pédagogiques (pas de leçons, de post-it ni de contraintes de création) */
   .eyebrow, .meta, .versions, .r-old, .serie, .r-ctr, .r-post, .nav, details.refs, .from, .src, .cback, .maj
     { display: none !important; }
-  /* tailles (un tiers sous celles de l'exercice) : français 17 px, hébreu et titre 35 px */
+  /* tailles (un tiers sous celles de l'exercice) : français 17 px, hébreu 35 px */
   .sheet, .sheet p, .sheet li, .ex-fr, .ex-ph, .sch-fr, .sch-fr .key, .cases h4, .sheet h4, .pgrp, .ref td.txt,
   .ref td.who, .ref h4, .mould .n { font-size: 17px !important; line-height: 1.5 !important; }
   .sheet h3 { font-size: 13.5px !important; }
   .ref th { font-size: 12px !important; }
-  .sheet h2, .he, .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key, .sch-der .he
+  .he, .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key, .sch-der .he
     { font-size: 35px !important; line-height: 1.35 !important; }
   .sch-he .wd { line-height: 1.35 !important; }
   /* rubrique Exemples : la phrase hébraïque et sa puce justifiées à droite */
   .r-ex .ex-line { justify-content: flex-end; }
   .r-ex .exs li { padding-left: 0; padding-right: 24px; }
-  .r-ex .exs li::before { left: auto; right: 4px; top: .9em; }`;
+  .r-ex .exs li::before { left: auto; right: 4px; top: .9em; }
+  /* titre : proportions de l'exercice (français = consigne 25,5 px, normal ; hébreu = phrase 52 px), centré */
+  .sheet h2 { font-size: 25.5px !important; font-weight: 400 !important; text-align: center; line-height: 1.3; }
+  .sheet h2 .he { font-size: 52px !important; font-weight: 600; }`;
 function wireFiche(anim) {
   const fr = $("ficheframe");
   if (!fr) return;
@@ -348,6 +351,11 @@ function wireFiche(anim) {
     const st = d.createElement("style");
     st.textContent = FICHE_INLINE;
     d.head.appendChild(st);
+    // titre : sans le rang dans la série, ex. « (3/9) »
+    d.querySelectorAll(".sheet h2").forEach(h => {
+      const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
+    });
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; };
     fit();
     new ResizeObserver(fit).observe(d.body);
