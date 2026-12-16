@@ -235,3 +235,4 @@ main:has(> .col) { max-width: 1540px; }
 .taille { display: flex; align-items: center; gap: 8px; color: var(--grey); font-size: 13px; }
 .taille input { width: 110px; accent-color: var(--violet); }
 .taille output { min-width: 4.5em; color: var(--ink); }
+.exo .instr mark, .exo .instr b { font-style: normal; }
