@@ -334,7 +334,9 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .ref th { font-size: 12px !important; }
   .sheet h2, .he, .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key, .sch-der .he
     { font-size: 35px !important; line-height: 1.35 !important; }
-  .sch-he .wd { line-height: 1.35 !important; }`;
+  .sch-he .wd { line-height: 1.35 !important; }
+  /* rubrique Exemples : la phrase hébraïque justifiée à droite */
+  .r-ex .ex-line { justify-content: flex-end; }`;
 function wireFiche(anim) {
   const fr = $("ficheframe");
   if (!fr) return;
