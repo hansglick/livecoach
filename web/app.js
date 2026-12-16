@@ -46,8 +46,17 @@ function openFiche(id, rang) {
   $("drawer").hidden = false;
 }
 $("drawer-close").onclick = () => { $("drawer").hidden = true; };
-document.addEventListener("click", e => { const b = e.target.closest("[data-fiche]"); if (b)
-  openFiche(b.dataset.fiche, b.dataset.rang); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-fiche]");
+  if (!b) return;
+  if (b.dataset.inline !== undefined && SE.s && SE.s.exercise) {  // séance : fiche sous l'exercice
+    SE.fiche = SE.fiche ? null : {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
+    drawMain(SE.s);
+    if (SE.fiche) $("fichebox").scrollIntoView({behavior: "smooth", block: "start"});
+    return;
+  }
+  openFiche(b.dataset.fiche, b.dataset.rang);
+});
 
 // ---------- navigation ----------
 function logout(silent) {
@@ -149,7 +158,7 @@ async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
-  SE.hint = false; SE.reveal = false;
+  SE.hint = false; SE.reveal = false; SE.fiche = null;
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   drawSeance();
   S.timer = setInterval(tick, 1000);
@@ -167,7 +176,7 @@ async function post(path, body) {
   if (SE.busy) return;
   SE.busy = true;
   try { SE.s = await api(`/session/${SE.s.id}${path}`, body); } finally { SE.busy = false; }
-  SE.hint = false; SE.reveal = false;
+  SE.hint = false; SE.reveal = false; SE.fiche = null;
   drawSeance();
 }
 const endMain = () => post("/end_main", {});
@@ -266,8 +275,9 @@ function drawMain(s) {
   const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
-  const tools = `<span class="tools${stream ? " later" : ""}" dir="ltr"><button class="icon" type="button"
-      data-fiche="${esc(e.item)}"
+  const tools = `<span class="tools${stream ? " later" : ""}" dir="ltr"><button
+      class="icon${SE.fiche ? " on" : ""}" type="button"
+      data-fiche="${esc(e.item)}" data-inline
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
     ${hints || variants ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
@@ -286,7 +296,8 @@ function drawMain(s) {
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div
       class="panel exo${intro ? " intro" : ""}">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
-        <button class="btn no" id="no" type="button">Échec</button></div></div></div>`;
+        <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
+  if (SE.fiche) { SE.fiche.anim = false; $("fiche-close").onclick = () => { SE.fiche = null; drawMain(SE.s); }; }
   wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
@@ -298,6 +309,15 @@ function drawMain(s) {
   }
 }
 const INTRO_MS = 1500;  // durée de l'apparition de la consigne (voir .exo.intro dans style.css)
+
+// Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
+function ficheBox() {
+  const f = SE.fiche;
+  if (!f) return "";
+  return `<div class="panel fichebox${f.anim ? " unveil" : ""}" id="fichebox"><div class="drawer-bar">
+    <span>${itemLabel(f.id)}</span><button class="link" type="button" id="fiche-close">Fermer ✕</button></div>
+    <iframe title="Fiche vidéo" src="${ficheUrl(f.id, f.rang)}"></iframe></div>`;
+}
 
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
 function streamSentence(el, e) {
