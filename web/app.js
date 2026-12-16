@@ -193,7 +193,12 @@ const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path
 const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0
   1.3.4 2.5 1.5 3.5.7.7 1.2 1.5 1.4 2.5"/>`);
 // « surligné(e) » d'une consigne : même marque que le passage surligné de l'énoncé
-const instrHtml = t => esc(t.replace(/\s*:$/, ".")).replace(/(surlign[ée]+)/, "<mark>$1</mark>");
+// déclinaison : le nouveau pronom en gras, couleur du genre (bleu masculin, rose féminin, noir neutre)
+const instrHtml = (t, pron) => {
+  let h = esc(t.replace(/\s*:$/, ".")).replace(/(surlign[ée]+)/, "<mark>$1</mark>");
+  if (pron) h = h.replace(`« ${esc(pron.fr)} »`, `« <b class="g-${pron.g}">${esc(pron.fr)}</b> »`);
+  return h;
+};
 
 function drawMain(s) {
   const e = s.exercise, r = remaining();
@@ -238,18 +243,19 @@ function drawMain(s) {
   // énoncé : la phrase (hébreu surligné, question de l'expression guidée, ou phrase française à traduire)
   // icônes placées juste après la phrase : livre ouvert = fiche vidéo, ampoule = aide (indices, variantes)
   const ficheTitle = `Voir la fiche : ${item(e.item).label}${e.famille ? ` · ${e.famille}` : ""}`;
-  const tools = `<span class="tools" dir="ltr"><button class="icon" type="button" data-fiche="${esc(e.item)}"
+  // focus : la phrase à modifier s'affiche en streaming, une seule fois par exercice ; les icônes arrivent à la fin
+  const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
+  const tools = `<span class="tools${stream ? " later" : ""}" dir="ltr"><button class="icon" type="button"
+      data-fiche="${esc(e.item)}"
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
     ${hints || variants ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
       aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
-  // focus : la phrase à modifier s'affiche en streaming, une seule fois par exercice
-  const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
     ? esc(e.he) : sentenceHtml(e.he, e.marks)}</span>${tools}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>`
     : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
   const hint = hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
-  const question = `<div class="instr">${consigne(instrHtml(e.instruction) + (enonce ? "" : tools),
+  const question = `<div class="instr">${consigne(instrHtml(e.instruction, e.pron) + (enonce ? "" : tools),
     item(e.item).type)}</div>`;
   const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
@@ -264,19 +270,23 @@ function drawMain(s) {
   if (stream) streamSentence($("stxt"), e);
 }
 
-// Affichage progressif de la phrase (lettre par lettre, environ 1 s), en gardant le passage surligné
+// Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
 function streamSentence(el, e) {
   SE.streamed = e.id;
   clearInterval(SE.streamTimer);
-  const n = e.he.length, step = Math.max(1, Math.round(n / 60));
+  const n = e.he.length;
   let k = 0;
   SE.streamTimer = setInterval(() => {
-    k = Math.min(n, k + step);
+    k += 1;
     if (!el.isConnected) return clearInterval(SE.streamTimer);
     const shown = (e.marks || []).map(([a, b]) => [a, Math.min(b, k)]).filter(([a, b]) => a < b);
     el.innerHTML = sentenceHtml(e.he.slice(0, k), shown) + (k < n ? '<span class="caret"></span>' : "");
-    if (k >= n) clearInterval(SE.streamTimer);
-  }, 1000 / 60);
+    if (k >= n) {  // fin de la phrase : arrivée des icônes (livre, ampoule)
+      clearInterval(SE.streamTimer);
+      el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
+        b.style.animationDelay = `${i * 0.12}s`; b.classList.add("arrive"); });
+    }
+  }, Math.min(45, 2200 / n));
 }
 
 function drawVocab(s) {

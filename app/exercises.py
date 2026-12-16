@@ -16,6 +16,9 @@ PERS = [
     {"k": "vous-m", "fr": "vous (masc.)", "he": "אתם", "p": "vous"},
     {"k": "vous-f", "fr": "vous (fém.)", "he": "אתן", "p": "vous"},
     {"k": "ils", "fr": "ils", "he": "הם", "p": "ils"}, {"k": "elles", "fr": "elles", "he": "הן", "p": "elles"}]
+# genre du pronom (déclinaison : couleur du nouveau pronom) ; je et nous sont neutres en hébreu
+GENRE = {"je": "n", "nous": "n", "tu-m": "m", "il": "m", "vous-m": "m", "ils": "m",
+         "tu-f": "f", "elle": "f", "vous-f": "f", "elles": "f"}
 TENSE = {"present": "présent", "passe": "passé", "futur": "futur", "imperatif": "impératif"}
 
 
@@ -95,6 +98,7 @@ def focus(sid, item, rng=random, fam=None):
         return {**base, "title": f"Focus déclinaison · {ELEMENTS[item]['label']}", "he": s["he"],
                 "marks": ranges(s, (o.get("roles") or {}).get("forme", [])),
                 "instruction": f"Remplace la forme surlignée par celle de « {p['fr']} ».",
+                "pron": {"fr": p["fr"], "g": GENRE[p["k"]]},
                 "hint": [f"« {p['fr']} » : {p['he']}"], "covered": [item]}
     if t == "interrogatif":
         qs = [o for o in occ if ELEM_ITEM.get(o["element"]) == item and (o.get("roles") or {}).get("cible")

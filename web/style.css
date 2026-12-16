@@ -202,3 +202,9 @@ table.t tr.sel td { background: #faf8ff; }
 .msg ul { margin: 6px 0 0; padding-left: 18px; }
 .msg li { margin: 3px 0; }
 .vocab .consigne { justify-content: center; }
+.g-m { color: #1d5fd1; } .g-f { color: #d63384; } .g-n { color: var(--ink); }
+/* arrivée des icônes à la fin du streaming (proposition A, glissement) */
+.tools.later .icon { opacity: 0; }
+.tools.later .icon.arrive { animation: arrive .45s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes arrive { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive { animation: none; opacity: 1; } }
