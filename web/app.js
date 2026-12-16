@@ -52,7 +52,6 @@ document.addEventListener("click", e => {
   if (b.dataset.inline !== undefined && SE.s && SE.s.exercise) {  // séance : fiche sous l'exercice
     SE.fiche = SE.fiche ? null : {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
     drawMain(SE.s);
-    if (SE.fiche) $("fichebox").scrollIntoView({behavior: "smooth", block: "start"});
     return;
   }
   openFiche(b.dataset.fiche, b.dataset.rang);
@@ -297,7 +296,7 @@ function drawMain(s) {
       class="panel exo${intro ? " intro" : ""}">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
-  if (SE.fiche) { SE.fiche.anim = false; $("fiche-close").onclick = () => { SE.fiche = null; drawMain(SE.s); }; }
+  if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
   wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
@@ -311,12 +310,34 @@ function drawMain(s) {
 const INTRO_MS = 1500;  // durée de l'apparition de la consigne (voir .exo.intro dans style.css)
 
 // Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
+// La fiche est affichée telle quelle (sans cadre autour), à la largeur de l'exercice et à sa hauteur réelle : seule
+// la page défile. Le livre ouvert l'ouvre et la ferme.
 function ficheBox() {
   const f = SE.fiche;
   if (!f) return "";
-  return `<div class="panel fichebox${f.anim ? " unveil" : ""}" id="fichebox"><div class="drawer-bar">
-    <span>${itemLabel(f.id)}</span><button class="link" type="button" id="fiche-close">Fermer ✕</button></div>
-    <iframe title="Fiche vidéo" src="${ficheUrl(f.id, f.rang)}"></iframe></div>`;
+  return `<div class="fichebox" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo" scrolling="no"
+    src="${ficheUrl(f.id, f.rang)}"></iframe></div>`;
+}
+const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !important; background: transparent;
+    margin: 0; }
+  .app { height: auto; display: block; } .main { display: block; }
+  .read { overflow: visible; padding: 24px 28px 32px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; }
+  .sheet { max-width: none; }`;
+function wireFiche(anim) {
+  const fr = $("ficheframe");
+  if (!fr) return;
+  fr.onload = () => {
+    const d = fr.contentDocument;
+    if (!d) return;
+    const st = d.createElement("style");
+    st.textContent = FICHE_INLINE;
+    d.head.appendChild(st);
+    const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; };
+    fit();
+    new ResizeObserver(fit).observe(d.body);
+    if (anim) $("fichebox").classList.add("unveil");
+  };
 }
 
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris

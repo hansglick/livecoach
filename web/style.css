@@ -252,8 +252,8 @@ main:has(> .col) { max-width: 1540px; }
   .exo.intro .consigne, .exo.intro .consigne .tchip, .exo.intro .instr mark, .exo.intro .instr b { animation: none; }
 }
 /* fiche vidéo sous l'exercice, dévoilée de haut en bas */
-.fichebox { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
-.fichebox iframe { width: 100%; height: 78vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.fichebox { margin-top: 18px; }
+.fichebox iframe { display: block; width: 100%; height: 0; border: 0; background: transparent; }
 .fichebox.unveil { animation: unveil 1.1s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes unveil { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .fichebox.unveil { animation: none; } }
