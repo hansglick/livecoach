@@ -221,3 +221,17 @@ main:has(> .col) { max-width: 1540px; }
 .sent .icon, .frs .icon, .instr .icon { width: 68px; height: 68px; }
 .sent .icon svg, .frs .icon svg, .instr .icon svg { width: 40px; height: 40px; }
 .sent .tools { gap: 12px; margin: 0 20px; }
+/* taille de la fenêtre d'exercice : --k = 1 (grand), .75 (moyen), .55 (petit) */
+.exo { --k: 1; }
+.exo .instr { font-size: calc(25.5px * var(--k)); }
+.exo .instr .consigne > span:nth-child(2) { font-style: italic; color: var(--grey); }
+.exo .instr mark { color: var(--ink); }
+.exo .instr .g-n { color: var(--ink); }
+.exo .consigne .dot { width: calc(14px * var(--k)); height: calc(14px * var(--k)); }
+.exo .instr .tchip { font-size: max(12px, calc(15px * var(--k))); font-style: normal; }
+.exo .sent { font-size: calc(52px * var(--k)); }
+.exo .icon { width: calc(68px * var(--k)); height: calc(68px * var(--k)); }
+.exo .icon svg { width: calc(40px * var(--k)); height: calc(40px * var(--k)); }
+.taille { display: flex; align-items: center; gap: 8px; color: var(--grey); font-size: 13px; }
+.taille input { width: 110px; accent-color: var(--violet); }
+.taille output { min-width: 4.5em; color: var(--ink); }

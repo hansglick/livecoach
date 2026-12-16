@@ -144,7 +144,11 @@ async function renderMenu() {
 }
 
 // ---------- séance ----------
-const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false, info: !!localStorage.getItem("prof-info")};
+const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false, info: !!localStorage.getItem("prof-info"),
+  taille: [0, 1, 2].includes(+localStorage.getItem("prof-taille")) && localStorage.getItem("prof-taille") !== null
+    ? +localStorage.getItem("prof-taille") : 2};
+// curseur « Taille » de la fenêtre d'exercice (polices de la consigne, de la phrase et des icônes)
+const TAILLES = [["petit", .55], ["moyen", .75], ["grand", 1]];
 async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
@@ -214,6 +218,8 @@ function drawMain(s) {
   const bar = `<div class="sbar"><div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
     String(Math.floor(r % 60)).padStart(2, "0")}</div>
     <label class="small infochk"><input type="checkbox" id="infochk" ${SE.info ? "checked" : ""}> Informations</label>
+    <label class="taille">Taille <input type="range" id="taille" min="0" max="2" step="1" value="${SE.taille}"
+      aria-valuetext="${TAILLES[SE.taille][0]}"><output id="tailleval">${TAILLES[SE.taille][0]}</output></label>
     <button class="btn ghost stop" id="stop" type="button">Arrêt de la séance</button></div>`;
   const added = s.lessons_added.length ? `<section><h3>Leçons ajoutées en début de séance</h3>
     ${esc(s.lessons_added.join(", "))}</section>` : "";
@@ -225,6 +231,12 @@ function drawMain(s) {
       s.pool.termine} terminé${s.pool.termine > 1 ? "s" : ""}` : ""}</section>${added}`;
   const wire = () => {
     $("stop").onclick = endMain;
+    $("taille").oninput = ev => {
+      SE.taille = +ev.target.value; localStorage.setItem("prof-taille", SE.taille);
+      const name = TAILLES[SE.taille][0];
+      $("tailleval").textContent = name; ev.target.setAttribute("aria-valuetext", name);
+      const x = document.querySelector(".exo"); if (x) x.style.setProperty("--k", TAILLES[SE.taille][1]);
+    };
     $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
       drawMain(SE.s); };
   };
@@ -269,7 +281,8 @@ function drawMain(s) {
   const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
   const body = question + enonce + hint + ctr;
-  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo"
+      style="--k:${TAILLES[SE.taille][1]}">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div></div>`;
   wire();
