@@ -274,18 +274,18 @@ function drawMain(s) {
 function streamSentence(el, e) {
   SE.streamed = e.id;
   clearInterval(SE.streamTimer);
-  const n = e.he.length;
+  const n = e.he.length, HL = 0.5;  // HL : durée du surlignage (s), avant l'atterrissage des icônes
   let k = 0;
   SE.streamTimer = setInterval(() => {
     k += 1;
     if (!el.isConnected) return clearInterval(SE.streamTimer);
-    const shown = (e.marks || []).map(([a, b]) => [a, Math.min(b, k)]).filter(([a, b]) => a < b);
-    el.innerHTML = sentenceHtml(e.he.slice(0, k), shown) + (k < n ? '<span class="caret"></span>' : "");
-    if (k >= n) {  // fin de la phrase : arrivée des icônes (livre, ampoule)
-      clearInterval(SE.streamTimer);
-      el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
-        b.style.animationDelay = `${i * 0.12}s`; b.classList.add("arrive"); });
-    }
+    if (k < n) { el.innerHTML = esc(e.he.slice(0, k)) + '<span class="caret"></span>'; return; }
+    // phrase complète : le passage à modifier se surligne, puis les icônes (livre, ampoule) atterrissent
+    clearInterval(SE.streamTimer);
+    el.innerHTML = sentenceHtml(e.he, e.marks).replaceAll("<mark>", '<mark class="appear">');
+    const late = (e.marks || []).length ? HL : 0;
+    el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
+      b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
   }, Math.min(45, 2200 / n));
 }
 

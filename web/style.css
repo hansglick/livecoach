@@ -84,7 +84,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .stat { font-size: 13px; color: var(--grey); } .stat b { display: block; font-size: 18px; color: var(--ink); }
 .sbar .stop { margin-left: auto; }
 .ok { color: var(--ok); } .ko { color: var(--ko); }
-.col { max-width: 900px; margin: 0 auto; }
+.col { max-width: 1480px; margin: 0 auto; }
 .infochk { display: flex; gap: 6px; align-items: center; color: var(--grey); }
 .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 22px; margin-bottom: 18px; }
 .info h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--grey); margin: 0 0 4px; }
@@ -98,9 +98,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .sent mark, .instr mark { background: var(--orange-bg); color: inherit; border-bottom: 2px solid var(--orange);
   padding: 0 2px; }
 .qfr { color: var(--grey); margin-top: -8px; margin-bottom: 12px; }
-.instr { font-size: 17px; margin: 0 0 10px; }
+.instr { font-size: 34px; line-height: 1.3; margin: 0 0 14px; }
 .consigne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; }
-.consigne .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); flex: none; }
+.consigne .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); flex: none; }
 .tchip { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--violet-bg);
   color: var(--violet); white-space: nowrap; }
 .caret { display: inline-block; width: 2px; height: 1em; background: var(--grey); vertical-align: middle;
@@ -209,3 +209,11 @@ table.t tr.sel td { background: #faf8ff; }
 @keyframes arrive { 0% { opacity: 0; transform: translateY(-22px); } 60% { opacity: 1; }
   100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive { animation: none; opacity: 1; } }
+/* surlignage du passage à modifier, une fois la phrase écrite */
+mark.appear { animation: hl .5s ease-out both; }
+@keyframes hl { from { background: transparent; border-bottom-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { mark.appear { animation: none; } }
+.instr .tchip { font-size: 15px; }
+.vocab .consigne .dot { width: 9px; height: 9px; }
+.exo .verdict { margin-top: 66px; }
+main:has(> .col) { max-width: 1540px; }
