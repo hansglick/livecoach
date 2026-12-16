@@ -94,7 +94,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
   border-radius: 50%; background: #fff; color: var(--violet); padding: 0; }
 .icon:hover { background: var(--violet-bg); }
 .icon.on { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
-.sent { font-family: var(--he); font-size: 26px; line-height: 1.7; margin: 14px 0; }
+.sent { font-family: var(--he); font-size: 52px; line-height: 1.5; margin: 14px 0; }
 .sent mark, .instr mark { background: var(--orange-bg); color: inherit; border-bottom: 2px solid var(--orange);
   padding: 0 2px; }
 .qfr { color: var(--grey); margin-top: -8px; margin-bottom: 12px; }
