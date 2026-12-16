@@ -265,3 +265,8 @@ main:has(> .col) { max-width: 1540px; }
 @keyframes colorsweep { to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .exo .instr.intro mark, .exo .instr.intro b { animation: none; }
   .exo .instr.intro b[class^="g-"] { background-position: 0 0; } }
+/* focus concept : aides sous les mots de la phrase française */
+.frs.withhints { line-height: 2.3; }
+.frs .fw { border-bottom: 2px solid var(--orange); }
+.frs .mhint { font-size: 26px; line-height: 1.2; top: calc(100% - 10px); font-weight: 400; }
+.frs .mhint b { font-weight: 700; }

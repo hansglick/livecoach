@@ -203,6 +203,40 @@ function sentenceHtml(he, marks, below) {
   return h + esc(he.slice(p));
 }
 
+// focus concept : aide « forme (base) » ; forme en gras, base (infinitif ou forme de base) entre parenthèses
+const fhintHtml = h => `<bdi dir="rtl" class="he"><b>${esc(h.f)}</b>${h.b ? ` (${esc(h.b)})` : ""}</bdi>`;
+// phrase française du focus concept avec, sous chaque passage aligné, son aide (couleur du trait de surlignage) ;
+// renvoie aussi les aides sans passage (ou dont le passage chevauche un autre), affichées sous la phrase
+function frenchHtml(fr, fh) {
+  const placed = [], rest = [];
+  for (const h of [...fh].sort((x, y) => (x.span ? x.span[0] : 1e9) - (y.span ? y.span[0] : 1e9))) {
+    if (h.span && !placed.some(q => q.span[0] < h.span[1] && h.span[0] < q.span[1])) placed.push(h);
+    else rest.push(h);
+  }
+  let out = "", p = 0;
+  for (const h of placed) {
+    const [a, b] = h.span;
+    out += esc(fr.slice(p, a)) + `<span class="mk"><span class="fw">${esc(fr.slice(a, b))}</span><span
+      class="mhint" dir="ltr">${fhintHtml(h)}</span></span>`;
+    p = b;
+  }
+  return {html: out + esc(fr.slice(p)), rest};
+}
+
+// aides de deux mots voisins qui se chevauchent : la seconde descend d'un cran (et d'un autre si besoin)
+function unclash(box) {
+  if (!box) return;
+  const hs = [...box.querySelectorAll(".mhint")], done = [];
+  for (const h of hs) {
+    for (let lvl = 0; lvl < 3; lvl++) {
+      h.style.marginTop = lvl ? `${lvl * 1.15}em` : "";
+      const r = h.getBoundingClientRect();
+      if (!done.some(q => q.left < r.right + 6 && r.left < q.right + 6 && q.top < r.bottom && r.top < q.bottom)) break;
+    }
+    done.push(h.getBoundingClientRect());
+  }
+}
+
 const svg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1
@@ -281,10 +315,13 @@ function drawMain(s) {
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
       aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
   const below = under ? e.hint.map(mixed).join("<br>") : "";
+  const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
     ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>${e.qfr
-    ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
-  const hint = hints && SE.hint && !under
+    ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs${fr ? " withhints" : ""}">${fr
+    ? fr.html : esc(e.fr)}${tools}</div>` : "";
+  const hint = fr ? (fr.rest.length ? `<div class="hint">${fr.rest.map(h => `<div>${fhintHtml(h)}</div>`).join("")}
+    </div>` : "") : hints && SE.hint && !under
     ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
   // arrivée d'un exercice : surlignage et coloration de la consigne animés 1 s après l'affichage
   const intro = SE.intro !== e.id;
@@ -300,6 +337,7 @@ function drawMain(s) {
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
+  if (fr) unclash(document.querySelector(".frs.withhints"));
   wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});

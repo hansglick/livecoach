@@ -5,9 +5,10 @@ la question dont la réponse est surlignée), concept (traduire la phrase, avec 
 Création (phrases de création) : expression libre guidée (question + contraintes), construction (contraintes),
 traduction pure. Une création couvre les items de ses contraintes (toute la phrase pour la traduction)."""
 import json
+import os
 import random
 
-from .course import CREATION, ELEM_ITEM, ELEMENTS, LI, SENTENCES, sentence_items
+from .course import CREATION, ELEM_ITEM, ELEMENTS, LI, ROOT, SENTENCES, sentence_items
 
 PERS = [
     {"k": "je", "fr": "je", "he": "אני", "p": "je"}, {"k": "tu-m", "fr": "tu (masc.)", "he": "אתה", "p": "tu"},
@@ -19,6 +20,9 @@ PERS = [
 # genre du pronom (déclinaison : couleur du nouveau pronom) ; je et nous sont neutres en hébreu
 GENRE = {"je": "n", "nous": "n", "tu-m": "m", "il": "m", "vous-m": "m", "ils": "m",
          "tu-f": "f", "elle": "f", "vous-f": "f", "elles": "f"}
+_ALIGN = os.path.join(ROOT, "data", "hint_align.json")
+# alignement des aides du focus concept sur la phrase française : {phrase: {"forme|base": [début, fin] | null}}
+HINT_ALIGN = json.load(open(_ALIGN, encoding="utf-8")) if os.path.exists(_ALIGN) else {}
 TENSE = {"present": "présent", "passe": "passé", "futur": "futur", "imperatif": "impératif"}
 
 
@@ -110,25 +114,43 @@ def focus(sid, item, rng=random, fam=None):
         return {**base, "title": "Focus question", "he": s["he"], "marks": ranges(s, o["roles"]["cible"]),
                 "instruction": "Pose la question dont la réponse est le passage surligné.",
                 "hint": [f"{o.get('indice', '')} {o.get('forme', '')}".strip()], "covered": [item]}
-    # concept : traduire la phrase ; aide = verbes conjugués et mots de vocabulaire hors des concepts de la phrase
+    # concept : traduire la phrase ; aide = verbes conjugués et mots de vocabulaire hors des concepts de la phrase,
+    # chacun placé sous son passage de la phrase française quand l'alignement (data/hint_align.json) le connaît
+    al = HINT_ALIGN.get(sid, {})
+    fh = [{**h, "span": al.get(hint_key(h))} for h in concept_hints(sid)]
+    return {**base, "title": "Focus concept", "he": None, "marks": [], "instruction": "Traduis la phrase :",
+            "fr": s["fr"], "fhint": fh, "hint": [h["f"] + (f" ({h['b']})" if h["b"] else "") for h in fh],
+            "covered": [item]}
+
+
+def concept_hints(sid):
+    """Aide du focus concept : [{f: forme de la phrase (conjuguée, fléchie ou inchangée), b: infinitif ou forme de
+    base si elle diffère (sinon None), sens: traduction française (pour l'alignement)}]."""
+    occ = SENTENCES[sid]["occ"]
     mine = {tk for o in occ if etype(o["element"]) == "concept" for tk in tok_set(o)}
-    hint, seen = [], set()
+    out, seen = [], set()
     for x in occ:
         ex = ELEMENTS.get(x["element"]) or {}
         if ex.get("t") not in ("mot", "verbe", "conjugaison") or tok_set(x) & mine:
             continue
         f = (x.get("forme") or "").strip()
         if ex["t"] == "conjugaison":
-            tense = TENSE.get(x.get("temps"), x.get("temps", ""))
-            h = f"{f} · {x.get('infinitif', '')} ({x.get('traduction', '')}) · {tense}"
+            b, sens = x.get("infinitif", ""), x.get("traduction", "")
         else:
-            b = with_prep(ex["he"]) if ex["t"] == "verbe" else ex["he"]
-            h = (f"{f} · " if f and f != ex["he"] else "") + f"{b} ({ex['fr']})"
-        if h not in seen:
-            seen.add(h)
-            hint.append(h)
-    return {**base, "title": "Focus concept", "he": None, "marks": [], "instruction": "Traduis la phrase :",
-            "fr": s["fr"], "hint": hint, "covered": [item]}
+            b, sens = (with_prep(ex["he"]) if ex["t"] == "verbe" else ex["he"]), ex["fr"]
+        if not f:
+            f, b = b, None
+        elif f == b:
+            b = None
+        h = {"f": f, "b": b, "sens": sens}
+        if hint_key(h) not in seen:
+            seen.add(hint_key(h))
+            out.append(h)
+    return out
+
+
+def hint_key(h):
+    return f"{h['f']}|{h['b'] or ''}"
 
 
 def lesson_pos(l):
