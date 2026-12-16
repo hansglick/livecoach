@@ -266,11 +266,7 @@ function drawMain(s) {
   // énoncé : la phrase (hébreu surligné, question de l'expression guidée, ou phrase française à traduire)
   // icônes placées juste après la phrase : livre ouvert = fiche vidéo, ampoule = aide (indices, variantes)
   const ficheTitle = `Voir la fiche : ${item(e.item).label}${e.famille ? ` · ${e.famille}` : ""}`;
-  // première apparition de l'exercice : la consigne se découvre de gauche à droite, la puce du type apparaît (pop),
-  // puis le surlignage et la couleur du pronom ; ensuite (focus) la phrase s'écrit en streaming et les icônes
-  // atterrissent à la fin
-  const intro = SE.intro !== e.id;
-  SE.intro = e.id;
+  // focus : la phrase s'écrit en streaming à l'arrivée de l'exercice, puis les icônes atterrissent
   const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
@@ -292,8 +288,7 @@ function drawMain(s) {
   const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
   const body = question + enonce + hint + ctr;
-  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div
-      class="panel exo${intro ? " intro" : ""}">${body}
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
@@ -301,13 +296,8 @@ function drawMain(s) {
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
-  if (stream) {  // la phrase commence à s'écrire une fois la consigne en place
-    SE.streamed = e.id;
-    const el = $("stxt");
-    setTimeout(() => streamSentence(el, e), intro ? INTRO_MS : 0);
-  }
+  if (stream) { SE.streamed = e.id; streamSentence($("stxt"), e); }
 }
-const INTRO_MS = 1500;  // durée de l'apparition de la consigne (voir .exo.intro dans style.css)
 
 // Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
 // La fiche est affichée telle quelle (sans cadre autour), à la largeur de l'exercice et à sa hauteur réelle : seule

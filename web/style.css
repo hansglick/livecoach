@@ -239,18 +239,6 @@ main:has(> .col) { max-width: 1540px; }
   sans-serif; font-size: 18px; line-height: 1.3; color: var(--orange); font-weight: 600; white-space: nowrap; }
 .sent:has(.mhint) { margin-bottom: 36px; }
 .mhint .he { font-family: var(--he); }
-/* apparition de la consigne (1,5 s au total, INTRO_MS dans app.js) : découverte de gauche à droite (0-0,6 s), pop de
-   la puce du type (0,6-1 s), surlignage et couleur du pronom (1-1,5 s) */
-.exo.intro .consigne { animation: wipe .6s ease-out both; }
-@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.exo.intro .consigne .tchip { animation: pop .42s cubic-bezier(.3, 1.6, .5, 1) .6s both; }
-@keyframes pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
-.exo.intro .instr mark { animation: hl .5s ease-out 1s both; }
-.exo.intro .instr b { animation: colorin .5s ease-out 1s both; }
-@keyframes colorin { from { color: var(--grey); } }
-@media (prefers-reduced-motion: reduce) {
-  .exo.intro .consigne, .exo.intro .consigne .tchip, .exo.intro .instr mark, .exo.intro .instr b { animation: none; }
-}
 /* fiche vidéo sous l'exercice, dévoilée de haut en bas */
 .fichebox { margin-top: 18px; }
 .fichebox iframe { display: block; width: 100%; height: 0; border: 0; background: transparent; }
