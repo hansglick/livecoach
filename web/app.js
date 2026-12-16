@@ -160,6 +160,7 @@ async function renderSeance() {
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
   SE.hint = false; SE.reveal = false; SE.fiche = null;
+  SE.intro = SE.streamed = null;  // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   drawSeance();
   S.timer = setInterval(tick, 1000);
