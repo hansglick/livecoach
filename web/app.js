@@ -327,13 +327,13 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   /* en séance : seules les rubriques pédagogiques (pas de leçons, de post-it ni de contraintes de création) */
   .eyebrow, .meta, .versions, .r-old, .serie, .r-ctr, .r-post, .nav, details.refs, .from, .src, .cback, .maj
     { display: none !important; }
-  /* tailles : français = consigne de l'exercice (25,5 px), hébreu et titre = phrase de l'exercice (52 px) */
+  /* tailles (un tiers sous celles de l'exercice) : français 17 px, hébreu et titre 35 px */
   .sheet, .sheet p, .sheet li, .ex-fr, .ex-ph, .sch-fr, .sch-fr .key, .cases h4, .sheet h4, .pgrp, .ref td.txt,
-  .ref td.who, .ref h4, .mould .n { font-size: 25.5px !important; line-height: 1.45 !important; }
-  .sheet h3 { font-size: 20px !important; }
-  .ref th { font-size: 16px !important; }
+  .ref td.who, .ref h4, .mould .n { font-size: 17px !important; line-height: 1.5 !important; }
+  .sheet h3 { font-size: 13.5px !important; }
+  .ref th { font-size: 12px !important; }
   .sheet h2, .he, .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key, .sch-der .he
-    { font-size: 52px !important; line-height: 1.35 !important; }
+    { font-size: 35px !important; line-height: 1.35 !important; }
   .sch-he .wd { line-height: 1.35 !important; }`;
 function wireFiche(anim) {
   const fr = $("ficheframe");
