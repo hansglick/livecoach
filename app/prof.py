@@ -120,13 +120,15 @@ def session_view(conn, uid, sid):
     s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
     t = now(conn, uid)
     ex = conn.execute("SELECT result FROM exercises WHERE session_id = ? AND result IS NOT NULL", (sid,)).fetchall()
-    pool = json.loads(s["pool"])
+    stopped = set(json.loads(s["stopped"] or "[]"))
+    pool = {it: "stoppe" if it in stopped else current_bin(conn, uid, it, t) for it in json.loads(s["pool"])}
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
             "remaining": max(0.0, s["duration"] - (t - s["started_at"])),
             "lessons_added": json.loads(s["lessons_added"]),
             "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 - r[0] for r in ex),
             "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
-                     "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant")}}
+                     "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant"),
+                     "termine": sum(1 for b in pool.values() if b in ("stoppe", "maitrise"))}}
 
 
 def pending_exercise(conn, sid):
@@ -134,40 +136,89 @@ def pending_exercise(conn, sid):
                         (sid,)).fetchone()
 
 
+SEUIL_BOUCLE = 0.75
+
+
+def current_bin(conn, uid, it, t):
+    st = conn.execute("SELECT * FROM item_state WHERE user_id = ? AND item_id = ?", (uid, it)).fetchone()
+    return bin_of(r_of(st, t)) if st else "insuffisant"
+
+
+def first_pass(conn, sid, it):
+    """Exercices distincts (hors boucle) ciblant l'item dans la séance, avec leur état : réussi si l'exercice ou une
+    de ses reprises a été réussi."""
+    rows = conn.execute("SELECT id, kind, sentence_id, payload, result, retry_of FROM exercises "
+                        "WHERE session_id = ? AND item_id = ? AND result IS NOT NULL", (sid, it)).fetchall()
+    orig = {r["id"]: r for r in rows if r["retry_of"] is None}
+    ok = {r["id"] for r in rows if r["retry_of"] is None and r["result"]}
+    ok |= {r["retry_of"] for r in rows if r["retry_of"] is not None and r["result"]}
+    return orig, ok
+
+
 def pick_exercise(conn, uid, sid, rng=random):
-    """Tire un item du pool (insuffisant : poids 2, satisfaisant : poids 1, avec remise), puis le type d'exercice
-    (insuffisant : focus ; satisfaisant : création 2/3 si l'item en a, sinon focus) et une phrase d'une leçon ouverte,
-    pas encore vue dans la séance. Un item sans exercice disponible est retiré du tirage."""
+    """Tire un item du pool de la séance, puis le type d'exercice et une phrase d'une leçon ouverte.
+
+    Le bac d'un item est recalculé avant chaque tirage à partir de R(t) : R ≥ 85 % → l'item n'est plus pratiqué ;
+    65-85 % → satisfaisant (poids 1, création 2/3 si l'item en a) ; < 65 % → insuffisant (poids 2, focus seulement).
+    Quand tous les exercices possibles de l'item ont été proposés dans la séance : si son taux de réussite dans la
+    séance (exercices distincts réussis, au premier passage ou en reprise / exercices distincts) atteint 75 %, l'item
+    s'arrête pour la séance ; sinon le prof repropose un des exercices encore ratés, jusqu'à atteindre 75 %."""
     s = conn.execute("SELECT * FROM sessions WHERE id = ?", (sid,)).fetchone()
-    pool = dict(json.loads(s["pool"]))
+    t = now(conn, uid)
+    stopped = set(json.loads(s["stopped"] or "[]"))
+    pool = {}
+    for it in json.loads(s["pool"]):
+        b = current_bin(conn, uid, it, t)
+        if it not in stopped and b != "maitrise":
+            pool[it] = b
     ll = last_lesson(conn, uid)
     used = {r[0] for r in conn.execute("SELECT sentence_id FROM exercises WHERE session_id = ?", (sid,))}
     ok_lesson = lambda x: LI[SENTENCES[x]["l"]] <= ll
     while pool:
         ids = list(pool)
         it = rng.choices(ids, weights=[W_INSUFFISANT if pool[i] == "insuffisant" else W_SATISFAISANT for i in ids])[0]
-        crea = [x for x in CREA_SIDS[it] if ok_lesson(x)]
-        foc = [x for x in FOCUS_SIDS[it] if ok_lesson(x)]
-        kind = "creation" if pool[it] == "satisfaisant" and crea and rng.random() < P_CREATION else "focus"
-        cands = crea if kind == "creation" else foc
-        if not cands:
-            del pool[it]
-            continue
-        fam = None
+        orig, ok = first_pass(conn, sid, it)
+        seen = {(r["kind"], r["sentence_id"]) for r in orig.values()}
+        fams = {}
         if ITEMS[it]["type"] == "interrogatif":  # mots interrogatifs : famille tirée uniformément, puis une phrase
-            fams = sorted(p for p, xs in FAM_SIDS.items() if any(ok_lesson(x) for x in xs))
-            fam = rng.choice(fams)
-            cands = [x for x in FAM_SIDS[fam] if ok_lesson(x)]
+            for p, xs in FAM_SIDS.items():
+                xs = [x for x in xs if ok_lesson(x) and ("focus", x) not in seen]
+                if xs:
+                    fams[p] = xs
+            foc = sorted({x for xs in fams.values() for x in xs})
+        else:
+            foc = [x for x in FOCUS_SIDS[it] if ok_lesson(x) and ("focus", x) not in seen]
+        crea = [x for x in CREA_SIDS[it] if ok_lesson(x) and ("creation", x) not in seen] \
+            if pool[it] == "satisfaisant" else []
+        if not foc and not crea:  # tous les exercices de l'item ont été proposés
+            if not orig or len(ok) / len(orig) >= SEUIL_BOUCLE:
+                stopped.add(it)
+                conn.execute("UPDATE sessions SET stopped = ? WHERE id = ?", (dumps(sorted(stopped)), sid))
+                del pool[it]
+                continue
+            src = orig[rng.choice(sorted(set(orig) - ok))]
+            ex = json.loads(src["payload"])
+            ex["bin"] = pool[it]
+            ex["reprise"] = True
+            return conn.execute("INSERT INTO exercises (session_id, user_id, created_at, item_id, kind, sentence_id, "
+                                "payload, retry_of) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                                (sid, uid, t, it, src["kind"], src["sentence_id"], dumps(ex), src["id"])).lastrowid
+        kind = "creation" if crea and (not foc or rng.random() < P_CREATION) else "focus"
+        fam = None
+        if kind == "focus" and fams:
+            fam = rng.choice(sorted(fams))
+            cands = fams[fam]
+        else:
+            cands = crea if kind == "creation" else foc
         fresh = [x for x in cands if x not in used] or cands
         sent = rng.choice(fresh)
         ex = (exercises.creation(sent, it, rng) if kind == "creation" else exercises.focus(sent, it, rng, fam))
         ex["item"] = it
         ex["bin"] = pool[it]
         ex["annex"] = [x for x in sentence_items(sent) if x != it]
-        eid = conn.execute("INSERT INTO exercises (session_id, user_id, created_at, item_id, kind, sentence_id, "
-                           "payload) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                           (sid, uid, now(conn, uid), it, kind, sent, dumps(ex))).lastrowid
-        return eid
+        return conn.execute("INSERT INTO exercises (session_id, user_id, created_at, item_id, kind, sentence_id, "
+                            "payload) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            (sid, uid, t, it, kind, sent, dumps(ex))).lastrowid
     return None
 
 

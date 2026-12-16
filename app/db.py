@@ -54,7 +54,16 @@ def init():
         os.makedirs(d, exist_ok=True)
     with connect() as conn:
         conn.executescript(SCHEMA)
+        add_columns(conn)
         merge_interrogatifs(conn)
+
+
+def add_columns(conn):
+    """Colonnes ajoutées après la création des bases existantes."""
+    for table, col, decl in (("exercises", "retry_of", "INTEGER"),
+                             ("sessions", "stopped", "TEXT NOT NULL DEFAULT '[]'")):
+        if col not in [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
 
 def merge_interrogatifs(conn):

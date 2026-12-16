@@ -11,6 +11,11 @@ const BINS = [["insuffisant", "Insuffisant", "< 65 %"], ["satisfaisant", "Satisf
 const BIN_NAME = Object.fromEntries(BINS.map(b => [b[0], b[1]]));
 const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: "Déclinaison", interrogatif:
   "Interrogatif"};
+// puce du type d'exercice, après la consigne
+const CHIP_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "poser une question",
+  concept: "concept", vocabulaire: "vocabulaire"};
+const consigne = (html, type) => `<div class="consigne"><span class="dot" aria-hidden="true"></span><span>${html}
+  </span><span class="tchip">${CHIP_NAME[type] || ""}</span></div>`;
 const SUB_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "question", concept: "concept",
   jdr: "expression libre guidée", cons: "construction", trad: "traduction"};
 
@@ -202,7 +207,8 @@ function drawMain(s) {
     <section><h3>Réussites / échecs</h3><b><span class="ok">${s.n_ok}</span> / <span class="ko">${s.n_ko}</span></b>
     </section>
     <section><h3>Items de la séance</h3>${s.pool.insuffisant} <span class="bin insuffisant">insuffisants</span>
-      ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span></section>${added}`;
+      ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span>${s.pool.termine ? ` · ${
+      s.pool.termine} terminé${s.pool.termine > 1 ? "s" : ""}` : ""}</section>${added}`;
   const wire = () => {
     $("stop").onclick = endMain;
     $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
@@ -219,7 +225,7 @@ function drawMain(s) {
     <section><h3>Item ciblé</h3><b>${itemLabel(e.item)}</b>${e.famille ? ` <span class="small muted">·
       ${esc(e.famille)}</span>` : ""}<div style="margin-top:4px"><span class="bin ${e.bin}">${BIN_NAME[e.bin]}</span>
       <span class="small muted">· ${TYPE_NAME[item(e.item).type] || ""} · ${e.kind === "focus" ? "focus" :
-        `création (${SUB_NAME[e.sub]})`}</span></div></section>
+        `création (${SUB_NAME[e.sub]})`}${e.reprise ? " · reprise d'un exercice raté" : ""}</span></div></section>
     <section><h3>Cet item dans la séance</h3><span class="ok">${e.counts.ok} réussite${e.counts.ok > 1 ? "s" :
       ""}</span> · <span class="ko">${e.counts.ko} échec${e.counts.ko > 1 ? "s" : ""}</span></section>
     <section class="wide"><h3>Items annexes</h3>${e.annex.length ? `<div class="chips">${e.annex.map(a =>
@@ -237,14 +243,17 @@ function drawMain(s) {
     ${hints || variants ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
       aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
-  const enonce = e.he ? `<div class="sent" dir="rtl" lang="he">${e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he,
-    e.marks)}${tools}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}`
-    : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
+  // focus : la phrase à modifier s'affiche en streaming, une seule fois par exercice
+  const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
+  const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
+    ? esc(e.he) : sentenceHtml(e.he, e.marks)}</span>${tools}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>`
+    : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
   const hint = hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
-  const question = `<div class="instr">${instrHtml(e.instruction)}${enonce ? "" : tools}</div>
-    ${e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
-      ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : ""}`;
-  const body = enonce + hint + question + (enonce ? "" : hint);
+  const question = `<div class="instr">${consigne(instrHtml(e.instruction) + (enonce ? "" : tools),
+    item(e.item).type)}</div>`;
+  const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
+    ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
+  const body = question + enonce + hint + ctr;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div></div>`;
@@ -252,6 +261,22 @@ function drawMain(s) {
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
+  if (stream) streamSentence($("stxt"), e);
+}
+
+// Affichage progressif de la phrase (lettre par lettre, environ 1 s), en gardant le passage surligné
+function streamSentence(el, e) {
+  SE.streamed = e.id;
+  clearInterval(SE.streamTimer);
+  const n = e.he.length, step = Math.max(1, Math.round(n / 60));
+  let k = 0;
+  SE.streamTimer = setInterval(() => {
+    k = Math.min(n, k + step);
+    if (!el.isConnected) return clearInterval(SE.streamTimer);
+    const shown = (e.marks || []).map(([a, b]) => [a, Math.min(b, k)]).filter(([a, b]) => a < b);
+    el.innerHTML = sentenceHtml(e.he.slice(0, k), shown) + (k < n ? '<span class="caret"></span>' : "");
+    if (k >= n) clearInterval(SE.streamTimer);
+  }, 1000 / 60);
 }
 
 function drawVocab(s) {
@@ -268,7 +293,7 @@ function drawVocab(s) {
   }
   const q = qs[i];
   $("view").innerHTML = `<div class="panel vocab"><h2>Vocabulaire · question ${i + 1} sur ${qs.length}</h2>${prog}
-    <div class="q">Comment dit-on « ${esc(q.fr)} » ?</div>
+    <div class="q">${consigne(`Comment dit-on « ${esc(q.fr)} » ?`, "vocabulaire")}</div>
     ${SE.reveal ? `<div class="a" dir="rtl">${esc(q.he)}</div><div class="small muted">leçon ${esc(q.lesson)}</div>
       <div class="verdict" style="justify-content:center"><button class="btn yes" id="yes">Réussite</button>
       <button class="btn no" id="no">Échec</button></div>`

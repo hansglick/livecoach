@@ -98,7 +98,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .sent mark, .instr mark { background: var(--orange-bg); color: inherit; border-bottom: 2px solid var(--orange);
   padding: 0 2px; }
 .qfr { color: var(--grey); margin-top: -8px; margin-bottom: 12px; }
-.instr { font-size: 17px; margin: 10px 0; }
+.instr { font-size: 17px; margin: 0 0 10px; }
+.consigne { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; }
+.consigne .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); flex: none; }
+.tchip { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--violet-bg);
+  color: var(--violet); white-space: nowrap; }
+.caret { display: inline-block; width: 2px; height: 1em; background: var(--grey); vertical-align: middle;
+  margin: 0 2px; }
 .frs { font-size: 19px; margin: 6px 0 12px; }
 .ctr { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
 .ctr li { border-left: 3px solid var(--violet); padding: 2px 0 2px 12px; font-size: 16px; }
@@ -195,3 +201,4 @@ table.t tr.sel td { background: #faf8ff; }
 .msg.done { opacity: .55; }
 .msg ul { margin: 6px 0 0; padding-left: 18px; }
 .msg li { margin: 3px 0; }
+.vocab .consigne { justify-content: center; }
