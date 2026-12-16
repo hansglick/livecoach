@@ -90,6 +90,7 @@ def focus(sid, item, rng=random, fam=None):
         who = "le sujet surligné" if subj else f"le sujet sous-entendu (« {o.get('pronom')} »)"
         return {**base, "title": "Focus conjugaison", "he": s["he"], "marks": ranges(s, subj or verbs),
                 "instruction": f"Remplace {who} par « {p['fr']} » et adapte la phrase.",
+                "pron": {"fr": p["fr"], "g": GENRE[p["k"]]},
                 "hint": [f"« {p['fr']} » : {p['he']}"], "covered": [item]}
     if t == "declinaison":
         o = rng.choice([o for o in occ if o["element"] == item])

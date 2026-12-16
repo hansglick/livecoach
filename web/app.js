@@ -193,7 +193,16 @@ const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path
 const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0
   1.3.4 2.5 1.5 3.5.7.7 1.2 1.5 1.4 2.5"/>`);
 // « surligné(e) » d'une consigne : même marque que le passage surligné de l'énoncé
-// déclinaison : le nouveau pronom en gras, couleur du genre (bleu masculin, rose féminin, noir neutre)
+// nouveau pronom d'un exercice de conjugaison ou de déclinaison (repris de la consigne pour les exercices enregistrés
+// avant que le serveur ne l'envoie)
+const GENRE = {"je": "n", "nous": "n", "tu (masc.)": "m", "il": "m", "vous (masc.)": "m", "ils": "m",
+  "tu (fém.)": "f", "elle": "f", "vous (fém.)": "f", "elles": "f"};
+const pronOf = e => {
+  if (e.pron) return e.pron;
+  const m = /(?:par|celle de) « ([^»]+) »/.exec(e.instruction || "");
+  return m && GENRE[m[1]] ? {fr: m[1], g: GENRE[m[1]]} : null;
+};
+// conjugaison et déclinaison : le nouveau pronom en gras, couleur du genre (bleu masculin, rose féminin, noir neutre)
 const instrHtml = (t, pron) => {
   let h = esc(t.replace(/\s*:$/, ".")).replace(/(surlign[ée]+)/, "<mark>$1</mark>");
   if (pron) h = h.replace(`« ${esc(pron.fr)} »`, `« <b class="g-${pron.g}">${esc(pron.fr)}</b> »`);
@@ -255,7 +264,7 @@ function drawMain(s) {
     ? esc(e.he) : sentenceHtml(e.he, e.marks)}</span>${tools}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>`
     : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
   const hint = hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
-  const question = `<div class="instr">${consigne(instrHtml(e.instruction, e.pron) + (enonce ? "" : tools),
+  const question = `<div class="instr">${consigne(instrHtml(e.instruction, pronOf(e)) + (enonce ? "" : tools),
     item(e.item).type)}</div>`;
   const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
