@@ -335,8 +335,10 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet h2, .he, .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key, .sch-der .he
     { font-size: 35px !important; line-height: 1.35 !important; }
   .sch-he .wd { line-height: 1.35 !important; }
-  /* rubrique Exemples : la phrase hébraïque justifiée à droite */
-  .r-ex .ex-line { justify-content: flex-end; }`;
+  /* rubrique Exemples : la phrase hébraïque et sa puce justifiées à droite */
+  .r-ex .ex-line { justify-content: flex-end; }
+  .r-ex .exs li { padding-left: 0; padding-right: 24px; }
+  .r-ex .exs li::before { left: auto; right: 4px; top: .9em; }`;
 function wireFiche(anim) {
   const fr = $("ficheframe");
   if (!fr) return;
