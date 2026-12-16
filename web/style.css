@@ -245,3 +245,14 @@ main:has(> .col) { max-width: 1540px; }
 .fichebox.unveil { animation: unveil 1.1s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes unveil { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .fichebox.unveil { animation: none; } }
+/* tuile focus / création, juxtaposée à la tuile du type */
+.tchip.kind { background: transparent; border: 1.5px solid var(--grey); color: var(--grey); }
+.tchip.kind.creation { border-color: var(--orange); color: var(--orange); }
+/* création : phrase française à traduire et question de l'expression guidée à la taille du focus */
+.exo .frs { font-size: calc(52px * var(--k)); line-height: 1.5; margin: 14px 0; }
+.exo .qfr { font-size: calc(25.5px * var(--k)); }
+/* arrivée de l'exercice : « surligné » et le nouveau pronom s'animent 1 s après l'affichage */
+.exo .instr.intro mark { animation: hl .5s ease-out 1s both; }
+.exo .instr.intro b[class^="g-"] { animation: colorin .5s ease-out 1s both; }
+@keyframes colorin { from { color: var(--grey); font-weight: 400; } }
+@media (prefers-reduced-motion: reduce) { .exo .instr.intro mark, .exo .instr.intro b { animation: none; } }

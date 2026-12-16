@@ -14,8 +14,10 @@ const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: 
 // puce du type d'exercice, après la consigne
 const CHIP_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "poser une question",
   concept: "concept", vocabulaire: "vocabulaire"};
-const consigne = (html, type) => `<div class="consigne"><span class="dot" aria-hidden="true"></span><span>${html}
-  </span><span class="tchip">${CHIP_NAME[type] || ""}</span></div>`;
+// kind : "focus" ou "creation" (tuile juxtaposée à celle du type) ; absent pour le vocabulaire
+const consigne = (html, type, kind) => `<div class="consigne"><span class="dot" aria-hidden="true"></span><span>${html}
+  </span><span class="tchip">${CHIP_NAME[type] || ""}</span>${kind ? `<span class="tchip kind ${kind}">${
+  kind === "focus" ? "focus" : "création"}</span>` : ""}</div>`;
 const SUB_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "question", concept: "concept",
   jdr: "expression libre guidée", cons: "construction", trad: "traduction"};
 
@@ -283,8 +285,13 @@ function drawMain(s) {
     ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
   const hint = hints && SE.hint && !under
     ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
-  const question = `<div class="instr">${consigne(instrHtml(e.instruction, pronOf(e)) + (enonce ? "" : tools),
-    item(e.item).type)}</div>`;
+  // arrivée d'un exercice : surlignage et coloration de la consigne animés 1 s après l'affichage
+  const intro = SE.intro !== e.id;
+  SE.intro = e.id;
+  const qhtml = instrHtml(e.instruction, pronOf(e));
+  const animated = intro && /<mark>|<b class="g-/.test(qhtml);
+  const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml + (enonce ? "" : tools),
+    item(e.item).type, e.kind)}</div>`;
   const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
   const body = question + enonce + hint + ctr;
@@ -296,7 +303,13 @@ function drawMain(s) {
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
-  if (stream) { SE.streamed = e.id; streamSentence($("stxt"), e); }
+  // la phrase hébraïque commence à s'écrire après la dernière animation de la consigne (1 s + 0,5 s)
+  clearTimeout(SE.introTimer);
+  if (stream) {
+    SE.streamed = e.id;
+    const el = $("stxt");
+    if (animated) SE.introTimer = setTimeout(() => streamSentence(el, e), 1500); else streamSentence(el, e);
+  }
 }
 
 // Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
