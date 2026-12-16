@@ -179,10 +179,16 @@ function drawSeance() {
   drawRecap(s);
 }
 
-function sentenceHtml(he, marks) {
+// below : aide affichée sous le premier passage surligné (couleur du trait de surlignage)
+function sentenceHtml(he, marks, below) {
   let h = "", p = 0;
-  for (const [a, b] of marks || []) { if (a < p) continue; h += esc(he.slice(p, a)) + `<mark>${esc(he.slice(a,
-    b))}</mark>`; p = b; }
+  for (const [a, b] of marks || []) {
+    if (a < p) continue;
+    const m = `<mark>${esc(he.slice(a, b))}</mark>`;
+    h += esc(he.slice(p, a)) + (below && !p && !h.includes("<mark") ? `<span class="mk">${m}<span class="mhint"
+      dir="ltr">${below}</span></span>` : m);
+    p = b;
+  }
   return h + esc(he.slice(p));
 }
 
@@ -252,37 +258,51 @@ function drawMain(s) {
   // énoncé : la phrase (hébreu surligné, question de l'expression guidée, ou phrase française à traduire)
   // icônes placées juste après la phrase : livre ouvert = fiche vidéo, ampoule = aide (indices, variantes)
   const ficheTitle = `Voir la fiche : ${item(e.item).label}${e.famille ? ` · ${e.famille}` : ""}`;
-  // focus : la phrase à modifier s'affiche en streaming, une seule fois par exercice ; les icônes arrivent à la fin
+  // première apparition de l'exercice : la consigne se découvre de gauche à droite, la puce du type apparaît (pop),
+  // puis le surlignage et la couleur du pronom ; ensuite (focus) la phrase s'écrit en streaming et les icônes
+  // atterrissent à la fin
+  const intro = SE.intro !== e.id;
+  SE.intro = e.id;
   const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
+  // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
+  const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
   const tools = `<span class="tools${stream ? " later" : ""}" dir="ltr"><button class="icon" type="button"
       data-fiche="${esc(e.item)}"
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
     ${hints || variants ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
       aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
+  const below = under ? e.hint.map(mixed).join("<br>") : "";
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks)}</span>${tools}</div>${e.qfr ? `<div class="qfr">${esc(e.qfr)}</div>`
-    : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
-  const hint = hints && SE.hint ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>${e.qfr
+    ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs">${esc(e.fr)}${tools}</div>` : "";
+  const hint = hints && SE.hint && !under
+    ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
   const question = `<div class="instr">${consigne(instrHtml(e.instruction, pronOf(e)) + (enonce ? "" : tools),
     item(e.item).type)}</div>`;
   const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
   const body = question + enonce + hint + ctr;
-  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div
+      class="panel exo${intro ? " intro" : ""}">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div></div>`;
   wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
-  if (stream) streamSentence($("stxt"), e);
+  if (stream) {  // la phrase commence à s'écrire une fois la consigne en place
+    SE.streamed = e.id;
+    const el = $("stxt");
+    setTimeout(() => streamSentence(el, e), intro ? INTRO_MS : 0);
+  }
 }
+const INTRO_MS = 1500;  // durée de l'apparition de la consigne (voir .exo.intro dans style.css)
 
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
 function streamSentence(el, e) {
-  SE.streamed = e.id;
   clearInterval(SE.streamTimer);
+  if (!el.isConnected) return;
   const n = e.he.length, HL = 0.5;  // HL : durée du surlignage (s), avant l'atterrissage des icônes
   let k = 0;
   SE.streamTimer = setInterval(() => {
