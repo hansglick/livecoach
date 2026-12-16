@@ -203,8 +203,9 @@ table.t tr.sel td { background: #faf8ff; }
 .msg li { margin: 3px 0; }
 .vocab .consigne { justify-content: center; }
 .g-m { color: #1d5fd1; } .g-f { color: #d63384; } .g-n { color: var(--ink); }
-/* arrivée des icônes à la fin du streaming (proposition A, glissement) */
+/* arrivée des icônes à la fin du streaming (option C, atterrissage avec petit rebond) */
 .tools.later .icon { opacity: 0; }
-.tools.later .icon.arrive { animation: arrive .45s cubic-bezier(.2, .8, .2, 1) forwards; }
-@keyframes arrive { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.tools.later .icon.arrive { animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes arrive { 0% { opacity: 0; transform: translateY(-22px); } 60% { opacity: 1; }
+  100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive { animation: none; opacity: 1; } }
