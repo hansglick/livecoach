@@ -303,12 +303,12 @@ function drawMain(s) {
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
-  // la phrase hébraïque commence à s'écrire après la dernière animation de la consigne (1 s + 0,5 s)
+  // la phrase hébraïque commence à s'écrire après la dernière animation de la consigne (1 s + 0,6 s)
   clearTimeout(SE.introTimer);
   if (stream) {
     SE.streamed = e.id;
     const el = $("stxt");
-    if (animated) SE.introTimer = setTimeout(() => streamSentence(el, e), 1500); else streamSentence(el, e);
+    if (animated) SE.introTimer = setTimeout(() => streamSentence(el, e), 1600); else streamSentence(el, e);
   }
 }
 

@@ -252,7 +252,13 @@ main:has(> .col) { max-width: 1540px; }
 .exo .frs { font-size: calc(52px * var(--k)); line-height: 1.5; margin: 14px 0; }
 .exo .qfr { font-size: calc(25.5px * var(--k)); }
 /* arrivée de l'exercice : « surligné » et le nouveau pronom s'animent 1 s après l'affichage */
-.exo .instr.intro mark { animation: hl .5s ease-out 1s both; }
-.exo .instr.intro b[class^="g-"] { animation: colorin .5s ease-out 1s both; }
-@keyframes colorin { from { color: var(--grey); font-weight: 400; } }
+/* surlignage : le fond orange balaie le mot de gauche à droite, puis le trait se pose */
+.exo .instr.intro mark { background: linear-gradient(var(--orange-bg), var(--orange-bg)) left / 0% 100% no-repeat;
+  border-bottom-color: transparent; animation: sweep .6s ease-out 1s forwards; }
+@keyframes sweep { 60% { border-bottom-color: transparent; }
+  to { background-size: 100% 100%; border-bottom-color: var(--orange); } }
+/* pronom : passe du gris à la couleur du genre avec une petite pulsation */
+.exo .instr.intro b[class^="g-"] { display: inline-block; animation: colorin .6s ease-out 1s both; }
+@keyframes colorin { 0% { color: var(--grey); font-weight: 400; transform: scale(1); }
+  50% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .exo .instr.intro mark, .exo .instr.intro b { animation: none; } }
