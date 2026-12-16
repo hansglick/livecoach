@@ -20,6 +20,16 @@ WEB = os.path.join(ROOT, "web")
 DEV = os.environ.get("DEV_TOOLS", "0" if os.environ.get("RENDER") else "1") == "1"
 
 app = FastAPI(title="Prof d'hébreu")
+
+
+@app.middleware("http")
+async def no_stale_files(request, call_next):
+    """Pages et fichiers (app.js, style.css…) : le navigateur revérifie à chaque chargement, pour ne jamais afficher
+    une ancienne version gardée en cache."""
+    resp = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
 db.init()
 
 
