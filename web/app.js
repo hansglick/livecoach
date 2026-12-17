@@ -49,7 +49,7 @@ function openFiche(id, rang) {
 }
 $("drawer-close").onclick = () => { $("drawer").hidden = true; };
 
-// Fiches concept : les mots clés qui peuvent prêter à confusion sont en gras, une couleur par sens (hors schéma et
+// Fiches concept : les mots clés qui peuvent prêter à confusion sont colorés, une couleur par sens (hors schéma et
 // titre). Une lettre préfixe (ו, ב, ל…) devant le mot est reconnue ; une clé finissant par « ש » ou « ל » séparé
 // s'accroche au mot suivant (אחרי שהם). Appliqué à chaque chargement d'une fiche, quel que soit le cadre.
 const SENSE_COLORS = ["#6e5f9e", "#9a6a44", "#4f6f9a", "#4f7d72"];  // désaturées (prune, terre, ardoise, sauge)
@@ -80,6 +80,7 @@ function markSenses(fr) {
       frag.append(t.slice(last, start));
       const b = d.createElement("b");
       b.className = "kw"; b.style.color = SENSE_COLORS[keys[gi][1] % SENSE_COLORS.length]; b.textContent = word;
+      b.style.fontWeight = "inherit";  // couleur seule, sans gras
       frag.append(b);
       last = start + word.length;
       if (re.lastIndex === m.index) re.lastIndex += 1;
