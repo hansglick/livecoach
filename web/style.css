@@ -326,3 +326,4 @@ main:has(> .col) { max-width: 1540px; }
 .hint.wait { opacity: 0; transition: opacity .4s ease-out; } .hint.wait.shown { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .frs.streaming .mhint { animation: none; clip-path: none; }
   .frs.streaming .fw { animation: none; border-color: var(--orange); background: none; } }
+.prog .sub li, .prog .sub li::marker { color: var(--grey); }  /* moules d'une même fiche en gris */
