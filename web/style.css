@@ -461,3 +461,10 @@ main:has(> .col) { max-width: 1540px; }
 .barchart .bars::-webkit-scrollbar { height: 10px; }
 .barchart .bars::-webkit-scrollbar-thumb { background: #9a9a9a; border-radius: 5px; }
 .barchart .bars::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 5px; }
+/* diagramme en bâtons : filtre centré en haut (zoom à droite), légende centrée en bas, « R(t) » en haut de l'axe */
+.toolbar.bartop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.toolbar.bartop .rads { margin-left: 0; }
+.toolbar.bartop .zoom { justify-self: end; }
+.legend.barlegend { justify-content: center; margin-top: 10px; }
+.barchart .yaxis { height: 312px; }
+.barchart .yaxis .ylab { font-weight: 600; fill: var(--ink); }

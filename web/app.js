@@ -791,15 +791,14 @@ function drawParcours() {
     ${[["insuffisant", 1 / 3], ["satisfaisant", 2 / 3], ["maitrise", 1]].map(([k, lv]) => `<div class="ktile bac">
       ${jar(lv)}<div><div class="k">${BAC[k]}</div><div class="v">${st.bins[k]}</div></div></div>`).join("")}
   </div>
-  <div class="panel"><div class="toolbar"><h2 style="margin:0">Mes items</h2>
+  <div class="panel"><div class="toolbar bartop"><span></span>
     <div class="rads" id="filt">${radio("tous", "Tous")}${Object.entries(BAC).map(([k, n]) => radio(k, n)).join("")}
     </div><div class="zoom"><span class="small muted">Zoom</span><button type="button" id="zout" ${PV.zoom ===
       ZOOMS[0] ? "disabled" : ""}>−</button><span class="small">×${PV.zoom}</span><button type="button" id="zin"
       ${PV.zoom === ZOOMS[ZOOMS.length - 1] ? "disabled" : ""}>+</button></div></div>
-    <div class="legend">${TYPE_LEGEND.map(([t, n]) => `<span><i style="background:${TYPE_COLOR[t]}"></i>${n}</span>`)
-      .join("")}</div>
     ${st.items.length ? `<div class="barchart"><svg class="yaxis" id="yaxis"></svg><div class="bars" id="bars"></div>
-    </div><p class="small muted">Hauteur : R(t) aujourd'hui. Clique sur un bâton pour explorer l'item.</p>`
+    </div><div class="legend barlegend">${TYPE_LEGEND.map(([t, n]) => `<span><i style="background:${TYPE_COLOR[t]}">
+      </i>${n}</span>`).join("")}</div>`
       : `<p class="muted">Aucun item dans ton parcours pour l'instant : lance une séance.</p>`}</div>
   <div id="detailp"></div>`;
   if (st.items.length) { drawBars(); $("bars").scrollLeft = scrollX; }
@@ -811,7 +810,7 @@ function drawParcours() {
   $("zout").onclick = () => zoomTo(-1);
 }
 
-const BH = 300, BT = 10, BB = 26;  // hauteur du diagramme, marge haute, marge basse (graduation des leçons)
+const BH = 312, BT = 22, BB = 26;  // hauteur du diagramme, marge haute, marge basse (graduation des leçons)
 const by = r => BT + (1 - r) * (BH - BT - BB);
 function drawBars() {
   const {st} = PV.data, items = st.items, wrap = $("bars");
@@ -822,7 +821,8 @@ function drawBars() {
   const rad = Math.min(4, bw / 2);
   const ticks = [0, .5, .85, 1];
   $("yaxis").setAttribute("viewBox", `0 0 46 ${BH}`);
-  $("yaxis").innerHTML = ticks.map(t => `<text x="40" y="${by(t) + 4}" text-anchor="end">${pct(t)}</text>`).join("");
+  $("yaxis").innerHTML = `<text x="40" y="11" text-anchor="end" class="ylab">R(t)</text>` + ticks.map(t =>
+    `<text x="40" y="${by(t) + 4}" text-anchor="end">${pct(t)}</text>`).join("");
   let g = [0, .25, .5, .75, 1].map(t => `<line x1="0" x2="${W}" y1="${by(t)}" y2="${by(t)}" stroke="#f0f0f0"/>`)
     .join("");
   // graduation : une étiquette par leçon où commence un nouvel item (si la place le permet)
