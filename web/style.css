@@ -307,6 +307,3 @@ main:has(> .col) { max-width: 1540px; }
 .prog .sub { margin: 4px 0 2px; padding-left: 22px; display: grid; gap: 4px; list-style: circle; font-size: 16px;
   color: var(--ink); }
 .prog .tchip { margin-left: 6px; }
-/* expression guidée : traduction de la question affichée une fois la question écrite */
-.qfr.later { opacity: 0; transition: opacity .4s ease-out; }
-.qfr.later.shown { opacity: 1; }

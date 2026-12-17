@@ -350,8 +350,7 @@ function drawMain(s) {
   const below = under ? e.hint.map(mixed).join("<br>") : "";
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>${e.qfr
-    ? `<div class="qfr${stream ? " later" : ""}">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs${fr
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>` : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}">${fr ? fr.html : esc(e.fr)}${tools}</div>` : "";
   const hint = fr ? (fr.rest.length ? `<div class="hint">${fr.rest.map(h => `<div>${fhintHtml(h)}</div>`).join("")}
     </div>` : "") : hints && SE.hint && !under
@@ -413,8 +412,10 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .ref td.who, .ref h4, .mould .n { font-size: 17px !important; line-height: 1.5 !important; }
   .sheet h3 { font-size: 13.5px !important; }
   .ref th { font-size: 12px !important; }
-  .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key
+  .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key
     { font-size: 35px !important; line-height: 1.35 !important; }
+  /* phrases d'exemple : un tiers plus petites que l'hébreu des tables (le schéma garde 35 px) */
+  .ex-he { font-size: 23.5px !important; line-height: 1.35 !important; }
   .sch-he .wd { line-height: 1.35 !important; }
   /* paragraphes d'explication : sur toute la largeur de la fiche, justifiés */
   .sheet p { max-width: none !important; text-align: justify; }
@@ -427,10 +428,12 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet :not(h2) > .he { font-size: inherit !important; }
   /* exemples, dans toutes les rubriques : puce à gauche (fin de la phrase hébraïque), puis, justifiées à gauche,
      la phrase hébraïque, la phonétique et la traduction */
-  .exs li { display: flex; flex-direction: column; align-items: flex-start; }
-  .exs li::before { top: 19px !important; }
-  .ex-line { order: 1; justify-content: flex-start; } .ex-ph { order: 2; text-align: left; }
-  .ex-fr { order: 3; text-align: left; }`;
+  .sheet .exs li { display: flex !important; flex-direction: column !important; align-items: flex-start !important;
+    padding: 0 0 0 20px !important; text-align: left !important; direction: ltr; }
+  .sheet .exs li::before { left: 2px !important; right: auto !important; top: 12px !important; }
+  .sheet .exs li > .ex-line { order: 1 !important; justify-content: flex-start !important; }
+  .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
+  .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
 function wireFiche(anim) {
   const fr = $("ficheframe");
   if (!fr) return;
@@ -485,8 +488,6 @@ function streamSentence(el, e) {
     const late = (e.marks || []).length ? HL : 0;
     el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
       b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
-    const qfr = el.closest(".exo") && el.closest(".exo").querySelector(".qfr.later");  // traduction de la question
-    if (qfr) qfr.classList.add("shown");
   }, Math.min(45, 2200 / n));
 }
 
