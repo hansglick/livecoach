@@ -294,7 +294,7 @@ main:has(> .col) { max-width: 1540px; }
 .tchip.t-conjugaison { background: var(--violet-bg); color: var(--violet); }
 .tchip.t-declinaison { background: var(--orange-bg); color: #b4560f; }
 .tchip.t-concept { background: #ececec; color: var(--ink); }
-.tchip.t-interrogatif { background: var(--violet); color: #fff; }
+.tchip.t-interrogatif { background: #e4e8ee; color: #3f5068; }  /* ardoise claire, translucide comme les autres */
 .tchip.t-vocabulaire { background: var(--ink); color: #fff; }
 /* programme centré : titres centrés, listes centrées dans la fenêtre (lignes alignées à gauche) */
 .programme h2, .programme h3 { text-align: center; }
@@ -335,3 +335,6 @@ main:has(> .col) { max-width: 1540px; }
 .evalp .aide .tools { margin: 0; gap: 12px; }
 .evalp .verdict { margin: 0; }
 .evalp .icon { width: 68px; height: 68px; } .evalp .icon svg { width: 40px; height: 40px; }
+/* programme : titres des rubriques comme le titre des fenêtres (petites majuscules grises, sans gras) */
+.progbody h3 { font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
+  margin: 0 0 6px; }
