@@ -198,9 +198,20 @@ function drawSeance() {
 // du type d'item), rubriques séparées par un trait, un trait aussi après la dernière
 function drawProgramme(s) {
   const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
+  const chip = id => `<span class="tchip t-${item(id).type}">${CHIP_NAME[item(id).type] || ""}</span>`;
+  // items d'une même fiche vidéo (moules d'une conjugaison) : regroupés sous le titre de la fiche, un cran plus bas
+  const lines = ids => {
+    const byFiche = new Map();
+    for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
+    return [...byFiche.values()].map(g => {
+      const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
+      if (!sub) return `<li>${mixed(head)} ${chip(g[0])}</li>`;
+      return `<li>${mixed(head)} ${chip(g[0])}<ul class="sub">${g.map(id =>
+        `<li>${mixed((item(id).titre || "").split(" — ").slice(1).join(" — "))}</li>`).join("")}</ul></li>`;
+    }).join("");
+  };
   const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
-    <ul class="prog">${s.programme[k].map(id => `<li>${mixed(item(id).titre || item(id).label)} <span
-      class="tchip t-${item(id).type}">${CHIP_NAME[item(id).type] || ""}</span></li>`).join("")}</ul></section>`);
+    <ul class="prog">${lines(s.programme[k])}</ul></section>`);
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
     ${groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
       : `<p class="muted">Aucun item à travailler.</p>`}
