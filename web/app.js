@@ -596,7 +596,7 @@ function reserveHeight(el, html) {
 // Création : après Réussite / Échec, une réponse possible s'écrit sous les boutons (caractère par caractère), puis sa
 // traduction se balaie en dessous ; 5 s après la fin des animations, l'exercice suivant arrive. Aucune place n'est
 // réservée : au clic, la fenêtre Évaluation s'agrandit d'abord vers le bas, puis la réponse apparaît.
-async function showAnswer(e, body) {
+async function showAnswer(e, body, path = "/answer") {
   if (SE.busy) return;
   SE.busy = true;
   $("yes").disabled = $("no").disabled = true;
@@ -607,7 +607,7 @@ async function showAnswer(e, body) {
   await new Promise(res => setTimeout(res, 450));
   he.innerHTML = `<span class="ghost">${esc(e.answer.he)}</span>`; box.classList.add("on");
   let next;
-  const req = api(`/session/${SE.s.id}/answer`, body).then(r => { next = r; }, () => { next = null; });
+  const req = api(`/session/${SE.s.id}${path}`, body).then(r => { next = r; }, () => { next = null; });
   const n = e.answer.he.length;
   await new Promise(res => { let k = 0; const t = setInterval(() => { k += 1;
     // la phrase entière est posée (reste invisible) : centrée dès le départ, les lettres écrites ne bougent pas
@@ -618,7 +618,7 @@ async function showAnswer(e, body) {
   await new Promise(res => setTimeout(res, 700 + 5000));
   await req;
   SE.busy = false;
-  if (!next) return post("/answer", body);
+  if (!next) return post(path, body);
   SE.s = next; SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
   drawSeance();
@@ -685,29 +685,47 @@ function streamFrench(el, e, fr) {
   }, Math.min(45, 2200 / n));
 }
 
+// questions de vocabulaire : même présentation que les exercices de la séance (fenêtre Exercice, mot français écrit
+// caractère par caractère ; fenêtre Évaluation avec les smileys, tampon +1, puis la réponse qui s'écrit dessous)
 function drawVocab(s) {
   clearInterval(S.timer);
   const qs = s.vocab, i = qs.findIndex(q => q.success === null);
   const prog = `<div class="progress">${qs.map((q, k) => `<i class="${q.success === 1 ? "y" : q.success === 0 ? "n"
     : k === i ? "cur" : ""}"></i>`).join("")}</div>`;
+  const bar = `<div class="sbar"><div class="vtitle">Vocabulaire${i >= 0 ? ` · ${i + 1} / ${qs.length}` : ""}</div>
+    ${prog}<button class="btn ghost stop" id="skip" type="button">${i >= 0 ? "Terminer sans finir le vocabulaire"
+      : "Terminer la séance"}</button></div>`;
   if (i < 0 || !qs.length) {
-    $("view").innerHTML = `<div class="panel vocab"><h2>Vocabulaire</h2>${prog}
+    $("view").innerHTML = `<div class="col">${bar}<div class="panel exo"><div class="ptitle">Vocabulaire</div>
       <p>${qs.length ? `${qs.filter(q => q.success).length} / ${qs.length} réussies.` : "Pas de mot à réviser."}</p>
-      <button class="btn violet" id="close" type="button">Terminer la séance</button></div>`;
-    $("close").onclick = () => post("/close", {});
+      <div class="verdict"><button class="btn" id="close" type="button">Terminer la séance</button></div></div></div>`;
+    $("close").onclick = $("skip").onclick = () => post("/close", {});
     return;
   }
-  const q = qs[i];
-  $("view").innerHTML = `<div class="panel vocab"><h2>Vocabulaire · question ${i + 1} sur ${qs.length}</h2>${prog}
-    <div class="q">${consigne(`Comment dit-on « ${esc(q.fr)} » ?`, "vocabulaire")}</div>
-    ${SE.reveal ? `<div class="a" dir="rtl">${esc(q.he)}</div><div class="small muted">leçon ${esc(q.lesson)}</div>
-      <div class="verdict" style="justify-content:center">${SMILEYS}</div>`
-      : `<button class="btn" id="reveal" type="button">Voir la réponse</button>`}
-    <p style="margin-top:26px"><button class="link small muted" id="skip" type="button">Terminer sans finir le
-      vocabulaire</button></p></div>`;
-  if ($("reveal")) $("reveal").onclick = () => { SE.reveal = true; drawVocab(s); };
-  if ($("yes")) { $("yes").onclick = () => post("/vocab", {question_id: q.id, success: true});
-    $("no").onclick = () => post("/vocab", {question_id: q.id, success: false}); }
+  const q = qs[i], e = {id: `v${q.id}`, answer: {he: q.he, fr: q.fr}};
+  $("view").innerHTML = `<div class="col">${bar}<div class="panel exo"><div class="ptitle">Exercice</div>
+      <div class="instr">${consigne("Traduis le mot suivant en hébreu :", null)}</div>
+      <div class="frs vword"><span id="vw"></span></div></div>
+    <div class="panel evalp"><div class="ptitle">Évaluation</div><div class="verdict">${SMILEYS}</div>
+      <div class="answer" id="answer"><hr class="anssep"><div class="ans-he" dir="rtl" lang="he"
+        id="anshe">${esc(q.he)}</div><div class="ans-fr" id="ansfr">${esc(q.fr)}</div></div></div></div>`;
+  document.querySelector(".anssep").style.width =
+    `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
+  // le mot français s'écrit caractère par caractère (une seule fois par question)
+  const vw = $("vw"), n = q.fr.length;
+  clearInterval(SE.streamTimer);
+  if (SE.streamed === e.id) vw.textContent = q.fr;
+  else {
+    SE.streamed = e.id;
+    let k = 0;
+    SE.streamTimer = setInterval(() => { k += 1; if (!vw.isConnected) return clearInterval(SE.streamTimer);
+      vw.innerHTML = esc(q.fr.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
+      if (k >= n) clearInterval(SE.streamTimer); }, Math.min(45, 2200 / n));
+  }
+  const verdict = success => { if (SE.busy) return; if (success) stampScore(1);
+    showAnswer(e, {question_id: q.id, success}, "/vocab"); };
+  $("yes").onclick = () => verdict(true);
+  $("no").onclick = () => verdict(false);
   $("skip").onclick = () => post("/close", {});
 }
 

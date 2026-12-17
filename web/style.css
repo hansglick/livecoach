@@ -473,3 +473,7 @@ main:has(> .col) { max-width: 1540px; }
 .toolbar.bartop #dclose { justify-self: end; }
 .rads.centered { display: flex; justify-content: center; margin: 12px 0 0; }
 .legend.barlegend { margin: 6px 0 0; }
+/* vocabulaire en fin de séance : même présentation que les exercices */
+.sbar .vtitle { font-size: 18px; font-weight: 600; }
+.sbar .progress { margin: 0 auto; }
+.exo .frs.vword { min-height: 1.4em; }
