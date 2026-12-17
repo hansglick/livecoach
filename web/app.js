@@ -194,6 +194,17 @@ function drawSeance() {
   drawRecap(s);
 }
 
+// Contrainte de création, en tuile : sans « Utilise le mot / le verbe » (« Utilise le mot « ami » » → ami ;
+// « Utilise le temps présent avec le verbe « parler » » → parler (présent)) ; ctrHe : le mot hébreu de la variante
+function ctrShort(c) {
+  let m = /^Utilise le (?:mot|verbe) « (.+) »$/.exec(c);
+  if (m) return m[1];
+  if ((m = /^Utilise le temps (.+?) avec le verbe « (.+) »$/.exec(c))) return `${m[2]} (${m[1]})`;
+  const s = c.replace(/^Utilise (?:(?:le|la|les|un|une|des) |l['’])?/, "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+const ctrHe = v => v.replace(/^Utilise (?:le mot |le verbe |l['’]expression israélienne |la combinaison )?/, "");
+
 // Programme présenté en début de séance : une rubrique par groupe (titres des fiches vidéos des items, avec la tuile
 // du type d'item), rubriques séparées par un trait, un trait aussi après la dernière
 function drawProgramme(s) {
@@ -363,9 +374,10 @@ function drawMain(s) {
   const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml + (enonce ? "" : tools),
     item(e.item).type, e.kind)}</div>`;
   // création : à l'arrivée de l'exercice, les contraintes se dévoilent une à une
+  // contraintes en tuiles sur une ligne (« pop » à l'arrivée) ; l'ampoule affiche le mot hébreu sous chaque tuile
   const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}">${e.constraints.map((c, k) => `<li style="--i:${
-    k}">${mixed(c.c)}${SE.hint && c.v
-    ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
+    k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${SE.hint && c.v
+    ? `<span class="var">${mixed(ctrHe(c.v))}</span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
   const body = e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}

@@ -190,8 +190,8 @@ def creation(sid, item, rng=random):
     ctr = [{"c": x["c"], "v": x.get("v")} for _, x in chosen]
     if sub == "jdr":
         return {**base, "title": "Expression libre guidée", "he": c["q"], "qfr": c["qfr"], "marks": [],
-                "instruction": "Réponds à la question en respectant les consignes suivantes :", "constraints": ctr,
+                "instruction": "Réponds à la question en utilisant les mots ou concepts suivants :", "constraints": ctr,
                 "hint": [], "covered": covered}
     return {**base, "title": "Construction", "he": None, "marks": [],
-            "instruction": "Invente une phrase en respectant les consignes suivantes :", "constraints": ctr,
+            "instruction": "Invente une phrase en utilisant les mots ou concepts suivants :", "constraints": ctr,
             "hint": [], "covered": covered}

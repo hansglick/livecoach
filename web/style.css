@@ -278,11 +278,18 @@ main:has(> .col) { max-width: 1540px; }
 .programme h3 { margin: 6px 0 4px; font-size: 18px; }
 .programme .sep { border: 0; border-top: 1px solid var(--line); width: 50%; margin: 18px auto; }
 .programme .verdict { margin-top: 24px; justify-content: center; }
-/* création : contraintes dévoilées une à une, de gauche à droite */
-.ctr.intro li { opacity: 0; clip-path: inset(0 100% 0 0);
-  animation: ctrin .5s ease-out forwards; animation-delay: calc(.4s + var(--i) * .5s); }
-@keyframes ctrin { to { opacity: 1; clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: reduce) { .ctr.intro li { animation: none; opacity: 1; clip-path: none; } }
+/* création : contraintes en tuiles sur une ligne (deux fois la taille des tuiles de type), arrivée en « pop » une à
+   une ; sous chaque tuile, le mot hébreu quand l'aide est affichée */
+.exo .ctr { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; margin: 18px 0 8px; }
+.exo .ctr li { border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ctile { display: inline-block; font-size: 30px; line-height: 1.3; padding: 4px 20px;
+  background: var(--panel); border: 2px solid var(--ink); color: var(--ink); max-width: 100%; text-align: center;
+  border-radius: 24px; }
+.exo .ctr .var { font-size: 30px; color: var(--orange); }
+.ctr.intro li { opacity: 0; transform: scale(.2);
+  animation: ctrpop .5s cubic-bezier(.3, 1.6, .5, 1) forwards; animation-delay: calc(.4s + var(--i) * .5s); }
+@keyframes ctrpop { 0% { opacity: 0; transform: scale(.2); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ctr.intro li { animation: none; opacity: 1; transform: none; } }
 /* tuile du type d'item : une couleur par type (palette noir, gris, violet, orange) */
 .tchip.t-conjugaison { background: var(--violet-bg); color: var(--violet); }
 .tchip.t-declinaison { background: var(--orange-bg); color: #b4560f; }
