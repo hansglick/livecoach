@@ -243,7 +243,7 @@ function drawSeance() {
   const s = SE.s;
   if (s.status === "main" && !s.begun) return drawProgramme(s);
   if (s.status === "main") return drawMain(s);
-  if (s.status === "vocab") return drawVocab(s);
+  if (s.status === "vocab") return post("/close", {});  // ancienne séance avec une phase de vocabulaire finale
   drawRecap(s);
 }
 
@@ -370,21 +370,23 @@ function drawMain(s) {
     ${esc(s.lessons_added.join(", "))}</section>` : "";
   const general = `<section><h3>Exercices posés</h3><b>${s.n_done}</b></section>
     <section><h3>Réussites / échecs</h3><b><span class="ok">${nb(s.n_ok)}</span> / <span class="ko">${s.n_ko}</span></b>
+    </section><section><h3>Vocabulaire</h3><b>${s.n_vocab_ok} réussie${s.n_vocab_ok > 1 ? "s" : ""} / ${s.n_vocab}</b>
     </section>
     <section><h3>Items de la séance</h3>${s.pool.insuffisant} <span class="bin insuffisant">insuffisants</span>
       ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span>${s.pool.termine ? ` · ${
       s.pool.termine} terminé${s.pool.termine > 1 ? "s" : ""}` : ""}</section>${added}`;
   const wire = () => {
-    // arrêt prématuré : la séance se clôt sans les questions de vocabulaire
+    // arrêt prématuré : la séance se clôt directement
     $("stop").onclick = () => post("/end_main", {early: true});
     $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
       drawMain(SE.s); };
   };
+  if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (!e) {
     $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
-      <div class="panel"><p>Aucun exercice à proposer : tous tes items sont maîtrisés ou n'ont pas d'exercice
-      disponible.</p><button class="btn" id="tovocab">Passer au vocabulaire</button></div></div>`;
-    wire(); $("tovocab").onclick = endMain;
+      <div class="panel"><p>Plus rien à proposer : tes items n'ont plus d'exercice disponible et tous les mots de
+      vocabulaire ont été posés.</p><button class="btn" id="toend">Terminer la séance</button></div></div>`;
+    wire(); $("toend").onclick = () => post("/close", {});
     return;
   }
   const info = `<div class="panel info">${general}
@@ -685,30 +687,21 @@ function streamFrench(el, e, fr) {
   }, Math.min(45, 2200 / n));
 }
 
-// questions de vocabulaire : même présentation que les exercices de la séance (fenêtre Exercice, mot français écrit
-// caractère par caractère ; fenêtre Évaluation avec les smileys, tampon +1, puis la réponse qui s'écrit dessous)
-function drawVocab(s) {
-  clearInterval(S.timer);
-  const qs = s.vocab, i = qs.findIndex(q => q.success === null);
-  const prog = `<div class="progress">${qs.map((q, k) => `<i class="${q.success === 1 ? "y" : q.success === 0 ? "n"
-    : k === i ? "cur" : ""}"></i>`).join("")}</div>`;
-  const bar = `<div class="sbar"><div class="vtitle">Vocabulaire${i >= 0 ? ` · ${i + 1} / ${qs.length}` : ""}</div>
-    ${prog}<button class="btn ghost stop" id="skip" type="button">${i >= 0 ? "Terminer sans finir le vocabulaire"
-      : "Terminer la séance"}</button></div>`;
-  if (i < 0 || !qs.length) {
-    $("view").innerHTML = `<div class="col">${bar}<div class="panel exo"><div class="ptitle">Vocabulaire</div>
-      <p>${qs.length ? `${qs.filter(q => q.success).length} / ${qs.length} réussies.` : "Pas de mot à réviser."}</p>
-      <div class="verdict"><button class="btn" id="close" type="button">Terminer la séance</button></div></div></div>`;
-    $("close").onclick = $("skip").onclick = () => post("/close", {});
-    return;
-  }
-  const q = qs[i], e = {id: `v${q.id}`, answer: {he: q.he, fr: q.fr}};
-  $("view").innerHTML = `<div class="col">${bar}<div class="panel exo"><div class="ptitle">Exercice</div>
-      <div class="instr">${consigne("Traduis le mot suivant en hébreu :", null)}</div>
+// question de vocabulaire, entrelacée avec les exercices (une tous les 3 exercices classiques) : même présentation
+// (fenêtre Exercice, mot français écrit caractère par caractère ; fenêtre Évaluation avec les smileys, tampon +1,
+// puis la réponse qui s'écrit dessous)
+const DRAW_NAME = {recence: "récence", hasard: "hasard", difficulte: "difficulté"};
+function drawVocabQ(s, bar, general, wire) {
+  const q = s.vocab_q, e = {id: `v${q.id}`, answer: {he: q.he, fr: q.fr}};
+  const info = `<div class="panel info">${general}<section><h3>Question de vocabulaire</h3><b>Tirage :
+    ${DRAW_NAME[q.draw] || q.draw}</b> <span class="small muted">· leçon ${esc(q.lesson)}</span></section></div>`;
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
+      <div class="ptitle">Exercice</div><div class="instr">${consigne("Traduis le mot suivant en hébreu :", null)}</div>
       <div class="frs vword"><span id="vw"></span></div></div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div><div class="verdict">${SMILEYS}</div>
       <div class="answer" id="answer"><hr class="anssep"><div class="ans-he" dir="rtl" lang="he"
         id="anshe">${esc(q.he)}</div><div class="ans-fr" id="ansfr">${esc(q.fr)}</div></div></div></div>`;
+  wire();
   document.querySelector(".anssep").style.width =
     `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
   // le mot français s'écrit caractère par caractère (une seule fois par question)
@@ -726,7 +719,6 @@ function drawVocab(s) {
     showAnswer(e, {question_id: q.id, success}, "/vocab"); };
   $("yes").onclick = () => verdict(true);
   $("no").onclick = () => verdict(false);
-  $("skip").onclick = () => post("/close", {});
 }
 
 function drawRecap(s) {

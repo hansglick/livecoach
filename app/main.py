@@ -172,13 +172,14 @@ def session_payload(c, uid, sid):
     if v["status"] == "main" and not v["begun"]:
         v["exercise"] = None
     elif v["status"] == "main":
-        ex = prof.pending_exercise(c, sid)
-        if not ex:
-            eid = prof.pick_exercise(c, uid, sid)
-            ex = c.execute("SELECT * FROM exercises WHERE id = ?", (eid,)).fetchone() if eid else None
-        v["exercise"] = exercise_view(c, ex, sid) if ex else None
-    elif v["status"] == "vocab":
-        v["vocab"] = prof.vocab_list(c, sid)
+        # exercices classiques entrelacés avec le vocabulaire (une question tous les 3 exercices)
+        nq = prof.next_question(c, uid, sid)
+        v["exercise"] = v["vocab_q"] = None
+        if nq and nq[0] == "exercise":
+            row = c.execute("SELECT * FROM exercises WHERE id = ?", (nq[1],)).fetchone()
+            v["exercise"] = exercise_view(c, row, sid)
+        elif nq:
+            v["vocab_q"] = prof.vocab_view(c.execute("SELECT * FROM vocab_questions WHERE id = ?", (nq[1],)).fetchone())
     else:
         v["recap"] = prof.recap(c, sid)
         v["vocab"] = prof.vocab_list(c, sid)
@@ -210,7 +211,7 @@ def session_answer(sid: int, a: Answer, uid=Depends(user_id), c=Depends(conn)):
 
 
 class EndMain(BaseModel):
-    early: bool = False  # « Arrêt de la séance » : pas de questions de vocabulaire, clôture directe
+    early: bool = False  # « Arrêt de la séance » : clôture directe, séance marquée comme interrompue
 
 
 @app.post("/api/session/{sid}/end_main")

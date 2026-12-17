@@ -15,7 +15,8 @@ MAXIP = 6
 D_SECONDS = 30 * 60
 W_INSUFFISANT, W_SATISFAISANT = 2, 1
 P_CREATION = 2 / 3
-N_VOCAB_RECENT, N_VOCAB_RANDOM = 5, 5
+VOCAB_EVERY = 3  # une question de vocabulaire tous les 3 exercices classiques
+VOCAB_DRAWS = ("recence", "hasard", "difficulte")  # les trois règles de tirage, à tour de rôle (un tiers chacune)
 
 
 # ---------- horloge (décalage de développement par élève) ----------
@@ -102,8 +103,6 @@ def start(conn, uid):
     if cur:
         if cur["status"] == "main" and t - cur["started_at"] < cur["duration"]:
             return cur["id"], False
-        if cur["status"] == "vocab" and t - cur["started_at"] < cur["duration"] + 3600:
-            return cur["id"], False
         close(conn, uid, cur["id"], interrupted=cur["status"] == "main")
     # begun = 0 : le prof présente d'abord le programme ; le chrono part au clic sur « Commencez! » (begin)
     sid = conn.execute("INSERT INTO sessions (user_id, started_at, status, duration, begun) "
@@ -142,11 +141,14 @@ def session_view(conn, uid, sid):
     stopped = set(json.loads(s["stopped"] or "[]"))
     pool = {it: "stoppe" if it in stopped else current_bin(conn, uid, it, t) for it in json.loads(s["pool"])}
     begun = bool(s["begun"])
+    vq = conn.execute("SELECT COUNT(*), SUM(success) FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL",
+                      (sid,)).fetchone()
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
             "remaining": max(0.0, s["duration"] - (t - s["started_at"])) if begun else s["duration"],
             "begun": begun, "programme": None if begun else programme(conn, s),
             "lessons_added": json.loads(s["lessons_added"]),
             "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 for r in ex if not r[0]),
+            "n_vocab": vq[0], "n_vocab_ok": vq[1] or 0,
             "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
                      "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant"),
                      "termine": sum(1 for b in pool.values() if b in ("stoppe", "maitrise"))}}
@@ -284,34 +286,88 @@ def item_session_counts(conn, sid, item):
 
 
 # ---------- vocabulaire ----------
+def vocab_stats(conn, uid):
+    """Historique de l'élève par mot (ou verbe + préposition) : {element_id: (questions, échecs)}."""
+    return {r[0]: (r[1], r[2]) for r in conn.execute(
+        "SELECT element_id, COUNT(*), SUM(success = 0) FROM vocab_questions WHERE user_id = ? AND success IS NOT NULL "
+        "GROUP BY element_id", (uid,))}
+
+
 def draw_vocab(conn, uid, sid, rng=random):
+    """Tire une question de vocabulaire. Les trois règles alternent (un tiers chacune) : récence (poids = rang de la
+    leçon, 1 = 0.01), hasard, difficulté (mots déjà ratés, poids = taux d'échec lissé (échecs + 1) / (questions + 2)).
+    Sans mot raté, la difficulté cède la place à la récence. Un mot n'est posé qu'une fois par séance.
+    Renvoie None quand tous les mots des leçons ouvertes ont été posés dans la séance."""
     ll = last_lesson(conn, uid)
-    pool = [v for v in VOCAB if LI[v["lesson"]] <= ll]
-    chosen = []
-    cand = pool[:]
-    for _ in range(min(N_VOCAB_RECENT, len(cand))):  # pondéré par la récence : poids = rang de la leçon (1 = 0.01)
+    asked = {r[0] for r in conn.execute("SELECT element_id FROM vocab_questions WHERE session_id = ?", (sid,))}
+    cand = [v for v in VOCAB if LI[v["lesson"]] <= ll and v["id"] not in asked]
+    if not cand:
+        return None
+    draw = VOCAB_DRAWS[len(asked) % len(VOCAB_DRAWS)]
+    if draw == "difficulte":
+        st = vocab_stats(conn, uid)
+        hard = [v for v in cand if st.get(v["id"], (0, 0))[1]]
+        if hard:
+            v = rng.choices(hard, weights=[(st[x["id"]][1] + 1) / (st[x["id"]][0] + 2) for x in hard])[0]
+        else:
+            draw = "recence"
+    if draw == "recence":
         v = rng.choices(cand, weights=[LI[x["lesson"]] + 1 for x in cand])[0]
-        chosen.append((v, "recence"))
-        cand.remove(v)
-    for v in rng.sample(cand, min(N_VOCAB_RANDOM, len(cand))):
-        chosen.append((v, "hasard"))
-    for v, d in chosen:
-        conn.execute("INSERT INTO vocab_questions (user_id, session_id, element_id, draw) VALUES (?, ?, ?, ?)",
-                     (uid, sid, v["id"], d))
+    elif draw == "hasard":
+        v = rng.choice(cand)
+    return conn.execute("INSERT INTO vocab_questions (user_id, session_id, element_id, draw) VALUES (?, ?, ?, ?)",
+                        (uid, sid, v["id"], draw)).lastrowid
+
+
+def pending_vocab(conn, sid):
+    return conn.execute("SELECT * FROM vocab_questions WHERE session_id = ? AND success IS NULL ORDER BY id DESC "
+                        "LIMIT 1", (sid,)).fetchone()
+
+
+def vocab_due(conn, sid):
+    """Vrai après 3 exercices classiques répondus depuis la dernière question de vocabulaire (ou le début)."""
+    last = conn.execute("SELECT MAX(answered_at) FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL",
+                        (sid,)).fetchone()[0]
+    n = conn.execute("SELECT COUNT(*) FROM exercises WHERE session_id = ? AND result IS NOT NULL AND answered_at > ?",
+                     (sid, last or 0)).fetchone()[0]
+    return n >= VOCAB_EVERY
+
+
+def next_question(conn, uid, sid):
+    """Question suivante de la séance : ('exercise', id), ('vocab', id) ou None. Une question de vocabulaire tous les
+    3 exercices classiques ; quand il n'y a plus d'exercice classique, le vocabulaire s'enchaîne."""
+    q = pending_vocab(conn, sid)
+    if q:
+        return "vocab", q["id"]
+    ex = pending_exercise(conn, sid)
+    if ex:
+        return "exercise", ex["id"]
+    if vocab_due(conn, sid):
+        qid = draw_vocab(conn, uid, sid)
+        if qid:
+            return "vocab", qid
+    eid = pick_exercise(conn, uid, sid)
+    if eid:
+        return "exercise", eid
+    qid = draw_vocab(conn, uid, sid)
+    return ("vocab", qid) if qid else None
 
 
 def end_main(conn, uid, sid):
-    s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
-    if s["status"] == "main":
-        # l'exercice affiché sans réponse est abandonné
-        conn.execute("DELETE FROM exercises WHERE session_id = ? AND result IS NULL", (sid,))
-        conn.execute("UPDATE sessions SET status = 'vocab' WHERE id = ?", (sid,))
-        draw_vocab(conn, uid, sid)
+    """Fin des 30 minutes : la séance se clôt (le vocabulaire est déjà entrelacé avec les exercices)."""
+    close(conn, uid, sid)
+
+
+def vocab_view(r):
+    v = VOCAB_BY_ID[r["element_id"]]
+    return {"id": r["id"], "fr": v["fr"], "he": v["he"], "lesson": v["lesson"], "draw": r["draw"],
+            "success": r["success"]}
 
 
 def vocab_list(conn, sid):
     out = []
-    for r in conn.execute("SELECT * FROM vocab_questions WHERE session_id = ? ORDER BY id", (sid,)):
+    for r in conn.execute("SELECT * FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL ORDER BY id",
+                          (sid,)):
         v = VOCAB_BY_ID[r["element_id"]]
         out.append({"id": r["id"], "fr": v["fr"], "he": v["he"], "lesson": v["lesson"], "draw": r["draw"],
                     "success": r["success"]})
@@ -340,6 +396,7 @@ def close(conn, uid, sid, interrupted=False):
         return
     t = now(conn, uid)
     conn.execute("DELETE FROM exercises WHERE session_id = ? AND result IS NULL", (sid,))
+    conn.execute("DELETE FROM vocab_questions WHERE session_id = ? AND success IS NULL", (sid,))
     conn.execute("UPDATE sessions SET status = 'done', ended_at = ?, interrupted = ? WHERE id = ?",
                  (min(t, s["started_at"] + s["duration"]) if interrupted else t, int(interrupted), sid))
     sts = states(conn, uid)
