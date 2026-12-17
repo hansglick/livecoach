@@ -209,9 +209,16 @@ def session_answer(sid: int, a: Answer, uid=Depends(user_id), c=Depends(conn)):
     return session_payload(c, uid, sid)
 
 
+class EndMain(BaseModel):
+    early: bool = False  # « Arrêt de la séance » : pas de questions de vocabulaire, clôture directe
+
+
 @app.post("/api/session/{sid}/end_main")
-def session_end_main(sid: int, uid=Depends(user_id), c=Depends(conn)):
-    prof.end_main(c, uid, sid)
+def session_end_main(sid: int, a: EndMain = EndMain(), uid=Depends(user_id), c=Depends(conn)):
+    if a.early:
+        prof.close(c, uid, sid)
+    else:
+        prof.end_main(c, uid, sid)
     return session_payload(c, uid, sid)
 
 

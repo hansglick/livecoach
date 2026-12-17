@@ -375,7 +375,8 @@ function drawMain(s) {
       ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span>${s.pool.termine ? ` · ${
       s.pool.termine} terminé${s.pool.termine > 1 ? "s" : ""}` : ""}</section>${added}`;
   const wire = () => {
-    $("stop").onclick = endMain;
+    // arrêt prématuré : la séance se clôt sans les questions de vocabulaire
+    $("stop").onclick = () => post("/end_main", {early: true});
     $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
       drawMain(SE.s); };
   };
