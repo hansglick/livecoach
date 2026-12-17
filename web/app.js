@@ -469,8 +469,12 @@ function drawMain(s) {
   wire();
   // aide demandée (ampoule) pendant l'exercice : une réussite vaut 0,5 ; la fiche vidéo ne compte pas
   const hinted = SE.hintUsed === e.id;
-  const verdict = success => e.answer ? showAnswer(e, {exercise_id: e.id, success, hinted})
-    : post("/answer", {exercise_id: e.id, success, hinted});
+  const verdict = success => {
+    if (SE.busy) return;
+    if (success) stampScore(hinted ? 0.5 : 1);
+    return e.answer ? showAnswer(e, {exercise_id: e.id, success, hinted})
+      : post("/answer", {exercise_id: e.id, success, hinted});
+  };
   $("yes").onclick = () => verdict(true);
   $("no").onclick = () => verdict(false);
   // trait sous les boutons : de la largeur des deux boutons
@@ -616,6 +620,18 @@ async function showAnswer(e, body) {
   SE.s = next; SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
   drawSeance();
+}
+// réussite : le score gagné (+1, ou +0,5 si l'aide a été affichée) se pose comme un coup de tampon au-dessus des
+// smileys, puis s'estompe (option D). Posé sur la page, il survit au passage à l'exercice suivant.
+function stampScore(v) {
+  const r = document.querySelector(".evalp .verdict").getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = `stamp ${v === 1 ? "full" : "half"}`;
+  el.textContent = v === 1 ? "+1" : "+0,5";
+  el.style.left = `${r.left + r.width / 2}px`;
+  el.style.top = `${r.top + r.height / 2}px`;
+  el.addEventListener("animationend", () => el.remove());
+  document.body.appendChild(el);
 }
 // boutons Réussite / Échec : un smiley qui sourit et un smiley qui pleure, trait noir sur fond blanc
 const FACE = mouth => `<svg viewBox="0 0 48 48" width="60" height="60" fill="none" stroke="currentColor"

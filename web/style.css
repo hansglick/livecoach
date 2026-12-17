@@ -421,3 +421,15 @@ main:has(> .col) { max-width: 1540px; }
 .verdict .face:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 .verdict .face:disabled { opacity: .35; cursor: default; transform: none; }
 .verdict { gap: 22px; }
+/* score d'une réussite : coup de tampon au-dessus des smileys, puis disparition progressive */
+.stamp { position: fixed; z-index: 50; pointer-events: none; font-size: 40px; font-weight: 700; line-height: 1.2;
+  padding: 2px 14px; border: 3px solid currentColor; border-radius: 10px; background: rgba(255, 255, 255, .85);
+  font-variant-numeric: tabular-nums; white-space: nowrap; animation: stamp 1.8s ease-out forwards; }
+.stamp.full { color: var(--violet); }
+.stamp.half { color: var(--orange); }
+@keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(1.9); }
+  16% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(.95); }
+  24% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+  65% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation-duration: 1.2s; } }
