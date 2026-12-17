@@ -15,9 +15,11 @@ const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: 
 const CHIP_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "poser une question",
   concept: "concept", vocabulaire: "vocabulaire"};
 // kind : "focus" ou "creation" (tuile juxtaposée à celle du type) ; absent pour le vocabulaire
+const chips = (type, kind) => `<span class="tchip t-${type}">${CHIP_NAME[type] || ""}</span>${kind
+  ? `<span class="tchip kind ${kind}">${kind === "focus" ? "focus" : "création"}</span>` : ""}`;
+// type null : consigne sans tuiles (exercice de la séance : les tuiles sont dans le cadre Informations)
 const consigne = (html, type, kind) => `<div class="consigne"><span class="dot" aria-hidden="true"></span><span>${html}
-  </span><span class="tchip t-${type}">${CHIP_NAME[type] || ""}</span>${kind ? `<span class="tchip kind ${kind}">${
-  kind === "focus" ? "focus" : "création"}</span>` : ""}</div>`;
+  </span>${type ? chips(type, kind) : ""}</div>`;
 const SUB_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "question", concept: "concept",
   jdr: "expression libre guidée", cons: "construction", trad: "traduction"};
 
@@ -206,7 +208,8 @@ async function renderSeance() {
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
-  SE.intro = SE.streamed = SE.toolsShown = null;  // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
+  // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
+  SE.intro = SE.streamed = SE.toolsShown = null;
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   drawSeance();
   S.timer = setInterval(tick, 1000);
@@ -380,8 +383,8 @@ function drawMain(s) {
   const info = `<div class="panel info">${general}
     <section><h3>Item ciblé</h3><b>${itemLabel(e.item)}</b>${e.famille ? ` <span class="small muted">·
       ${esc(e.famille)}</span>` : ""}<div style="margin-top:4px"><span class="bin ${e.bin}">${BIN_NAME[e.bin]}</span>
-      <span class="small muted">· ${TYPE_NAME[item(e.item).type] || ""} · ${e.kind === "focus" ? "focus" :
-        `création (${SUB_NAME[e.sub]})`}${e.reprise ? " · reprise d'un exercice raté" : ""}</span></div></section>
+      ${chips(item(e.item).type, e.kind)}<span class="small muted">${e.kind === "focus" ? "" :
+        ` · ${SUB_NAME[e.sub]}`}${e.reprise ? " · reprise d'un exercice raté" : ""}</span></div></section>
     <section><h3>Cet item dans la séance</h3><span class="ok">${e.counts.ok} réussite${e.counts.ok > 1 ? "s" :
       ""}</span> · <span class="ko">${e.counts.ko} échec${e.counts.ko > 1 ? "s" : ""}</span></section>
     <section class="wide"><h3>Items annexes</h3>${e.annex.length ? `<div class="chips">${e.annex.map(a =>
@@ -429,8 +432,7 @@ function drawMain(s) {
   SE.intro = e.id;
   const qhtml = instrHtml(e.instruction, pronOf(e));
   const animated = intro && /<mark>|<b class="g-/.test(qhtml);
-  const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml,
-    item(e.item).type, e.kind)}</div>`;
+  const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml, null)}</div>`;
   // création : à l'arrivée de l'exercice, les contraintes se dévoilent une à une
   // contraintes en tuiles sur une ligne (« pop » à l'arrivée) ; l'ampoule affiche le mot hébreu sous chaque tuile
   // aide qui vient d'être demandée : sous chaque tuile, trait tracé puis mot déroulé (comme le focus de traduction)

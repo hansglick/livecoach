@@ -362,3 +362,4 @@ main:has(> .col) { max-width: 1540px; }
 @keyframes hintdraw2 { to { background-size: 100% 2px; } }
 @media (prefers-reduced-motion: reduce) { .ctr.hintanim .var, .ctr.hintanim .vt { animation: none;
   background-size: 100% 2px; clip-path: none; } }
+.panel.info .tchip { margin-right: 6px; }
