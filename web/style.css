@@ -468,3 +468,8 @@ main:has(> .col) { max-width: 1540px; }
 .legend.barlegend { justify-content: center; margin-top: 10px; }
 .barchart .yaxis { height: 312px; }
 .barchart .yaxis .ylab { font-weight: 600; fill: var(--ink); }
+/* mon parcours : titres centrés en haut, boutons radio centrés sous les graphiques */
+.toolbar.bartop h2, .toolbar.bartop .dtitle { margin: 0; text-align: center; }
+.toolbar.bartop #dclose { justify-self: end; }
+.rads.centered { display: flex; justify-content: center; margin: 12px 0 0; }
+.legend.barlegend { margin: 6px 0 0; }

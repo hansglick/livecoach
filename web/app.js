@@ -791,15 +791,16 @@ function drawParcours() {
     ${[["insuffisant", 1 / 3], ["satisfaisant", 2 / 3], ["maitrise", 1]].map(([k, lv]) => `<div class="ktile bac">
       ${jar(lv)}<div><div class="k">${BAC[k]}</div><div class="v">${st.bins[k]}</div></div></div>`).join("")}
   </div>
-  <div class="panel"><div class="toolbar bartop"><span></span>
-    <div class="rads" id="filt">${radio("tous", "Tous")}${Object.entries(BAC).map(([k, n]) => radio(k, n)).join("")}
-    </div><div class="zoom"><span class="small muted">Zoom</span><button type="button" id="zout" ${PV.zoom ===
+  <div class="panel"><div class="toolbar bartop"><span></span><h2>Items pédagogiques</h2>
+    <div class="zoom"><span class="small muted">Zoom</span><button type="button" id="zout" ${PV.zoom ===
       ZOOMS[0] ? "disabled" : ""}>−</button><span class="small">×${PV.zoom}</span><button type="button" id="zin"
       ${PV.zoom === ZOOMS[ZOOMS.length - 1] ? "disabled" : ""}>+</button></div></div>
-    ${st.items.length ? `<div class="barchart"><svg class="yaxis" id="yaxis"></svg><div class="bars" id="bars"></div>
-    </div><div class="legend barlegend">${TYPE_LEGEND.map(([t, n]) => `<span><i style="background:${TYPE_COLOR[t]}">
-      </i>${n}</span>`).join("")}</div>`
-      : `<p class="muted">Aucun item dans ton parcours pour l'instant : lance une séance.</p>`}</div>
+    ${st.items.length ? `<div class="legend barlegend">${TYPE_LEGEND.map(([t, n]) => `<span><i
+      style="background:${TYPE_COLOR[t]}"></i>${n}</span>`).join("")}</div>
+    <div class="barchart"><svg class="yaxis" id="yaxis"></svg><div class="bars" id="bars"></div></div>`
+      : `<p class="muted">Aucun item dans ton parcours pour l'instant : lance une séance.</p>`}
+    <div class="rads centered" id="filt">${radio("tous", "Tous")}${Object.entries(BAC).map(([k, n]) => radio(k, n))
+      .join("")}</div></div>
   <div id="detailp"></div>`;
   if (st.items.length) { drawBars(); $("bars").scrollLeft = scrollX; }
   drawDetail();
@@ -927,19 +928,16 @@ function drawDetail() {
     g += `<circle cx="${cx}" cy="${cy}" r="5" fill="${PV.pin === k ? color : "#fff"}" stroke="${color}"
       stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="12" fill="transparent" data-pin="${k}"
       data-tip="${esc(tipOf(s))}" style="cursor:pointer"/>`; });
-  box.innerHTML = `<div class="panel detail"><div class="toolbar"><h2 style="margin:0">${mixed(it.titre || it.label)}
-    </h2><span class="small muted">${esc(it.index)} · ${TYPE_NAME[it.type] || ""}</span>
-    <div class="rads" id="metric" style="margin-left:auto">${opt("m", "Maîtrise M")}${opt("s", "Stabilité S (jours)")}${
-      opt("r", "Maîtrise effective R(t)")}</div><button class="link" id="dclose" type="button"
-      aria-label="Fermer">✕</button>
-    </div>
+  box.innerHTML = `<div class="panel detail"><div class="toolbar bartop"><span></span><div class="dtitle"><h2>${
+      mixed(it.titre || it.label)}</h2><div class="small muted">${esc(it.index)} · ${TYPE_NAME[it.type] || ""}</div>
+    </div><button class="link" id="dclose" type="button" aria-label="Fermer">✕</button></div>
     ${ss.length ? "" : `<p class="small muted">Cet item n'a pas encore été pratiqué.</p>`}
     <div class="chart dchart" id="dchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${M === "s"
       ? "Stabilité" : M === "m" ? "Maîtrise" : "Maîtrise effective"} de l'item, séance par séance">${g}</svg>
       ${PV.pin !== null && ss[PV.pin] ? pinHtml(X(ss[PV.pin].at) / W, Y(val(ss[PV.pin])) / H, tipOf(ss[PV.pin]))
         : ""}</div>
-    <p class="small muted">Un point = une séance où l'item a été pratiqué (valeur en fin de séance)${M === "r"
-      ? ". Entre les séances, R(t) baisse avec l'oubli" : ""}. Clique sur un point pour son détail.</p></div>`;
+    <div class="rads centered" id="metric">${opt("m", "Maîtrise M")}${opt("s", "Stabilité S (jours)")}${
+      opt("r", "Maîtrise effective R(t)")}</div></div>`;
   $("metric").onchange = e => { PV.metric = e.target.value; PV.pin = null; drawDetail(); };
   $("dclose").onclick = () => { PV.sel = null; PV.pin = null; drawParcours(); };
   $("dchart").onclick = e => { const p = e.target.closest("[data-pin]");
