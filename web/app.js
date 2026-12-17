@@ -195,14 +195,15 @@ function drawSeance() {
 }
 
 // Programme présenté en début de séance : une rubrique par groupe (titres des fiches vidéos des items, avec la tuile
-// du type d'item), rubriques séparées par un trait
+// du type d'item), rubriques séparées par un trait, un trait aussi après la dernière
 function drawProgramme(s) {
   const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
   const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
     <ul class="prog">${s.programme[k].map(id => `<li>${mixed(item(id).titre || item(id).label)} <span
       class="tchip t-${item(id).type}">${CHIP_NAME[item(id).type] || ""}</span></li>`).join("")}</ul></section>`);
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
-    ${groups.length ? groups.join('<hr class="sep">') : `<p class="muted">Aucun item à travailler.</p>`}
+    ${groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
+      : `<p class="muted">Aucun item à travailler.</p>`}
     <div class="verdict"><button class="btn violet" id="begin" type="button">Commencez!</button></div></div></div>`;
   $("begin").onclick = () => post("/begin", {});
 }

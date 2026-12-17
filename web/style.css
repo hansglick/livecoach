@@ -293,3 +293,11 @@ main:has(> .col) { max-width: 1540px; }
 .programme h2, .programme h3 { text-align: center; }
 .programme section { text-align: center; }
 .programme .prog { display: inline-grid; text-align: left; }
+/* programme : une seule colonne centrée pour toutes les rubriques, puces alignées à gauche sur un même bord ;
+   écart titre / première rubrique : 36 px (12 px auparavant, +200 %) */
+.programme h2 { margin-bottom: 36px; }
+.progbody { display: grid; grid-template-columns: max-content; justify-content: center; }
+.progbody section { text-align: left; }
+.progbody h3 { margin: 0 0 4px; text-align: center; }
+.progbody .prog { display: grid; margin: 6px 0 0; }
+.progbody .sep { justify-self: center; width: calc((min(100vw, 900px) - 46px) / 2); margin: 18px 0; }
