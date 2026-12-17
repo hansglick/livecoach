@@ -373,3 +373,6 @@ main:has(> .col) { max-width: 1540px; }
 .frs .mhint { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .frs .mhint .hf { font-weight: 700; }
 .frs .mhint .hb { font-size: .85em; font-weight: 400; }
+/* aide plus près du mot souligné (écart 34 → 17 px) ; plus de trait au-dessus du livre et de l'ampoule */
+.frs.withhints .mhint { top: calc(100% - 27px); }
+.exofoot .exotools { border-top: 0; padding-top: 0; }
