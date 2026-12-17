@@ -433,13 +433,18 @@ function drawMain(s) {
     item(e.item).type, e.kind)}</div>`;
   // création : à l'arrivée de l'exercice, les contraintes se dévoilent une à une
   // contraintes en tuiles sur une ligne (« pop » à l'arrivée) ; l'ampoule affiche le mot hébreu sous chaque tuile
-  const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}">${e.constraints.map((c, k) => `<li style="--i:${
-    k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${SE.hint && c.v
-    ? `<span class="var">${mixed(ctrHe(c.v))}</span>` : ""}</li>`).join("")}</ul>` : "";
+  // aide qui vient d'être demandée : sous chaque tuile, trait tracé puis mot déroulé (comme le focus de traduction)
+  const hintAnim = SE.hintAnim === e.id;
+  SE.hintAnim = null;
+  const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}${hintAnim ? " hintanim" : ""}">${
+    e.constraints.map((c, k) => `<li style="--i:${k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${SE.hint && c.v
+    ? `<span class="var"><span class="vt">${mixed(ctrHe(c.v))}</span></span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
   const sentBlock = enonce ? `<div class="sentwrap ${e.he ? "he" : "fr"}">${enonce}<div class="exotools">${tools}</div>
-    </div>` : `<div class="exotools">${tools}</div>`;
-  const body = e.sub === "jdr" ? question + ctr + sentBlock + hint : question + sentBlock + hint + ctr;
+    </div>` : "";
+  // sans phrase (construction) : livre et ampoule sous les tuiles des contraintes
+  const body = (e.sub === "jdr" ? question + ctr + sentBlock + hint : question + sentBlock + hint + ctr) +
+    (enonce ? "" : `<div class="exotools">${tools}</div>`);
   // deux fenêtres : l'exercice (consigne, phrase, aides, livre et ampoule), puis l'évaluation (Réussite / Échec) ;
   // la fiche s'ouvre sous l'évaluation
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
@@ -453,7 +458,8 @@ function drawMain(s) {
   wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
-  if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
+  if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
+    drawMain(SE.s); };
   clearTimeout(SE.toolsTimer);
   const land = () => document.querySelectorAll(".exo .tools.later .icon").forEach((b, i) => {
     b.style.animationDelay = `${i * 0.12}s`; b.classList.add("arrive"); });

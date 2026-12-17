@@ -349,3 +349,16 @@ main:has(> .col) { max-width: 1540px; }
 .exo .exotools .icon svg { width: 27px; height: 27px; }
 .exo .exotools .icon:hover { background: #efefef; }
 .exo .exotools .icon.on { color: var(--orange); }
+/* création : tuiles des contraintes noires, texte blanc, un tiers plus petites ; l'aide (mot hébreu) arrive sous
+   chaque tuile comme dans le focus de traduction : trait orange tracé, puis mot déroulé de gauche à droite */
+.ctile { font-size: 20px; padding: 3px 13px; border-radius: 16px; background: var(--ink); border-color: var(--ink);
+  color: #fff; }
+.exo .ctr .var { font-size: 20px; padding-top: 4px;
+  background: linear-gradient(var(--orange), var(--orange)) left top / 100% 2px no-repeat; }
+.ctr.hintanim .var { background-size: 0 2px; animation: hintdraw2 .35s ease-out forwards;
+  animation-delay: calc(var(--i) * .18s); }
+.ctr.hintanim .vt { display: inline-block; clip-path: inset(0 100% 0 0); animation: hintunroll .45s ease-out forwards;
+  animation-delay: calc(var(--i) * .18s + .3s); }
+@keyframes hintdraw2 { to { background-size: 100% 2px; } }
+@media (prefers-reduced-motion: reduce) { .ctr.hintanim .var, .ctr.hintanim .vt { animation: none;
+  background-size: 100% 2px; clip-path: none; } }
