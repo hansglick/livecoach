@@ -406,7 +406,7 @@ function drawMain(s) {
   const streamFr = e.kind === "focus" && !e.he && e.fr && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
-  // livre et ampoule : sous la phrase, au milieu ; ils atterrissent dès que le dernier mot de la phrase est écrit
+  // livre et ampoule : ils atterrissent dès que le dernier mot de la phrase est écrit
   // (sans phrase écrite : après le dévoilement des contraintes, sinon tout de suite)
   const toolsLater = SE.toolsShown !== e.id;
   const tools = `<span class="tools${toolsLater ? " later" : ""}" dir="ltr"><button
@@ -442,11 +442,10 @@ function drawMain(s) {
     e.constraints.map((c, k) => `<li style="--i:${k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${SE.hint && c.v
     ? `<span class="var"><span class="vt">${mixed(ctrHe(c.v))}</span></span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
-  const sentBlock = enonce ? `<div class="sentwrap ${e.he ? "he" : "fr"}">${enonce}<div class="exotools">${tools}</div>
-    </div>` : "";
-  // sans phrase (construction) : livre et ampoule sous les tuiles des contraintes
-  const body = (e.sub === "jdr" ? question + ctr + sentBlock + hint : question + sentBlock + hint + ctr) +
-    (enonce ? "" : `<div class="exotools">${tools}</div>`);
+  // livre et ampoule en bas de la fenêtre, dans l'angle opposé au début de la phrase (hébreu : à gauche ; français ou
+  // sans phrase : à droite), sous un petit trait gris
+  const foot = `<div class="exofoot ${e.he ? "left" : "right"}"><div class="exotools">${tools}</div></div>`;
+  const body = (e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr) + foot;
   // deux fenêtres : l'exercice (consigne, phrase, aides, livre et ampoule), puis l'évaluation (Réussite / Échec) ;
   // la fiche s'ouvre sous l'évaluation
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">

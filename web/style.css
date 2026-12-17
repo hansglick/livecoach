@@ -363,3 +363,8 @@ main:has(> .col) { max-width: 1540px; }
 @media (prefers-reduced-motion: reduce) { .ctr.hintanim .var, .ctr.hintanim .vt { animation: none;
   background-size: 100% 2px; clip-path: none; } }
 .panel.info .tchip { margin-right: 6px; }
+/* livre et ampoule en bas de la fenêtre Exercice, dans l'angle opposé au début de la phrase, sous un trait gris */
+.exofoot { display: flex; margin-top: 18px; }
+.exofoot.right { justify-content: flex-end; } .exofoot.left { justify-content: flex-start; }
+.exofoot .exotools { margin: 0; padding-top: 10px; min-width: 140px; border-top: 1px solid var(--line); }
+.exofoot.right .exotools { justify-content: flex-end; } .exofoot.left .exotools { justify-content: flex-start; }
