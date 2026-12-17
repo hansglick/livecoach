@@ -368,3 +368,8 @@ main:has(> .col) { max-width: 1540px; }
 .exofoot.right { justify-content: flex-end; } .exofoot.left { justify-content: flex-start; }
 .exofoot .exotools { margin: 0; padding-top: 10px; min-width: 140px; border-top: 1px solid var(--line); }
 .exofoot.right .exotools { justify-content: flex-end; } .exofoot.left .exotools { justify-content: flex-start; }
+/* focus de traduction : aide sur deux lignes sous le mot (forme en gras, puis base ou infinitif entre parenthèses) */
+.frs.withhints { line-height: 3.1; }
+.frs .mhint { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.frs .mhint .hf { font-weight: 700; }
+.frs .mhint .hb { font-size: .85em; font-weight: 400; }

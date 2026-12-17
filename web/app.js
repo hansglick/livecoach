@@ -299,6 +299,9 @@ function sentenceHtml(he, marks, below) {
 
 // focus concept : aide « forme (base) » ; forme en gras, base (infinitif ou forme de base) entre parenthèses
 const fhintHtml = h => `<bdi dir="rtl" class="he"><b>${esc(h.f)}</b>${h.b ? ` (${esc(h.b)})` : ""}</bdi>`;
+// aide sous un mot de la phrase française : la forme de la phrase, puis en dessous la base ou l'infinitif entre ()
+const fhintStack = h => `<span class="hf he" dir="rtl">${esc(h.f)}</span>${h.b
+  ? `<span class="hb he" dir="rtl">(${esc(h.b)})</span>` : ""}`;
 // phrase française du focus concept avec, sous chaque passage aligné, son aide (couleur du trait de surlignage) ;
 // renvoie aussi les aides sans passage (ou dont le passage chevauche un autre), affichées sous la phrase
 function frenchHtml(fr, fh) {
@@ -311,7 +314,7 @@ function frenchHtml(fr, fh) {
   for (const h of placed) {
     const [a, b] = h.span;
     out += esc(fr.slice(p, a)) + `<span class="mk"><span class="fw">${esc(fr.slice(a, b))}</span><span
-      class="mhint" dir="ltr">${fhintHtml(h)}</span></span>`;
+      class="mhint" dir="ltr">${fhintStack(h)}</span></span>`;
     p = b;
   }
   return {html: out + esc(fr.slice(p)), rest};
@@ -323,7 +326,7 @@ function unclash(box) {
   const hs = [...box.querySelectorAll(".mhint")], done = [];
   for (const h of hs) {
     for (let lvl = 0; lvl < 3; lvl++) {
-      h.style.marginTop = lvl ? `${lvl * 1.15}em` : "";
+      h.style.marginTop = lvl ? `${lvl * (h.offsetHeight + 4)}px` : "";
       const r = h.getBoundingClientRect();
       if (!done.some(q => q.left < r.right + 6 && r.left < q.right + 6 && q.top < r.bottom && r.top < q.bottom)) break;
     }
