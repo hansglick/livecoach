@@ -232,8 +232,10 @@ def creation(sid, item, rng=random):
         it = ELEM_ITEM.get(g["el"])
         if it and it not in covered:
             covered.append(it)
-    # pas d'aide sous la contrainte de l'item pratiqué (elle en donnerait la réponse) ; les items annexes gardent la leur
-    ctr = [{"c": x["c"], "v": None if ELEM_ITEM.get(g["el"]) == item else x.get("v")} for g, x in chosen]
+    # pas d'aide sous la contrainte de l'item pratiqué (elle en donnerait la réponse) ; les items annexes gardent la leur.
+    # Exception : une conjugaison pratiquée garde son aide, qui n'est que l'infinitif (la forme reste à trouver).
+    ctr = [{"c": x["c"], "v": None if ELEM_ITEM.get(g["el"]) == item and etype(g["el"]) != "conjugaison"
+            else x.get("v")} for g, x in chosen]
     if sub == "jdr":
         return {**base, "title": "Expression libre guidée", "he": c["q"], "qfr": c["qfr"], "marks": [],
                 "instruction": "Réponds à la question en utilisant les mots ou concepts suivants :", "constraints": ctr,
