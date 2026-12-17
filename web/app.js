@@ -404,7 +404,8 @@ function drawMain(s) {
       class="icon${SE.fiche ? " on" : ""}" type="button"
       data-fiche="${esc(e.item)}" data-inline
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
-    ${hints || variants ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
+    ${(hints || variants) && !(e.fhint || []).length  // focus de traduction : aides d'office, pas d'ampoule
+      ? `<button class="icon ${SE.hint ? "on" : ""}" id="hintbtn" type="button" title="${SE.hint
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
       aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
   const below = under ? e.hint.map(mixed).join("<br>") : "";
