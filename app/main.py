@@ -149,10 +149,11 @@ def history(uid=Depends(user_id), c=Depends(conn)):
 
 # ---------- séance ----------
 def answer_of(row, p):
-    """Réponse possible montrée après Réussite / Échec, pour les créations seulement : la phrase du cours dont
-    l'exercice est tiré, et sa traduction (traduction pure : la phrase française proposée à traduire)."""
+    """Réponse possible montrée après Réussite / Échec, pour les créations et le focus de traduction (concept) : la
+    phrase du cours dont l'exercice est tiré, et sa traduction (traduction pure : la phrase française proposée)."""
     sid = row["sentence_id"]
-    if row["kind"] != "creation" or sid not in SENTENCES:
+    translation = row["kind"] == "focus" and p.get("fr") and not p.get("he")
+    if (row["kind"] != "creation" and not translation) or sid not in SENTENCES:
         return None
     fr = (CREATION.get(sid) or {}).get("fr") if p.get("sub") == "trad" else None
     return {"he": SENTENCES[sid]["he"], "fr": fr or SENTENCES[sid]["fr"]}
