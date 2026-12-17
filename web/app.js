@@ -263,7 +263,8 @@ const ctrHe = v => v.replace(/^Utilise (?:le mot |le verbe |l['’]expression is
 function drawProgramme(s) {
   const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
   // une tuile par item pédagogique (fiche vidéo), colorée selon son type ; tuiles en lignes qui passent à la ligne.
-  // Les sous-items (moules d'une conjugaison) ne sont pas listés : leur nombre est indiqué, ex. « (x5 sous-items) ».
+  // Les sous-items (moules d'une conjugaison) ne sont pas listés : leur nombre dans la séance est indiqué, ex.
+  // « (x5 sous-items) », s'il y en a plusieurs.
   // Dans une rubrique, items regroupés par type (conjugaison, déclinaison, concept, question), ordre du cours sinon.
   const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
   const lines = ids => {
@@ -272,7 +273,7 @@ function drawProgramme(s) {
     for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
     return [...byFiche.values()].map(g => {
       const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
-      const n = sub ? ` <span class="nsub">(x${g.length} sous-item${g.length > 1 ? "s" : ""})</span>` : "";
+      const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
       return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
     }).join("");
   };
