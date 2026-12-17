@@ -433,3 +433,26 @@ main:has(> .col) { max-width: 1540px; }
   65% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .stamp { animation-duration: 1.2s; } }
+/* ---------- mon parcours ---------- */
+.ktiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+.ktile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.ktile .k { font-size: 13px; color: var(--grey); }
+.ktile .v { font-size: 26px; font-weight: 600; }
+.ktile.bac { display: flex; align-items: center; gap: 14px; }
+.rads { display: inline-flex; gap: 14px; margin-left: 18px; font-size: 14px; }
+.rads .rad { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.rads input { accent-color: var(--ink); margin: 0; }
+.zoom { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.zoom button { width: 26px; height: 26px; border: 1px solid var(--line); background: #fff; border-radius: 6px;
+  font-size: 15px; line-height: 1; cursor: pointer; }
+.zoom button:disabled { opacity: .35; cursor: default; }
+.barchart { display: flex; margin-top: 10px; }
+.barchart .yaxis { width: 46px; height: 300px; flex: none; }
+.barchart text, .dchart text { font-size: 12px; fill: #6b6b6b; }
+.barchart .bars { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.barchart .bars svg { display: block; }
+.panel.detail { margin-top: 18px; }
+.dchart { position: relative; margin-top: 10px; }
+.dchart .pin { position: absolute; background: var(--ink); color: #fff;
+  font-size: 12px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; white-space: nowrap;
+  pointer-events: none; }
