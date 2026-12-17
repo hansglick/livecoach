@@ -407,8 +407,9 @@ function drawMain(s) {
   const stream = (e.kind === "focus" || e.sub === "jdr") && e.he && SE.streamed !== e.id;
   // focus de traduction : la phrase française s'écrit de même, puis ses aides arrivent sous les mots
   const streamFr = e.kind === "focus" && !e.he && e.fr && SE.streamed !== e.id;
-  // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
-  const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
+  // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase ; toujours posée
+  // (invisible tant qu'on ne la demande pas) pour que la fenêtre ait d'emblée sa hauteur finale
+  const under = hints && e.he && e.sub !== "jdr" && (e.marks || []).length;
   // livre et ampoule : ils atterrissent dès que le dernier mot de la phrase est écrit
   // (sans phrase écrite : après le dévoilement des contraintes, sinon tout de suite)
   const toolsLater = SE.toolsShown !== e.id;
@@ -421,6 +422,7 @@ function drawMain(s) {
       ? "Masquer l'aide" : "Afficher l'aide"}" aria-label="${SE.hint ? "Masquer l'aide" : "Afficher l'aide"}"
       aria-pressed="${SE.hint}">${ICON_BULB}</button>` : ""}</span>`;
   const below = under ? e.hint.map(mixed).join("<br>") : "";
+  SE.below = below;
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
     ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span></div>` : e.fr ? `<div class="frs${fr
@@ -428,8 +430,9 @@ function drawMain(s) {
     : esc(e.fr)}</span></div>` : "";
   const hint = fr ? (fr.rest.length ? `<div class="hint${streamFr ? " wait" : ""}">${fr.rest.map(h =>
     `<div>${fhintHtml(h)}</div>`).join("")}
-    </div>` : "") : hints && SE.hint && !under
-    ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
+    </div>` : "") : hints && !under
+    ? `<div class="hint">${e.hint.map((h, k) => `<div style="--i:${k}"><span class="vt">${mixed(h)}</span></div>`)
+      .join("")}</div>` : "";
   // arrivée d'un exercice : surlignage et coloration de la consigne animés 1 s après l'affichage
   const intro = SE.intro !== e.id;
   SE.intro = e.id;
@@ -442,7 +445,7 @@ function drawMain(s) {
   const hintAnim = SE.hintAnim === e.id;
   SE.hintAnim = null;
   const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}${hintAnim ? " hintanim" : ""}">${
-    e.constraints.map((c, k) => `<li style="--i:${k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${SE.hint && c.v
+    e.constraints.map((c, k) => `<li style="--i:${k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${c.v
     ? `<span class="var"><span class="vt">${mixed(ctrHe(c.v))}</span></span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
   // livre et ampoule en bas de la fenêtre, dans l'angle opposé au début de la phrase (hébreu : à gauche ; français ou
@@ -451,7 +454,8 @@ function drawMain(s) {
   const body = (e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr) + foot;
   // deux fenêtres : l'exercice (consigne, phrase, aides, livre et ampoule), puis l'évaluation (Réussite / Échec) ;
   // la fiche s'ouvre sous l'évaluation
-  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo${SE.hint ? ""
+    : " hint-off"}${hintAnim ? " hintanim" : ""}">
       <div class="ptitle">Exercice</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
@@ -474,7 +478,7 @@ function drawMain(s) {
   if (stream) {
     SE.streamed = e.id;
     const el = $("stxt");
-    reserveHeight(el, e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks));
+    reserveHeight(el, e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, below));
     // expression guidée : après la dernière contrainte (dévoilées à 0,4 s puis toutes les 0,5 s, en 0,5 s chacune)
     const wait = e.sub === "jdr" ? 400 + 500 * (e.constraints || []).length + 100 : animated ? 1600 : 0;
     if (wait) SE.introTimer = setTimeout(() => streamSentence(el, e), wait); else streamSentence(el, e);
@@ -599,7 +603,8 @@ function streamSentence(el, e) {
     if (k < n) { el.innerHTML = esc(e.he.slice(0, k)) + '<span class="caret"></span>'; return; }
     // phrase complète : le passage à modifier se surligne
     clearInterval(SE.streamTimer);
-    el.innerHTML = sentenceHtml(e.he, e.marks).replaceAll("<mark>", '<mark class="appear">');
+    el.innerHTML = (e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, SE.below))
+      .replaceAll("<mark>", '<mark class="appear">');
     landTools(e.id, (e.marks || []).length ? HL : 0);
   }, Math.min(45, 2200 / n));
 }

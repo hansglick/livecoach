@@ -376,3 +376,12 @@ main:has(> .col) { max-width: 1540px; }
 /* aide plus près du mot souligné (écart 34 → 17 px) ; plus de trait au-dessus du livre et de l'ampoule */
 .frs.withhints .mhint { top: calc(100% - 27px); }
 .exofoot .exotools { border-top: 0; padding-top: 0; }
+/* aides (ampoule) : place réservée d'avance, invisibles tant qu'on ne les demande pas ; à la demande, elles se
+   déroulent de gauche à droite comme dans le focus de traduction */
+.exo.hint-off .sent .mhint, .exo.hint-off .hint, .exo.hint-off .ctr .var { visibility: hidden; }
+.exo .hint .vt { display: inline-block; }
+.exo.hintanim .sent .mhint { clip-path: inset(0 100% 0 0); animation: hintunroll .45s ease-out forwards; }
+.exo.hintanim .hint .vt { clip-path: inset(0 100% 0 0); animation: hintunroll .45s ease-out forwards;
+  animation-delay: calc(var(--i) * .18s); }
+@media (prefers-reduced-motion: reduce) { .exo.hintanim .sent .mhint, .exo.hintanim .hint .vt { animation: none;
+  clip-path: none; } }
