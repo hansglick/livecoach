@@ -460,8 +460,7 @@ function drawMain(s) {
     : " hint-off"}${hintAnim ? " hintanim" : ""}">
       <div class="ptitle">Exercice</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
-      <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
-        <button class="btn no" id="no" type="button">Échec</button></div>${e.answer ? `<div class="answer" id="answer">
+      <div class="verdict">${SMILEYS}</div>${e.answer ? `<div class="answer" id="answer">
         <hr class="anssep"><div class="ans-he" dir="rtl" lang="he" id="anshe">${esc(e.answer.he)}</div>
         <div class="ans-fr" id="ansfr">${esc(e.answer.fr)}</div></div>` : ""}</div>
     ${ficheBox()}</div>`;
@@ -618,6 +617,15 @@ async function showAnswer(e, body) {
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
   drawSeance();
 }
+// boutons Réussite / Échec : un smiley qui sourit et un smiley qui pleure, trait noir sur fond blanc
+const FACE = mouth => `<svg viewBox="0 0 48 48" width="60" height="60" fill="none" stroke="currentColor"
+  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/>
+  <circle cx="17.5" cy="19.5" r="1.6" fill="currentColor" stroke="none"/>
+  <circle cx="30.5" cy="19.5" r="1.6" fill="currentColor" stroke="none"/>${mouth}</svg>`;
+const SMILEYS = `<button class="face yes" id="yes" type="button" title="Réussite" aria-label="Réussite">${FACE(
+  '<path d="M15.5 28.5q8.5 8 17 0"/>')}</button><button class="face no" id="no" type="button" title="Échec"
+  aria-label="Échec">${FACE('<path d="M16 34q8-6.5 16 0"/>' // bouche triste
+    + '<path d="M17.5 23.5q-1.6 3.4 0 5.4q1.6-2 0-5.4z"/>')}</button>`; // larme
 function streamSentence(el, e) {
   clearInterval(SE.streamTimer);
   if (!el.isConnected) return;
@@ -675,8 +683,7 @@ function drawVocab(s) {
   $("view").innerHTML = `<div class="panel vocab"><h2>Vocabulaire · question ${i + 1} sur ${qs.length}</h2>${prog}
     <div class="q">${consigne(`Comment dit-on « ${esc(q.fr)} » ?`, "vocabulaire")}</div>
     ${SE.reveal ? `<div class="a" dir="rtl">${esc(q.he)}</div><div class="small muted">leçon ${esc(q.lesson)}</div>
-      <div class="verdict" style="justify-content:center"><button class="btn yes" id="yes">Réussite</button>
-      <button class="btn no" id="no">Échec</button></div>`
+      <div class="verdict" style="justify-content:center">${SMILEYS}</div>`
       : `<button class="btn" id="reveal" type="button">Voir la réponse</button>`}
     <p style="margin-top:26px"><button class="link small muted" id="skip" type="button">Terminer sans finir le
       vocabulaire</button></p></div>`;

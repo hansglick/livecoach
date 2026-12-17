@@ -414,3 +414,10 @@ main:has(> .col) { max-width: 1540px; }
 .exo .ctr .var { font-size: 30px; }
 .exo .hint { font-size: 22.5px; }
 .evalp .ans-he .ghost { visibility: hidden; }  /* partie pas encore écrite de la réponse */
+/* Réussite / Échec : smileys, trait noir sur fond blanc */
+.verdict .face { width: 64px; height: 64px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: #fff; color: #111; border: 0; border-radius: 50%; transition: transform .12s ease; }
+.verdict .face:hover { transform: scale(1.08); }
+.verdict .face:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.verdict .face:disabled { opacity: .35; cursor: default; transform: none; }
+.verdict { gap: 22px; }
