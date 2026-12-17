@@ -146,7 +146,7 @@ def session_view(conn, uid, sid):
             "remaining": max(0.0, s["duration"] - (t - s["started_at"])) if begun else s["duration"],
             "begun": begun, "programme": None if begun else programme(conn, s),
             "lessons_added": json.loads(s["lessons_added"]),
-            "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 - r[0] for r in ex),
+            "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 for r in ex if not r[0]),
             "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
                      "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant"),
                      "termine": sum(1 for b in pool.values() if b in ("stoppe", "maitrise"))}}
@@ -166,13 +166,16 @@ def current_bin(conn, uid, it, t):
 
 
 def first_pass(conn, sid, it):
-    """Exercices distincts (hors boucle) ciblant l'item dans la séance, avec leur état : réussi si l'exercice ou une
-    de ses reprises a été réussi."""
+    """Exercices distincts (hors boucle) ciblant l'item dans la séance, et leur meilleure note (exercice ou reprises) :
+    {id: note > 0}. Une réussite avec aide (0,5) n'est pas reproposée ; elle compte pour 0,5 dans le taux."""
     rows = conn.execute("SELECT id, kind, sentence_id, payload, result, retry_of FROM exercises "
                         "WHERE session_id = ? AND item_id = ? AND result IS NOT NULL", (sid, it)).fetchall()
     orig = {r["id"]: r for r in rows if r["retry_of"] is None}
-    ok = {r["id"] for r in rows if r["retry_of"] is None and r["result"]}
-    ok |= {r["retry_of"] for r in rows if r["retry_of"] is not None and r["result"]}
+    ok = {}
+    for r in rows:
+        k = r["retry_of"] if r["retry_of"] is not None else r["id"]
+        if r["result"]:
+            ok[k] = max(ok.get(k, 0), r["result"])
     return orig, ok
 
 
@@ -212,12 +215,12 @@ def pick_exercise(conn, uid, sid, rng=random):
         crea = [x for x in CREA_SIDS[it] if ok_lesson(x) and ("creation", x) not in seen] \
             if pool[it] == "satisfaisant" else []
         if not foc and not crea:  # tous les exercices de l'item ont été proposés
-            if not orig or len(ok) / len(orig) >= SEUIL_BOUCLE:
+            if not orig or sum(ok.values()) / len(orig) >= SEUIL_BOUCLE:
                 stopped.add(it)
                 conn.execute("UPDATE sessions SET stopped = ? WHERE id = ?", (dumps(sorted(stopped)), sid))
                 del pool[it]
                 continue
-            src = orig[rng.choice(sorted(set(orig) - ok))]
+            src = orig[rng.choice(sorted(set(orig) - set(ok)))]
             ex = json.loads(src["payload"])
             ex["bin"] = pool[it]
             ex["reprise"] = True
@@ -243,40 +246,41 @@ def pick_exercise(conn, uid, sid, rng=random):
     return None
 
 
-def evaluate(conn, uid, item, success, kind, target, sid, eid, t):
+def evaluate(conn, uid, item, score, kind, target, sid, eid, t):
     st = conn.execute("SELECT * FROM item_state WHERE user_id = ? AND item_id = ?", (uid, item)).fetchone()
     if not st:  # item hors de la liste (ne devrait pas arriver : les phrases sont des leçons ouvertes)
         return
-    m, s = update(st["m"], st["s"], st["last_at"], success, t)
+    m, s = update(st["m"], st["s"], st["last_at"], score, t)
     conn.execute("UPDATE item_state SET m = ?, s = ?, last_at = ?, n_eval = n_eval + 1 "
                  "WHERE user_id = ? AND item_id = ?",
                  (m, s, t, uid, item))
     conn.execute("INSERT INTO evaluations (user_id, item_id, session_id, exercise_id, at, success, kind, target, m, s) "
                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                 (uid, item, sid, eid, t, int(success), kind, int(target), m, s))
+                 (uid, item, sid, eid, t, score, kind, int(target), m, s))
 
 
-def answer(conn, uid, sid, eid, success):
-    """Réussite : tous les items couverts par l'exercice (création) reçoivent une évaluation positive ; échec : seul
-    l'item ciblé reçoit un échec."""
+def answer(conn, uid, sid, eid, success, hinted=False):
+    """Note : 1 réussite, 0,5 réussite après avoir demandé l'aide (ampoule), 0 échec. Réussite : tous les items
+    couverts par l'exercice (création) reçoivent la même note ; échec : seul l'item ciblé reçoit un échec."""
+    score = (0.5 if hinted else 1.0) if success else 0.0
     ex = conn.execute("SELECT * FROM exercises WHERE id = ? AND session_id = ? AND user_id = ?",
                       (eid, sid, uid)).fetchone()
     if not ex or ex["result"] is not None:
         return
     t = now(conn, uid)
     p = json.loads(ex["payload"])
-    conn.execute("UPDATE exercises SET result = ?, answered_at = ? WHERE id = ?", (int(success), t, eid))
-    evaluate(conn, uid, ex["item_id"], success, ex["kind"], True, sid, eid, t)
-    if success and ex["kind"] == "creation":
+    conn.execute("UPDATE exercises SET result = ?, answered_at = ? WHERE id = ?", (score, t, eid))
+    evaluate(conn, uid, ex["item_id"], score, ex["kind"], True, sid, eid, t)
+    if score and ex["kind"] == "creation":
         for it in p.get("covered", []):
             if it != ex["item_id"]:
-                evaluate(conn, uid, it, True, ex["kind"], False, sid, eid, t)
+                evaluate(conn, uid, it, score, ex["kind"], False, sid, eid, t)
 
 
 def item_session_counts(conn, sid, item):
-    r = conn.execute("SELECT COUNT(*), SUM(success) FROM evaluations WHERE session_id = ? AND item_id = ?",
+    r = conn.execute("SELECT SUM(success), SUM(success = 0) FROM evaluations WHERE session_id = ? AND item_id = ?",
                      (sid, item)).fetchone()
-    return {"ok": r[1] or 0, "ko": r[0] - (r[1] or 0)}
+    return {"ok": r[0] or 0, "ko": r[1] or 0}
 
 
 # ---------- vocabulaire ----------
@@ -322,9 +326,10 @@ def vocab_answer(conn, uid, sid, qid, success):
 
 # ---------- fin de séance ----------
 def recap(conn, sid):
-    rows = conn.execute("SELECT item_id, SUM(success) ok, COUNT(*) n, SUM(target) nt FROM evaluations "
-                        "WHERE session_id = ? GROUP BY item_id", (sid,)).fetchall()
-    out = [{"id": r["item_id"], "ok": r["ok"], "ko": r["n"] - r["ok"], "targeted": r["nt"]} for r in rows]
+    # ok : somme des notes (une réussite avec aide compte 0,5) ; ko : nombre d'échecs ; n : nombre d'évaluations
+    rows = conn.execute("SELECT item_id, SUM(success) ok, SUM(success = 0) ko, COUNT(*) n, SUM(target) nt "
+                        "FROM evaluations WHERE session_id = ? GROUP BY item_id", (sid,)).fetchall()
+    out = [{"id": r["item_id"], "ok": r["ok"], "ko": r["ko"], "n": r["n"], "targeted": r["nt"]} for r in rows]
     out.sort(key=lambda x: ITEM_ORDER.index(x["id"]))
     return out
 
@@ -342,7 +347,7 @@ def close(conn, uid, sid, interrupted=False):
     # Devoirs : fiches des items insuffisants (R < 50 %) pratiqués dans la séance avec moins de 50 % de réussite, et
     # des items des leçons que le prof s'apprête à ajouter (places libres). Un item insuffisant non pratiqué dans la
     # séance ne reçoit pas de devoir.
-    rate = {x["id"]: x["ok"] / (x["ok"] + x["ko"]) for x in rc if x["ok"] + x["ko"]}
+    rate = {x["id"]: x["ok"] / x["n"] for x in rc if x["n"]}
     weak = [it for it in ITEM_ORDER if it in sts and it in rate and r_of(sts[it], t) < SEUIL_SATISFAISANT
             and rate[it] < SEUIL_SATISFAISANT]
     nxt = lessons_to_add(last_lesson(conn, uid), below_count(sts, t))

@@ -19,13 +19,15 @@ SEUIL_SATISFAISANT = 0.50
 SEUIL_MAITRISE = 0.85
 
 
-def update(m, s, last_at, success, at):
-    """Nouvelles valeurs (M, S) après une évaluation à l'instant `at` ; last_at = None pour la première."""
-    b = 1.0 if success else 0.0
+def update(m, s, last_at, score, at):
+    """Nouvelles valeurs (M, S) après une évaluation à l'instant `at` ; last_at = None pour la première.
+    score : 1 (réussite), 0.5 (réussite après avoir demandé l'aide), 0 (échec) ; un booléen vaut 1 ou 0.
+    Réussite avec aide : M tend vers 0,5, et S grandit de moitié (score × γ × min(dt, S))."""
+    b = float(score)
     m2 = m + ALPHA * (b - m)
     dt = 0.0 if last_at is None else max(0.0, (at - last_at) / DAY)
-    if success:
-        s2 = min(S_MAX, s + GAMMA * min(dt, s))
+    if b > 0:
+        s2 = min(S_MAX, s + b * GAMMA * min(dt, s))
     else:
         s2 = max(S_MIN, DELTA * s)
     return m2, s2

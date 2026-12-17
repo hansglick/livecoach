@@ -186,11 +186,12 @@ def session_begin(sid: int, uid=Depends(user_id), c=Depends(conn)):
 class Answer(BaseModel):
     exercise_id: int
     success: bool
+    hinted: bool = False  # l'élève a demandé l'aide (ampoule) : une réussite vaut 0,5
 
 
 @app.post("/api/session/{sid}/answer")
 def session_answer(sid: int, a: Answer, uid=Depends(user_id), c=Depends(conn)):
-    prof.answer(c, uid, sid, a.exercise_id, a.success)
+    prof.answer(c, uid, sid, a.exercise_id, a.success, a.hinted)
     return session_payload(c, uid, sid)
 
 

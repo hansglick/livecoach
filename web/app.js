@@ -24,6 +24,8 @@ const SUB_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", inter
   jdr: "expression libre guidée", cons: "construction", trad: "traduction"};
 
 const S = {token: localStorage.getItem("prof-token"), me: null, course: null, timer: null};
+// nombre de réussites (une réussite avec aide compte 0,5) : « 2,5 »
+const nb = x => String(Math.round((x || 0) * 10) / 10).replace(".", ",");
 
 async function api(path, body) {
   const r = await fetch("/api" + path, {method: body === undefined ? "GET" : "POST",
@@ -366,7 +368,7 @@ function drawMain(s) {
   const added = s.lessons_added.length ? `<section><h3>Leçons ajoutées en début de séance</h3>
     ${esc(s.lessons_added.join(", "))}</section>` : "";
   const general = `<section><h3>Exercices posés</h3><b>${s.n_done}</b></section>
-    <section><h3>Réussites / échecs</h3><b><span class="ok">${s.n_ok}</span> / <span class="ko">${s.n_ko}</span></b>
+    <section><h3>Réussites / échecs</h3><b><span class="ok">${nb(s.n_ok)}</span> / <span class="ko">${s.n_ko}</span></b>
     </section>
     <section><h3>Items de la séance</h3>${s.pool.insuffisant} <span class="bin insuffisant">insuffisants</span>
       ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span>${s.pool.termine ? ` · ${
@@ -388,7 +390,7 @@ function drawMain(s) {
       ${esc(e.famille)}</span>` : ""}<div style="margin-top:4px"><span class="bin ${e.bin}">${BIN_NAME[e.bin]}</span>
       ${chips(item(e.item).type, e.kind)}<span class="small muted">${e.kind === "focus" ? "" :
         ` · ${SUB_NAME[e.sub]}`}${e.reprise ? " · reprise d'un exercice raté" : ""}</span></div></section>
-    <section><h3>Cet item dans la séance</h3><span class="ok">${e.counts.ok} réussite${e.counts.ok > 1 ? "s" :
+    <section><h3>Cet item dans la séance</h3><span class="ok">${nb(e.counts.ok)} réussite${e.counts.ok > 1 ? "s" :
       ""}</span> · <span class="ko">${e.counts.ko} échec${e.counts.ko > 1 ? "s" : ""}</span></section>
     <section class="wide"><h3>Items annexes</h3>${e.annex.length ? `<div class="chips">${e.annex.map(a =>
       `<span class="chip">${itemLabel(a)}</span>`).join("")}</div>` : `<span class="small muted">aucun</span>`}
@@ -464,9 +466,12 @@ function drawMain(s) {
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
   wire();
-  $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
-  $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
+  // aide demandée (ampoule) pendant l'exercice : une réussite vaut 0,5 ; la fiche vidéo ne compte pas
+  const hinted = SE.hintUsed === e.id;
+  $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true, hinted});
+  $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false, hinted});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
+    if (SE.hint) SE.hintUsed = e.id;
     drawMain(SE.s); };
   clearTimeout(SE.toolsTimer);
   if (toolsLater && !stream && !streamFr) {
@@ -650,7 +655,7 @@ function drawRecap(s) {
   const vq = s.vocab.filter(q => q.success !== null);
   $("view").innerHTML = `<h1>Séance terminée</h1>
     <div class="tiles"><div class="tile"><div class="k">Exercices</div><div class="v">${s.n_done}</div></div>
-      <div class="tile"><div class="k">Réussites / échecs</div><div class="v"><span class="ok">${s.n_ok}</span> /
+      <div class="tile"><div class="k">Réussites / échecs</div><div class="v"><span class="ok">${nb(s.n_ok)}</span> /
         <span class="ko">${s.n_ko}</span></div></div>
       <div class="tile"><div class="k">Vocabulaire</div><div class="v">${vq.filter(q => q.success).length} /
         ${vq.length}</div></div>
@@ -659,10 +664,11 @@ function drawRecap(s) {
     <div class="panel"><h2>Items révisés</h2>
       <table class="t"><thead><tr><th>Item</th><th>Type</th><th class="n">Réussites</th><th class="n">Échecs</th>
         <th class="n">dont ciblé</th></tr></thead><tbody>${s.recap.map(x => `<tr><td>${itemLabel(x.id)}</td>
-        <td class="muted">${TYPE_NAME[item(x.id).type]}</td><td class="n ok">${x.ok}</td><td class="n ko">${x.ko}</td>
+        <td class="muted">${TYPE_NAME[item(x.id).type]}</td><td class="n ok">${nb(x.ok)}</td>
+        <td class="n ko">${x.ko}</td>
         <td class="n muted">${x.targeted}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Aucun
           exercice.</td></tr>`}
-      </tbody><tfoot><tr><td colspan="2"><b>Total des évaluations</b></td><td class="n ok"><b>${tot[0]}</b></td>
+      </tbody><tfoot><tr><td colspan="2"><b>Total des évaluations</b></td><td class="n ok"><b>${nb(tot[0])}</b></td>
         <td class="n ko"><b>${tot[1]}</b></td><td></td></tr></tfoot></table>
       <p class="small muted">Une création réussie crédite aussi les autres items qu'elle couvre : ces évaluations
         comptent dans les réussites mais pas dans « dont ciblé ».</p>
@@ -779,8 +785,9 @@ function bigChart(sel, byItem, stOf, vocab, now, C) {
       continue;
     }
     const evs = byItem[id] || [], cur = stOf[id], lab = esc(item(id).label);
-    const tipE = (e, k) => `${lab}<br>Évaluation ${k + 1} · ${fmtDate(e.at)}<br>${e.success ? "Réussite" :
-      "Échec"} · ${e.kind}${e.target ? "" : " (créditée par une création)"}<br>M = ${pct(e.m)} · S = ${
+    const tipE = (e, k) => `${lab}<br>Évaluation ${k + 1} · ${fmtDate(e.at)}<br>${
+      e.success ? (e.success < 1 ? "Réussite avec aide (0,5)" : "Réussite") : "Échec"} · ${e.kind}${
+      e.target ? "" : " (créditée par une création)"}<br>M = ${pct(e.m)} · S = ${
       e.s.toFixed(1)} j`;
     const pts = evs.map((e, k) => ({x: PV.xs === "date" ? e.at : k + 1, y: PV.stab ? e.s : e.m, ok: !!e.success,
       tip: tipE(e, k)}));
@@ -912,7 +919,7 @@ async function renderCorrespondance() {
   const comHtml = m => { const b = m.body, rate = b.exercices ? Math.round(100 * b.reussites / b.exercices) : 0;
     return `<div class="msg"><div class="when">${fmtDate(m.at)}</div><b>${esc(m.title)}</b>
     <p>${b.interrompue ? "La séance a été interrompue. " : ""}${b.exercices} exercice${b.exercices > 1 ? "s" : ""},
-      ${b.reussites} réussi${b.reussites > 1 ? "s" : ""} (${rate} %).${b.vocab.n ? ` Vocabulaire : ${b.vocab.ok} /
+      ${nb(b.reussites)} réussi${b.reussites > 1 ? "s" : ""} (${rate} %).${b.vocab.n ? ` Vocabulaire : ${b.vocab.ok} /
         ${b.vocab.n}.` : ""}
       ${b.lecons.length ? ` Leçons ajoutées : ${esc(b.lecons.join(", "))}.` : ""}</p>
     ${b.progres.length ? `<p>Tes plus nets progrès :</p><ul>${b.progres.map(p => `<li>${itemLabel(p.item)} :
