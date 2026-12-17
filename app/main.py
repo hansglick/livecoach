@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import db, prof, tracking
-from .course import ITEMS, LESSONS, VOCAB_BY_ID
+from .course import ITEMS, LESSONS, SENSES, VOCAB_BY_ID
 
 ROOT = db.ROOT
 WEB = os.path.join(ROOT, "web")
@@ -110,7 +110,7 @@ def me(uid=Depends(user_id), c=Depends(conn)):
 
 @app.get("/api/course")
 def course():
-    return {"lessons": LESSONS, "items": list(ITEMS.values()),
+    return {"lessons": LESSONS, "items": list(ITEMS.values()), "senses": SENSES,
             "constants": {k: getattr(tracking, k) for k in ("ALPHA", "GAMMA", "DELTA", "S_MIN", "S_MAX", "S_INITIAL",
                                                              "RHO", "SEUIL_SATISFAISANT", "SEUIL_MAITRISE")},
             "params": {"MAXIP": prof.MAXIP, "D": prof.D_SECONDS}}

@@ -48,6 +48,51 @@ function openFiche(id, rang) {
   $("drawer").hidden = false;
 }
 $("drawer-close").onclick = () => { $("drawer").hidden = true; };
+
+// Fiches concept : les mots clés qui peuvent prêter à confusion sont en gras, une couleur par sens (hors schéma et
+// titre). Une lettre préfixe (ו, ב, ל…) devant le mot est reconnue ; une clé finissant par « ש » ou « ל » séparé
+// s'accroche au mot suivant (אחרי שהם). Appliqué à chaque chargement d'une fiche, quel que soit le cadre.
+const SENSE_COLORS = ["#6b3fd4", "#c8590f", "#1d5fd1", "#0f7f6f"];
+function markSenses(fr) {
+  let d;
+  try { d = fr.contentDocument; } catch (e) { return; }
+  if (!d || !/fiches\.html/.test(d.location.pathname) || !S.course || !S.course.senses) return;
+  const k = decodeURIComponent((d.location.hash.match(/k=([^&]+)/) || [])[1] || "").split("|")[0];
+  const groups = S.course.senses[k], sheet = d.querySelector(".sheet");
+  if (!groups || !sheet || sheet.dataset.senses === k) return;
+  sheet.dataset.senses = k;
+  const HE = "\u05D0-\u05EA\u0591-\u05C7", NK = "[\u0591-\u05C7]*";
+  const keys = groups.flatMap((g, i) => g.map(w => [w, i])).sort((a, b) => b[0].length - a[0].length);
+  const pat = w => [...w].map(c => c === " " ? "\\s+" : c + NK).join("") +
+    (/(^| )[של]$/.test(w) || w === "כש" ? "" : `(?![${HE}])`);
+  const re = new RegExp(`(^|[^${HE}])([ובלמשהכ]${NK})??(?:${keys.map(([w]) => `(${pat(w)})`).join("|")})`, "g");
+  const w = d.createTreeWalker(sheet, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+    n.parentElement.closest(".r-sch, h2, .kw, script, style") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = [];
+  while (w.nextNode()) if (/[\u05D0-\u05EA]/.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    const t = n.nodeValue, frag = d.createDocumentFragment();
+    let last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      const gi = m.slice(3).findIndex(x => x !== undefined), word = m[3 + gi];
+      const start = m.index + m[1].length + (m[2] || "").length;
+      frag.append(t.slice(last, start));
+      const b = d.createElement("b");
+      b.className = "kw"; b.style.color = SENSE_COLORS[keys[gi][1] % SENSE_COLORS.length]; b.textContent = word;
+      frag.append(b);
+      last = start + word.length;
+      if (re.lastIndex === m.index) re.lastIndex += 1;
+    }
+    if (last) { frag.append(t.slice(last)); n.replaceWith(frag); }
+  }
+}
+document.addEventListener("load", e => {
+  if (e.target.tagName !== "IFRAME") return;
+  markSenses(e.target);
+  try { e.target.contentWindow.addEventListener("hashchange", () => setTimeout(() => markSenses(e.target), 50)); }
+  catch (err) { /* cadre d'une autre origine */ }
+}, true);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-fiche]");
   if (!b) return;

@@ -10,6 +10,9 @@ LI = {l: i for i, l in enumerate(LESSONS)}
 ITEMS = {x["id"]: x for x in C["items"]}
 ITEM_ORDER = [x["id"] for x in C["items"]]
 ELEMENTS = C["elements"]
+# Fiches concept : mots clés à colorer dans la fiche, un groupe par sens (choix du user, data/concept_senses.json)
+_SENSES = os.path.join(ROOT, "data", "concept_senses.json")
+SENSES = json.load(open(_SENSES, encoding="utf-8")) if os.path.exists(_SENSES) else {}
 SENTENCES = C["sentences"]
 CREATION = C["creation"]
 VOCAB = C["vocab"]
