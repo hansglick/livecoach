@@ -420,18 +420,17 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet p { max-width: none !important; text-align: justify; }
   /* tables de référence : un exemple ne passe jamais à la ligne (police hébraïque réduite au besoin, fitTables) */
   .ref td .form, .ref td .ph, .ref td.who-he, .old-t td .form { white-space: nowrap; }
-  /* rubrique Exemples : la phrase hébraïque et sa puce justifiées à droite */
-  .r-ex .ex-line { justify-content: flex-end; }
-  .r-ex .exs li { padding-left: 0; padding-right: 24px; }
-  .r-ex .exs li::before { left: auto; right: 4px; top: .9em; }
   /* titre : proportions de l'exercice (français = consigne 25,5 px, normal ; hébreu = phrase 52 px), centré */
   .sheet h2 { font-size: 25.5px !important; font-weight: 400 !important; text-align: center; line-height: 1.3; }
   .sheet h2 .he { font-size: 52px !important; font-weight: 600; }
   /* phrase mêlant français et hébreu : une seule taille, celle du français (sauf le titre) */
   .sheet :not(h2) > .he { font-size: inherit !important; }
-  /* rubrique Exemples : phonétique sous la phrase hébraïque, à droite, puis la traduction */
-  .r-ex .exs li { display: flex; flex-direction: column; }
-  .r-ex .ex-line { order: 1; } .r-ex .ex-ph { order: 2; text-align: right; } .r-ex .ex-fr { order: 3; }`;
+  /* exemples, dans toutes les rubriques : puce à gauche (fin de la phrase hébraïque), puis, justifiées à gauche,
+     la phrase hébraïque, la phonétique et la traduction */
+  .exs li { display: flex; flex-direction: column; align-items: flex-start; }
+  .exs li::before { top: 19px !important; }
+  .ex-line { order: 1; justify-content: flex-start; } .ex-ph { order: 2; text-align: left; }
+  .ex-fr { order: 3; text-align: left; }`;
 function wireFiche(anim) {
   const fr = $("ficheframe");
   if (!fr) return;
