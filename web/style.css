@@ -300,7 +300,7 @@ main:has(> .col) { max-width: 1540px; }
 .progbody section { text-align: left; }
 .progbody h3 { margin: 0 0 4px; text-align: center; }
 .progbody .prog { display: grid; margin: 6px 0 0; }
-.progbody .sep { justify-self: center; width: calc((min(100vw, 900px) - 46px) / 2); margin: 18px 0; }
+.progbody .sep { justify-self: center; width: calc((min(100vw, 900px) - 46px) / 4); margin: 18px 0; }
 /* programme : titre non gras, rubriques à gauche, moules sous le titre de leur fiche */
 .programme h2 { font-weight: 400; }
 .progbody h3 { text-align: left; }
