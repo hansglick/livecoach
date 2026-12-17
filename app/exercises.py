@@ -118,9 +118,12 @@ def focus(sid, item, rng=random, fam=None):
     # chacun placé sous son passage de la phrase française quand l'alignement (data/hint_align.json) le connaît
     al = HINT_ALIGN.get(sid, {})
     fh = [{**h, "span": al.get(hint_key(h))} for h in concept_hints(sid)]
-    return {**base, "title": "Focus concept", "he": None, "marks": [], "instruction": "Traduis la phrase :",
+    return {**base, "title": "Focus concept", "he": None, "marks": [], "instruction": TRADUIS,
             "fr": s["fr"], "fhint": fh, "hint": [h["f"] + (f" ({h['b']})" if h["b"] else "") for h in fh],
             "covered": [item]}
+
+
+TRADUIS = "Traduis la phrase suivante en hébreu :"  # consigne du focus concept et de la traduction pure
 
 
 def concept_hints(sid):
@@ -162,7 +165,7 @@ def creation(sid, item, rng=random):
     sub = rng.choice(["jdr", "cons", "trad"])
     base = {"kind": "creation", "sub": sub, "sentence": sid}
     if sub == "trad":
-        return {**base, "title": "Traduction", "he": None, "marks": [], "instruction": "Traduis en hébreu :",
+        return {**base, "title": "Traduction", "he": None, "marks": [], "instruction": TRADUIS,
                 "fr": c["fr"], "hint": [], "covered": sentence_items(sid)}
     mine = [g for g in c["groups"] if ELEM_ITEM.get(g["el"]) == item]
     others = [g for g in c["groups"] if ELEM_ITEM.get(g["el"]) != item]
