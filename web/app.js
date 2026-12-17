@@ -556,7 +556,7 @@ function streamSentence(el, e) {
 }
 
 // Focus de traduction : la phrase française s'écrit caractère par caractère, puis les mots aidés se soulignent et
-// leurs aides arrivent dessous l'une après l'autre (animation provisoire : fondu montant), puis les icônes.
+// leurs aides se déroulent dessous l'une après l'autre (option C : tracé puis déroulé), puis les icônes.
 function streamFrench(el, e, fr) {
   clearInterval(SE.streamTimer);
   if (!el || !el.isConnected) return;
@@ -572,7 +572,7 @@ function streamFrench(el, e, fr) {
     mks.forEach((m, i) => m.style.setProperty("--d", `${(0.2 + i * 0.18).toFixed(2)}s`));
     if (fr) unclash(box);
     box.classList.add("on");
-    const late = mks.length ? 0.2 + mks.length * 0.18 + 0.3 : 0;
+    const late = mks.length ? 0.2 + (mks.length - 1) * 0.18 + 0.75 : 0;  // fin du dernier déroulé
     const rest = box.parentNode.querySelector(".hint.wait");
     if (rest) setTimeout(() => rest.classList.add("shown"), late * 1000);
     box.querySelectorAll(".tools.later .icon").forEach((b, i) => {

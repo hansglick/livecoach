@@ -314,11 +314,15 @@ main:has(> .col) { max-width: 1540px; }
 .prog .sub { margin: 4px 0 2px; padding-left: 22px; display: grid; gap: 4px; list-style: circle; font-size: 16px;
   color: var(--ink); }
 .prog .tchip { margin-left: 6px; }
-/* focus de traduction : aides sous les mots après l'écriture de la phrase (provisoire : fondu montant) */
-.frs.streaming .fw { border-color: transparent; }
-.frs.streaming .mhint { opacity: 0; transform: translateY(10px); }
-.frs.streaming.on .fw { border-color: var(--orange); transition: border-color .3s var(--d); }
-.frs.streaming.on .mhint { animation: hintup .45s ease-out forwards; animation-delay: var(--d); }
-@keyframes hintup { to { opacity: 1; transform: none; } }
+/* focus de traduction : après l'écriture de la phrase, le soulignement se trace sous chaque mot aidé, puis son aide
+   se déroule de gauche à droite (option C), un mot après l'autre */
+.frs.streaming .fw { border-color: transparent;
+  background: linear-gradient(var(--orange), var(--orange)) left bottom / 0 2px no-repeat; }
+.frs.streaming .mhint { clip-path: inset(0 100% 0 0); }
+.frs.streaming.on .fw { animation: hintdraw .35s ease-out forwards; animation-delay: var(--d); }
+.frs.streaming.on .mhint { animation: hintunroll .45s ease-out forwards; animation-delay: calc(var(--d) + .3s); }
+@keyframes hintdraw { to { background-size: 100% 2px; } }
+@keyframes hintunroll { to { clip-path: inset(0 0 0 0); } }
 .hint.wait { opacity: 0; transition: opacity .4s ease-out; } .hint.wait.shown { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .frs.streaming .mhint { animation: none; opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .frs.streaming .mhint { animation: none; clip-path: none; }
+  .frs.streaming .fw { animation: none; border-color: var(--orange); background: none; } }
