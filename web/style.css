@@ -314,3 +314,11 @@ main:has(> .col) { max-width: 1540px; }
 .prog .sub { margin: 4px 0 2px; padding-left: 22px; display: grid; gap: 4px; list-style: circle; font-size: 16px;
   color: var(--ink); }
 .prog .tchip { margin-left: 6px; }
+/* focus de traduction : aides sous les mots après l'écriture de la phrase (provisoire : fondu montant) */
+.frs.streaming .fw { border-color: transparent; }
+.frs.streaming .mhint { opacity: 0; transform: translateY(10px); }
+.frs.streaming.on .fw { border-color: var(--orange); transition: border-color .3s var(--d); }
+.frs.streaming.on .mhint { animation: hintup .45s ease-out forwards; animation-delay: var(--d); }
+@keyframes hintup { to { opacity: 1; transform: none; } }
+.hint.wait { opacity: 0; transition: opacity .4s ease-out; } .hint.wait.shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .frs.streaming .mhint { animation: none; opacity: 1; transform: none; } }

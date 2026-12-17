@@ -204,7 +204,7 @@ async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
-  SE.hint = false; SE.reveal = false; SE.fiche = null;
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
   SE.intro = SE.streamed = null;  // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   drawSeance();
@@ -226,10 +226,12 @@ async function post(path, body) {
   SE.busy = true;
   try { SE.s = await api(`/session/${SE.s.id}${path}`, body); } finally { SE.busy = false; }
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
-  SE.hint = false; SE.reveal = false; SE.fiche = null;
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
   drawSeance();
 }
 const endMain = () => post("/end_main", {});
+// focus de traduction (concept) : les aides sous les mots français sont affichées d'office
+const hintDefault = () => !!(SE.s && SE.s.exercise && (SE.s.exercise.fhint || []).length);
 
 function drawSeance() {
   const s = SE.s;
@@ -394,9 +396,11 @@ function drawMain(s) {
   // focus : la phrase s'écrit en streaming à l'arrivée de l'exercice, puis les icônes atterrissent
   // expression guidée (jdr) : la question s'écrit de même, après le dévoilement des contraintes
   const stream = (e.kind === "focus" || e.sub === "jdr") && e.he && SE.streamed !== e.id;
+  // focus de traduction : la phrase française s'écrit de même, puis ses aides arrivent sous les mots
+  const streamFr = e.kind === "focus" && !e.he && e.fr && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
-  const tools = `<span class="tools${stream ? " later" : ""}" dir="ltr"><button
+  const tools = `<span class="tools${stream || streamFr ? " later" : ""}" dir="ltr"><button
       class="icon${SE.fiche ? " on" : ""}" type="button"
       data-fiche="${esc(e.item)}" data-inline
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
@@ -407,8 +411,10 @@ function drawMain(s) {
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
     ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>` : e.fr ? `<div class="frs${fr
-    ? " withhints" : ""}">${fr ? fr.html : esc(e.fr)}${tools}</div>` : "";
-  const hint = fr ? (fr.rest.length ? `<div class="hint">${fr.rest.map(h => `<div>${fhintHtml(h)}</div>`).join("")}
+    ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
+    : esc(e.fr)}</span>${tools}</div>` : "";
+  const hint = fr ? (fr.rest.length ? `<div class="hint${streamFr ? " wait" : ""}">${fr.rest.map(h =>
+    `<div>${fhintHtml(h)}</div>`).join("")}
     </div>` : "") : hints && SE.hint && !under
     ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
   // arrivée d'un exercice : surlignage et coloration de la consigne animés 1 s après l'affichage
@@ -429,7 +435,7 @@ function drawMain(s) {
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
-  if (fr) unclash(document.querySelector(".frs.withhints"));
+  if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
   wire();
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
@@ -443,6 +449,7 @@ function drawMain(s) {
     const wait = e.sub === "jdr" ? 400 + 500 * (e.constraints || []).length + 100 : animated ? 1600 : 0;
     if (wait) SE.introTimer = setTimeout(() => streamSentence(el, e), wait); else streamSentence(el, e);
   }
+  if (streamFr) { SE.streamed = e.id; streamFrench($("stxt"), e, fr); }
 }
 
 // Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
@@ -544,6 +551,31 @@ function streamSentence(el, e) {
     el.innerHTML = sentenceHtml(e.he, e.marks).replaceAll("<mark>", '<mark class="appear">');
     const late = (e.marks || []).length ? HL : 0;
     el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
+      b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
+  }, Math.min(45, 2200 / n));
+}
+
+// Focus de traduction : la phrase française s'écrit caractère par caractère, puis les mots aidés se soulignent et
+// leurs aides arrivent dessous l'une après l'autre (animation provisoire : fondu montant), puis les icônes.
+function streamFrench(el, e, fr) {
+  clearInterval(SE.streamTimer);
+  if (!el || !el.isConnected) return;
+  const n = e.fr.length, box = el.closest(".frs");
+  let k = 0;
+  SE.streamTimer = setInterval(() => {
+    k += 1;
+    if (!el.isConnected) return clearInterval(SE.streamTimer);
+    if (k < n) { el.innerHTML = esc(e.fr.slice(0, k)) + '<span class="caret"></span>'; return; }
+    clearInterval(SE.streamTimer);
+    el.innerHTML = fr ? fr.html : esc(e.fr);
+    const mks = [...el.querySelectorAll(".mk")];
+    mks.forEach((m, i) => m.style.setProperty("--d", `${(0.2 + i * 0.18).toFixed(2)}s`));
+    if (fr) unclash(box);
+    box.classList.add("on");
+    const late = mks.length ? 0.2 + mks.length * 0.18 + 0.3 : 0;
+    const rest = box.parentNode.querySelector(".hint.wait");
+    if (rest) setTimeout(() => rest.classList.add("shown"), late * 1000);
+    box.querySelectorAll(".tools.later .icon").forEach((b, i) => {
       b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
   }, Math.min(45, 2200 / n));
 }
