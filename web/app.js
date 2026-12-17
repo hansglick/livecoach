@@ -345,7 +345,8 @@ const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c
 // « surligné(e) » d'une consigne : même marque que le passage surligné de l'énoncé
 // nouveau pronom d'un exercice de conjugaison ou de déclinaison (repris de la consigne pour les exercices enregistrés
 // avant que le serveur ne l'envoie)
-const GENRE = {"je": "n", "nous": "n", "tu (masc.)": "m", "il": "m", "vous (masc.)": "m", "ils": "m",
+const GENRE = {"je": "n", "nous": "n", "je (masc.)": "m", "je (fém.)": "f", "nous (masc.)": "m", "nous (fém.)": "f",
+  "tu (masc.)": "m", "il": "m", "vous (masc.)": "m", "ils": "m",
   "tu (fém.)": "f", "elle": "f", "vous (fém.)": "f", "elles": "f"};
 const pronOf = e => {
   if (e.pron) return e.pron;

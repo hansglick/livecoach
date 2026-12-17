@@ -19,7 +19,38 @@ PERS = [
     {"k": "ils", "fr": "ils", "he": "הם", "p": "ils"}, {"k": "elles", "fr": "elles", "he": "הן", "p": "elles"}]
 # genre du pronom (déclinaison : couleur du nouveau pronom) ; je et nous sont neutres en hébreu
 GENRE = {"je": "n", "nous": "n", "tu-m": "m", "il": "m", "vous-m": "m", "ils": "m",
-         "tu-f": "f", "elle": "f", "vous-f": "f", "elles": "f"}
+         "tu-f": "f", "elle": "f", "vous-f": "f", "elles": "f", "je-m": "m", "je-f": "f", "nous-m": "m", "nous-f": "f"}
+# focus conjugaison au présent : je et nous ont un genre en hébreu (אני הולך / אני הולכת), donc proposés avec leur genre
+PERS_GENRE = [{"k": "je-m", "fr": "je (masc.)", "he": "אני", "p": "je"},
+              {"k": "je-f", "fr": "je (fém.)", "he": "אני", "p": "je"},
+              {"k": "nous-m", "fr": "nous (masc.)", "he": "אנחנו", "p": "nous"},
+              {"k": "nous-f", "fr": "nous (fém.)", "he": "אנחנו", "p": "nous"}]
+# personnes qui partagent la même forme écrite du verbe, par temps (sans voyelles) ; une personne absente = forme propre
+SAME_FORM = {
+    "present": [{"je-m", "tu-m", "il"}, {"je-f", "tu-f", "elle"}, {"nous-m", "vous-m", "ils"},
+                {"nous-f", "vous-f", "elles"}],
+    "passe": [{"je-m", "je-f"}, {"tu-m", "tu-f"}, {"nous-m", "nous-f"}, {"ils", "elles"}],
+    "futur": [{"je-m", "je-f"}, {"tu-m", "elle"}, {"nous-m", "nous-f"}, {"vous-m", "vous-f"}, {"ils", "elles"}],
+    "imperatif": [{"vous-m", "vous-f"}]}
+
+
+def conj_forms(temps, keys):
+    """Classes de forme verbale (au temps donné) des personnes `keys` (je et nous : je-m / je-f, nous-m / nous-f)."""
+    out = set()
+    for k in keys:
+        cls = next((frozenset(g) for g in SAME_FORM.get(temps, []) if k in g), frozenset([k]))
+        out.add(cls)
+    return out
+
+
+def origin_keys(o):
+    """Personne(s) du sujet d'origine ; un je / nous / tu / vous sans genre marqué vaut pour les deux genres."""
+    p, g = o.get("pronom"), o.get("genre")
+    if p not in ("je", "tu", "vous", "nous"):
+        return {p}
+    if g == "féminin":
+        return {f"{p}-f"}
+    return {f"{p}-m"} if g == "masculin" else {f"{p}-m", f"{p}-f"}
 _ALIGN = os.path.join(ROOT, "data", "hint_align.json")
 # alignement des aides du focus concept sur la phrase française : {phrase: {"forme|base": [début, fin] | null}}
 HINT_ALIGN = json.load(open(_ALIGN, encoding="utf-8")) if os.path.exists(_ALIGN) else {}
@@ -88,7 +119,16 @@ def focus(sid, item, rng=random, fam=None):
         o = os_[0]
         subj = (o.get("roles") or {}).get("sujet") or []
         imperative = all(x.get("temps") == "imperatif" for x in os_)
-        pool = [p for p in PERS if p["k"] != pers_key(o) and (not imperative or p["p"] in ("tu", "vous"))]
+        # nouveau sujet : seulement une personne dont la forme écrite du verbe ciblé change (selon son temps)
+        tg = next(x for x in os_ if x["element"] == item)
+        temps = tg.get("temps")
+        cands = [q for q in PERS if q["p"] not in ("je", "nous")] + (
+            PERS_GENRE if temps == "present" else [q for q in PERS if q["p"] in ("je", "nous")])
+        before = conj_forms(temps, origin_keys(tg))
+        key = lambda q: {q["k"] + "-m"} if q["k"] in ("je", "nous") else {q["k"]}
+        pool = [q for q in cands if (not imperative or q["p"] in ("tu", "vous"))
+                and not conj_forms(temps, key(q)) & before]
+        pool = pool or [q for q in PERS if q["k"] != pers_key(o)]
         p = rng.choice(pool)
         verbs = [r for x in os_ for r in (x.get("roles") or {}).get("verbe", [])]
         who = "le sujet surligné" if subj else f"le sujet sous-entendu (« {o.get('pronom')} »)"
