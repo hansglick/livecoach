@@ -16,7 +16,7 @@ const CHIP_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", inte
   concept: "concept", vocabulaire: "vocabulaire"};
 // kind : "focus" ou "creation" (tuile juxtaposée à celle du type) ; absent pour le vocabulaire
 const consigne = (html, type, kind) => `<div class="consigne"><span class="dot" aria-hidden="true"></span><span>${html}
-  </span><span class="tchip">${CHIP_NAME[type] || ""}</span>${kind ? `<span class="tchip kind ${kind}">${
+  </span><span class="tchip t-${type}">${CHIP_NAME[type] || ""}</span>${kind ? `<span class="tchip kind ${kind}">${
   kind === "focus" ? "focus" : "création"}</span>` : ""}</div>`;
 const SUB_NAME = {conjugaison: "conjugaison", declinaison: "déclinaison", interrogatif: "question", concept: "concept",
   jdr: "expression libre guidée", cons: "construction", trad: "traduction"};
@@ -199,8 +199,8 @@ function drawSeance() {
 function drawProgramme(s) {
   const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
   const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
-    <ul class="prog">${s.programme[k].map(id => `<li>${mixed(item(id).titre || item(id).label)} <span class="tchip">${
-    CHIP_NAME[item(id).type] || ""}</span></li>`).join("")}</ul></section>`);
+    <ul class="prog">${s.programme[k].map(id => `<li>${mixed(item(id).titre || item(id).label)} <span
+      class="tchip t-${item(id).type}">${CHIP_NAME[item(id).type] || ""}</span></li>`).join("")}</ul></section>`);
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
     ${groups.length ? groups.join('<hr class="sep">') : `<p class="muted">Aucun item à travailler.</p>`}
     <div class="verdict"><button class="btn violet" id="begin" type="button">Commencez!</button></div></div></div>`;

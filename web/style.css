@@ -283,3 +283,13 @@ main:has(> .col) { max-width: 1540px; }
   animation: ctrin .5s ease-out forwards; animation-delay: calc(.4s + var(--i) * .5s); }
 @keyframes ctrin { to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .ctr.intro li { animation: none; opacity: 1; clip-path: none; } }
+/* tuile du type d'item : une couleur par type (palette noir, gris, violet, orange) */
+.tchip.t-conjugaison { background: var(--violet-bg); color: var(--violet); }
+.tchip.t-declinaison { background: var(--orange-bg); color: #b4560f; }
+.tchip.t-concept { background: #ececec; color: var(--ink); }
+.tchip.t-interrogatif { background: var(--violet); color: #fff; }
+.tchip.t-vocabulaire { background: var(--ink); color: #fff; }
+/* programme centré : titres centrés, listes centrées dans la fenêtre (lignes alignées à gauche) */
+.programme h2, .programme h3 { text-align: center; }
+.programme section { text-align: center; }
+.programme .prog { display: inline-grid; text-align: left; }
