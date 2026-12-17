@@ -262,9 +262,9 @@ const ctrHe = v => v.replace(/^Utilise (?:le mot |le verbe |l['’]expression is
 // du type d'item), rubriques séparées par un trait, un trait aussi après la dernière
 function drawProgramme(s) {
   const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
-  const chip = id => `<span class="tchip t-${item(id).type}">${CHIP_NAME[item(id).type] || ""}</span>`;
-  // items d'une même fiche vidéo (moules d'une conjugaison) : regroupés sous le titre de la fiche, un cran plus bas
-  // dans une rubrique, items regroupés par type (conjugaison, déclinaison, concept, question), ordre du cours sinon
+  // une tuile par item pédagogique (fiche vidéo), colorée selon son type ; tuiles en lignes qui passent à la ligne.
+  // Les sous-items (moules d'une conjugaison) ne sont pas listés : leur nombre est indiqué, ex. « (x5 sous-items) ».
+  // Dans une rubrique, items regroupés par type (conjugaison, déclinaison, concept, question), ordre du cours sinon.
   const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
   const lines = ids => {
     const byFiche = new Map();
@@ -272,13 +272,12 @@ function drawProgramme(s) {
     for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
     return [...byFiche.values()].map(g => {
       const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
-      if (!sub) return `<li>${mixed(head)} ${chip(g[0])}</li>`;
-      return `<li>${mixed(head)} ${chip(g[0])}<ul class="sub">${g.map(id =>
-        `<li>${mixed((item(id).titre || "").split(" — ").slice(1).join(" — "))}</li>`).join("")}</ul></li>`;
+      const n = sub ? ` <span class="nsub">(x${g.length} sous-item${g.length > 1 ? "s" : ""})</span>` : "";
+      return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
     }).join("");
   };
   const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
-    <ul class="prog">${lines(s.programme[k])}</ul></section>`);
+    <div class="ptiles">${lines(s.programme[k])}</div></section>`);
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
     ${groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
       : `<p class="muted">Aucun item à travailler.</p>`}

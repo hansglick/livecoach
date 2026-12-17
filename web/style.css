@@ -394,3 +394,12 @@ main:has(> .col) { max-width: 1540px; }
 .evalp .answer.on .ans-fr { clip-path: inset(0 100% 0 0); }
 .evalp .answer.on .ans-fr.sweep { animation: hintunroll .7s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .evalp .answer.on .ans-fr { clip-path: none; animation: none; } }
+/* programme : une tuile par item pédagogique, colorée selon son type, sur des lignes qui passent à la ligne */
+.progbody { grid-template-columns: minmax(0, 1fr); }
+.ptiles { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 8px 0 0; }
+.ptile { display: inline-block; font-size: 16px; line-height: 1.35; padding: 5px 14px; border-radius: 999px; }
+.ptile .nsub { font-size: 13px; opacity: .75; }
+.ptile.t-conjugaison { background: var(--violet-bg); color: var(--violet); }
+.ptile.t-declinaison { background: var(--orange-bg); color: #b4560f; }
+.ptile.t-concept { background: #ececec; color: var(--ink); }
+.ptile.t-interrogatif { background: #e4e8ee; color: #3f5068; }
