@@ -385,8 +385,10 @@ main:has(> .col) { max-width: 1540px; }
   animation-delay: calc(var(--i) * .18s); }
 @media (prefers-reduced-motion: reduce) { .exo.hintanim .sent .mhint, .exo.hintanim .hint .vt { animation: none;
   clip-path: none; } }
-/* création : réponse possible sous les boutons, après Réussite / Échec (place réservée, invisible avant le clic) */
-.evalp .answer { display: flex; flex-direction: column; align-items: center; margin-top: 16px; visibility: hidden; }
+/* réponse possible sous les boutons, après Réussite / Échec : la fenêtre s'agrandit au clic, puis elle s'écrit */
+.evalp .answer { display: flex; flex-direction: column; align-items: center; height: 0; margin-top: 0;
+  overflow: hidden; visibility: hidden; transition: height .45s ease-out, margin-top .45s ease-out; }
+.evalp .answer.open { margin-top: 16px; }
 .evalp .answer.on { visibility: visible; }
 .evalp .anssep { border: 0; border-top: 1px solid var(--line); margin: 0 0 14px; }
 .evalp .ans-he { font-family: var(--he); font-size: 35px; line-height: 1.4; text-align: center; }

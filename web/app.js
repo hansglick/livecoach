@@ -589,14 +589,17 @@ function reserveHeight(el, html) {
   el.innerHTML = "";
 }
 // Création : après Réussite / Échec, une réponse possible s'écrit sous les boutons (caractère par caractère), puis sa
-// traduction se balaie en dessous ; 5 s après la fin des animations, l'exercice suivant arrive. La place de la
-// réponse est réservée dès l'affichage de l'exercice (fenêtre Évaluation de hauteur fixe).
+// traduction se balaie en dessous ; 5 s après la fin des animations, l'exercice suivant arrive. Aucune place n'est
+// réservée : au clic, la fenêtre Évaluation s'agrandit d'abord vers le bas, puis la réponse apparaît.
 async function showAnswer(e, body) {
   if (SE.busy) return;
   SE.busy = true;
   $("yes").disabled = $("no").disabled = true;
-  const box = $("answer"), he = $("anshe"), fr = $("ansfr"), panel = box.closest(".panel");
-  panel.style.minHeight = `${panel.offsetHeight}px`;
+  const box = $("answer"), he = $("anshe"), fr = $("ansfr");
+  // la fenêtre Évaluation s'agrandit d'abord vers le bas (tirage), puis la réponse s'écrit
+  const h = box.scrollHeight;
+  box.classList.add("open"); box.style.height = `${h}px`;
+  await new Promise(res => setTimeout(res, 450));
   he.textContent = ""; box.classList.add("on");
   let next;
   const req = api(`/session/${SE.s.id}/answer`, body).then(r => { next = r; }, () => { next = null; });
