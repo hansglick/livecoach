@@ -336,7 +336,8 @@ function drawMain(s) {
   // icônes placées juste après la phrase : livre ouvert = fiche vidéo, ampoule = aide (indices, variantes)
   const ficheTitle = `Voir la fiche : ${item(e.item).label}${e.famille ? ` · ${e.famille}` : ""}`;
   // focus : la phrase s'écrit en streaming à l'arrivée de l'exercice, puis les icônes atterrissent
-  const stream = e.kind === "focus" && e.he && SE.streamed !== e.id;
+  // expression guidée (jdr) : la question s'écrit de même, après le dévoilement des contraintes
+  const stream = (e.kind === "focus" || e.sub === "jdr") && e.he && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
   const tools = `<span class="tools${stream ? " later" : ""}" dir="ltr"><button
@@ -350,8 +351,8 @@ function drawMain(s) {
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
     ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>${e.qfr
-    ? `<div class="qfr">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs${fr ? " withhints" : ""}">${fr
-    ? fr.html : esc(e.fr)}${tools}</div>` : "";
+    ? `<div class="qfr${stream ? " later" : ""}">${esc(e.qfr)}</div>` : ""}` : e.fr ? `<div class="frs${fr
+    ? " withhints" : ""}">${fr ? fr.html : esc(e.fr)}${tools}</div>` : "";
   const hint = fr ? (fr.rest.length ? `<div class="hint">${fr.rest.map(h => `<div>${fhintHtml(h)}</div>`).join("")}
     </div>` : "") : hints && SE.hint && !under
     ? `<div class="hint">${e.hint.map(h => `<div>${mixed(h)}</div>`).join("")}</div>` : "";
@@ -366,7 +367,8 @@ function drawMain(s) {
   const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}">${e.constraints.map((c, k) => `<li style="--i:${
     k}">${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
-  const body = question + enonce + hint + ctr;
+  // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
+  const body = e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
         <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
@@ -381,7 +383,9 @@ function drawMain(s) {
   if (stream) {
     SE.streamed = e.id;
     const el = $("stxt");
-    if (animated) SE.introTimer = setTimeout(() => streamSentence(el, e), 1600); else streamSentence(el, e);
+    // expression guidée : après la dernière contrainte (dévoilées à 0,4 s puis toutes les 0,5 s, en 0,5 s chacune)
+    const wait = e.sub === "jdr" ? 400 + 500 * (e.constraints || []).length + 100 : animated ? 1600 : 0;
+    if (wait) SE.introTimer = setTimeout(() => streamSentence(el, e), wait); else streamSentence(el, e);
   }
 }
 
@@ -412,6 +416,8 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key
     { font-size: 35px !important; line-height: 1.35 !important; }
   .sch-he .wd { line-height: 1.35 !important; }
+  /* paragraphes d'explication : sur toute la largeur de la fiche, justifiés */
+  .sheet p { max-width: none !important; text-align: justify; }
   /* tables de référence : un exemple ne passe jamais à la ligne (police hébraïque réduite au besoin, fitTables) */
   .ref td .form, .ref td .ph, .ref td.who-he, .old-t td .form { white-space: nowrap; }
   /* rubrique Exemples : la phrase hébraïque et sa puce justifiées à droite */
@@ -480,6 +486,8 @@ function streamSentence(el, e) {
     const late = (e.marks || []).length ? HL : 0;
     el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
       b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
+    const qfr = el.closest(".exo") && el.closest(".exo").querySelector(".qfr.later");  // traduction de la question
+    if (qfr) qfr.classList.add("shown");
   }, Math.min(45, 2200 / n));
 }
 
