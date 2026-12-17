@@ -407,8 +407,8 @@ function drawMain(s) {
   // focus : la phrase s'écrit en streaming à l'arrivée de l'exercice, puis les icônes atterrissent
   // expression guidée (jdr) : la question s'écrit de même, après le dévoilement des contraintes
   const stream = (e.kind === "focus" || e.sub === "jdr") && e.he && SE.streamed !== e.id;
-  // focus de traduction : la phrase française s'écrit de même, puis ses aides arrivent sous les mots
-  const streamFr = e.kind === "focus" && !e.he && e.fr && SE.streamed !== e.id;
+  // traduction (focus ou création) : la phrase française s'écrit de même, puis ses aides arrivent sous les mots
+  const streamFr = (e.kind === "focus" || e.sub === "trad") && !e.he && e.fr && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase ; toujours posée
   // (invisible tant qu'on ne la demande pas) pour que la fenêtre ait d'emblée sa hauteur finale
   const under = hints && e.he && e.sub !== "jdr" && (e.marks || []).length;
