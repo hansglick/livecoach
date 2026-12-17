@@ -403,3 +403,11 @@ main:has(> .col) { max-width: 1540px; }
 .ptile.t-declinaison { background: var(--orange-bg); color: #b4560f; }
 .ptile.t-concept { background: #ececec; color: var(--ink); }
 .ptile.t-interrogatif { background: #e4e8ee; color: #3f5068; }
+/* aides (hints) en séance : police +50 % */
+.exo .frs .mhint { font-size: 39px; }
+.exo .frs.withhints { line-height: 3.6; }
+.exo .frs.withhints .mhint { top: calc(100% - 40px); }  /* écart mot → aide gardé à ~17 px */
+.exo .sent .mhint { font-size: 27px; }
+.exo .sent:has(.mhint) { margin-bottom: 54px; }
+.exo .ctr .var { font-size: 30px; }
+.exo .hint { font-size: 22.5px; }
