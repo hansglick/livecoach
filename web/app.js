@@ -455,11 +455,16 @@ function drawMain(s) {
   if (stream) {
     SE.streamed = e.id;
     const el = $("stxt");
+    reserveHeight(el, e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks));
     // expression guidée : après la dernière contrainte (dévoilées à 0,4 s puis toutes les 0,5 s, en 0,5 s chacune)
     const wait = e.sub === "jdr" ? 400 + 500 * (e.constraints || []).length + 100 : animated ? 1600 : 0;
     if (wait) SE.introTimer = setTimeout(() => streamSentence(el, e), wait); else streamSentence(el, e);
   }
-  if (streamFr) { SE.streamed = e.id; streamFrench($("stxt"), e, fr); }
+  if (streamFr) {
+    SE.streamed = e.id;
+    reserveHeight($("stxt"), fr ? fr.html : esc(e.fr));
+    streamFrench($("stxt"), e, fr);
+  }
 }
 
 // Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
@@ -547,6 +552,17 @@ function fitTables(d) {
 }
 
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
+// Avant l'écriture en streaming : la phrase complète est posée un instant pour mesurer la fenêtre Exercice, dont la
+// hauteur est alors fixée, puis vidée ; la fenêtre ne grandit donc pas pendant l'écriture.
+function reserveHeight(el, html) {
+  const panel = el && el.closest(".panel");
+  if (!panel) return;
+  el.innerHTML = html;
+  const box = el.closest(".frs.withhints");
+  if (box) unclash(box);
+  panel.style.minHeight = `${panel.offsetHeight}px`;
+  el.innerHTML = "";
+}
 function streamSentence(el, e) {
   clearInterval(SE.streamTimer);
   if (!el.isConnected) return;
