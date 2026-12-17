@@ -232,7 +232,8 @@ def creation(sid, item, rng=random):
         it = ELEM_ITEM.get(g["el"])
         if it and it not in covered:
             covered.append(it)
-    ctr = [{"c": x["c"], "v": x.get("v")} for _, x in chosen]
+    # pas d'aide (mot hébreu) sous une contrainte de concept : elle donnerait la réponse de l'item à pratiquer
+    ctr = [{"c": x["c"], "v": None if etype(g["el"]) == "concept" else x.get("v")} for g, x in chosen]
     if sub == "jdr":
         return {**base, "title": "Expression libre guidée", "he": c["q"], "qfr": c["qfr"], "marks": [],
                 "instruction": "Réponds à la question en utilisant les mots ou concepts suivants :", "constraints": ctr,
