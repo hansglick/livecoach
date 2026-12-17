@@ -232,7 +232,8 @@ def creation(sid, item, rng=random):
         it = ELEM_ITEM.get(g["el"])
         if it and it not in covered:
             covered.append(it)
-    # pas d'aide sous la contrainte de l'item pratiqué (elle en donnerait la réponse) ; les items annexes gardent la leur.
+    # pas d'aide sous la contrainte de l'item pratiqué (elle en donnerait la réponse) ;
+    # les items annexes gardent la leur.
     # Exception : une conjugaison pratiquée garde son aide, qui n'est que l'infinitif (la forme reste à trouver).
     ctr = [{"c": x["c"], "v": None if ELEM_ITEM.get(g["el"]) == item and etype(g["el"]) != "conjugaison"
             else x.get("v")} for g, x in chosen]
