@@ -327,3 +327,11 @@ main:has(> .col) { max-width: 1540px; }
 @media (prefers-reduced-motion: reduce) { .frs.streaming .mhint { animation: none; clip-path: none; }
   .frs.streaming .fw { animation: none; border-color: var(--orange); background: none; } }
 .prog .sub li, .prog .sub li::marker { color: var(--grey); }  /* moules d'une même fiche en gris */
+/* séance : fenêtre Exercice et fenêtre Évaluation (aide + verdict) */
+.ptitle { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2); margin: 0 0 8px; }
+.evalp { margin-top: 14px; }
+.evalrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.evalp .aide { display: flex; align-items: center; gap: 10px; }
+.evalp .aide .tools { margin: 0; gap: 12px; }
+.evalp .verdict { margin: 0; }
+.evalp .icon { width: 68px; height: 68px; } .evalp .icon svg { width: 40px; height: 40px; }

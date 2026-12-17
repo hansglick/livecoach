@@ -414,9 +414,9 @@ function drawMain(s) {
   const below = under ? e.hint.map(mixed).join("<br>") : "";
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${tools}</div>` : e.fr ? `<div class="frs${fr
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span></div>` : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
-    : esc(e.fr)}</span>${tools}</div>` : "";
+    : esc(e.fr)}</span></div>` : "";
   const hint = fr ? (fr.rest.length ? `<div class="hint${streamFr ? " wait" : ""}">${fr.rest.map(h =>
     `<div>${fhintHtml(h)}</div>`).join("")}
     </div>` : "") : hints && SE.hint && !under
@@ -426,7 +426,7 @@ function drawMain(s) {
   SE.intro = e.id;
   const qhtml = instrHtml(e.instruction, pronOf(e));
   const animated = intro && /<mark>|<b class="g-/.test(qhtml);
-  const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml + (enonce ? "" : tools),
+  const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml,
     item(e.item).type, e.kind)}</div>`;
   // création : à l'arrivée de l'exercice, les contraintes se dévoilent une à une
   // contraintes en tuiles sur une ligne (« pop » à l'arrivée) ; l'ampoule affiche le mot hébreu sous chaque tuile
@@ -435,9 +435,15 @@ function drawMain(s) {
     ? `<span class="var">${mixed(ctrHe(c.v))}</span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
   const body = e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr;
-  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
-      <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
-        <button class="btn no" id="no" type="button">Échec</button></div></div>${ficheBox()}</div>`;
+  // deux fenêtres : l'exercice (consigne, phrase, aides sous les mots), puis l'évaluation (aide : livre et ampoule ;
+  // boutons Réussite / Échec) ; la fiche s'ouvre sous l'évaluation
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
+      <div class="ptitle">Exercice</div>${body}</div>
+    <div class="panel evalp"><div class="ptitle">Évaluation</div>
+      <div class="evalrow"><div class="aide"><span class="small muted">Aide</span>${tools}</div>
+        <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
+          <button class="btn no" id="no" type="button">Échec</button></div><span></span></div></div>
+    ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
   wire();
@@ -554,7 +560,7 @@ function streamSentence(el, e) {
     clearInterval(SE.streamTimer);
     el.innerHTML = sentenceHtml(e.he, e.marks).replaceAll("<mark>", '<mark class="appear">');
     const late = (e.marks || []).length ? HL : 0;
-    el.parentNode.querySelectorAll(".tools.later .icon").forEach((b, i) => {
+    document.querySelectorAll(".evalp .tools.later .icon").forEach((b, i) => {
       b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
   }, Math.min(45, 2200 / n));
 }
@@ -579,7 +585,7 @@ function streamFrench(el, e, fr) {
     const late = mks.length ? 0.2 + (mks.length - 1) * 0.18 + 0.75 : 0;  // fin du dernier déroulé
     const rest = box.parentNode.querySelector(".hint.wait");
     if (rest) setTimeout(() => rest.classList.add("shown"), late * 1000);
-    box.querySelectorAll(".tools.later .icon").forEach((b, i) => {
+    document.querySelectorAll(".evalp .tools.later .icon").forEach((b, i) => {
       b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
   }, Math.min(45, 2200 / n));
 }
