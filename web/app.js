@@ -403,7 +403,10 @@ function drawMain(s) {
   const streamFr = e.kind === "focus" && !e.he && e.fr && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
-  const tools = `<span class="tools${stream || streamFr ? " later" : ""}" dir="ltr"><button
+  // livre et ampoule : sous la phrase, au milieu ; ils atterrissent 5 s après l'arrivée de l'exercice
+  if (SE.toolsFor !== e.id) { SE.toolsFor = e.id; SE.toolsT0 = Date.now(); }
+  const toolsWait = Math.max(0, 5000 - (Date.now() - SE.toolsT0));
+  const tools = `<span class="tools${toolsWait ? " later" : ""}" dir="ltr"><button
       class="icon${SE.fiche ? " on" : ""}" type="button"
       data-fiche="${esc(e.item)}" data-inline
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
@@ -434,15 +437,16 @@ function drawMain(s) {
     k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${SE.hint && c.v
     ? `<span class="var">${mixed(ctrHe(c.v))}</span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
-  const body = e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr;
-  // deux fenêtres : l'exercice (consigne, phrase, aides sous les mots), puis l'évaluation (aide : livre et ampoule ;
-  // boutons Réussite / Échec) ; la fiche s'ouvre sous l'évaluation
+  const sentBlock = enonce ? `<div class="sentwrap ${e.he ? "he" : "fr"}">${enonce}<div class="exotools">${tools}</div>
+    </div>` : `<div class="exotools">${tools}</div>`;
+  const body = e.sub === "jdr" ? question + ctr + sentBlock + hint : question + sentBlock + hint + ctr;
+  // deux fenêtres : l'exercice (consigne, phrase, aides, livre et ampoule), puis l'évaluation (Réussite / Échec) ;
+  // la fiche s'ouvre sous l'évaluation
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
       <div class="ptitle">Exercice</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
-      <div class="evalrow"><div class="aide"><span class="small muted">Aide</span>${tools}</div>
-        <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
-          <button class="btn no" id="no" type="button">Échec</button></div><span></span></div></div>
+      <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
+        <button class="btn no" id="no" type="button">Échec</button></div></div>
     ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
@@ -450,6 +454,10 @@ function drawMain(s) {
   $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true});
   $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false});
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; drawMain(SE.s); };
+  clearTimeout(SE.toolsTimer);
+  const land = () => document.querySelectorAll(".exo .tools.later .icon").forEach((b, i) => {
+    b.style.animationDelay = `${i * 0.12}s`; b.classList.add("arrive"); });
+  if (toolsWait) SE.toolsTimer = setTimeout(land, toolsWait);
   // la phrase hébraïque commence à s'écrire après la dernière animation de la consigne (1 s + 0,6 s)
   clearTimeout(SE.introTimer);
   if (stream) {
@@ -572,12 +580,9 @@ function streamSentence(el, e) {
     k += 1;
     if (!el.isConnected) return clearInterval(SE.streamTimer);
     if (k < n) { el.innerHTML = esc(e.he.slice(0, k)) + '<span class="caret"></span>'; return; }
-    // phrase complète : le passage à modifier se surligne, puis les icônes (livre, ampoule) atterrissent
+    // phrase complète : le passage à modifier se surligne
     clearInterval(SE.streamTimer);
     el.innerHTML = sentenceHtml(e.he, e.marks).replaceAll("<mark>", '<mark class="appear">');
-    const late = (e.marks || []).length ? HL : 0;
-    document.querySelectorAll(".evalp .tools.later .icon").forEach((b, i) => {
-      b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
   }, Math.min(45, 2200 / n));
 }
 
@@ -601,8 +606,6 @@ function streamFrench(el, e, fr) {
     const late = mks.length ? 0.2 + (mks.length - 1) * 0.18 + 0.75 : 0;  // fin du dernier déroulé
     const rest = box.parentNode.querySelector(".hint.wait");
     if (rest) setTimeout(() => rest.classList.add("shown"), late * 1000);
-    document.querySelectorAll(".evalp .tools.later .icon").forEach((b, i) => {
-      b.style.animationDelay = `${late + i * 0.12}s`; b.classList.add("arrive"); });
   }, Math.min(45, 2200 / n));
 }
 
