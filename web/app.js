@@ -817,7 +817,14 @@ function drawBars() {
   const {st} = PV.data, items = st.items, wrap = $("bars");
   // le zoom élargit le diagramme (×2 : deux fois la largeur visible, parcourue avec l'ascenseur horizontal) ;
   // la largeur d'un bâton est plafonnée quand il y a peu d'items
-  const avail = Math.max(wrap.clientWidth - 1, 200), W = avail * PV.zoom, slot = W / items.length;
+  // groupes : items ajoutés ensemble (mêmes leçons ouvertes au même moment), numérotés à partir de 1 ; un écart et une
+  // bande grisée alternée séparent les groupes
+  const adds = [...new Set(items.map(x => x.added_at))].sort((a, b) => a - b);
+  const grp = items.map(x => adds.indexOf(x.added_at) + 1), GAP = .8;
+  const avail = Math.max(wrap.clientWidth - 1, 200), W = avail * PV.zoom;
+  const slot = W / (items.length + GAP * (adds.length - 1));
+  const xs = [];
+  items.forEach((x, k) => xs.push(k ? xs[k - 1] + slot + (grp[k] !== grp[k - 1] ? GAP * slot : 0) : 0));
   const bw = Math.min(Math.max(1, slot - (slot > 6 ? 2 : slot > 3 ? 1 : 0)), 14 + 8 * PV.zoom);
   const rad = Math.min(4, bw / 2);
   const ticks = [0, .5, .85, 1];
@@ -826,10 +833,16 @@ function drawBars() {
     `<text x="40" y="${by(t) + 4}" text-anchor="end">${pct(t)}</text>`).join("");
   let g = [0, .25, .5, .75, 1].map(t => `<line x1="0" x2="${W}" y1="${by(t)}" y2="${by(t)}" stroke="#f0f0f0"/>`)
     .join("");
+  for (let k = 0, j = 0; k < items.length; k = j) {
+    while (j < items.length && grp[j] === grp[k]) j++;
+    const a = xs[k] - (k ? GAP * slot / 2 : 0), b = xs[j - 1] + slot + (j < items.length ? GAP * slot / 2 : 0);
+    if (grp[k] % 2 === 0) g += `<rect x="${a}" y="${BT}" width="${b - a}" height="${BH - BT - BB}" fill="#f6f6f6"/>`;
+    if (b - a >= 16) g += `<text x="${(a + b) / 2}" y="${BT - 6}" text-anchor="middle">${grp[k]}</text>`;
+  }
   // graduation : une étiquette par leçon où commence un nouvel item (si la place le permet)
   let prev = null, lastX = -99;
   items.forEach((x, k) => {
-    const l = item(x.id).lesson, px = k * slot;
+    const l = item(x.id).lesson, px = xs[k];
     if (l !== prev && px - lastX >= 36) {
       g += `<line x1="${px}" x2="${px}" y1="${BH - BB}" y2="${BH - BB + 4}" stroke="#bbb"/><text x="${px + 1}"
         y="${BH - 8}">${esc(l)}</text>`;
@@ -838,17 +851,18 @@ function drawBars() {
     prev = l;
   });
   items.forEach((x, k) => {
-    const it = item(x.id), x0 = k * slot + (slot - bw) / 2, h = Math.max(2, x.r * (BH - BT - BB));
+    const it = item(x.id), x0 = xs[k] + (slot - bw) / 2, h = Math.max(2, x.r * (BH - BT - BB));
     const off = PV.filter !== "tous" && x.bin !== PV.filter, top = BH - BB - h;
     const col = off ? "#e4e4e4" : TYPE_COLOR[it.type] || "#888", r = Math.min(rad, h);
     const d = `M${x0},${BH - BB}V${top + r}Q${x0},${top} ${x0 + r},${top}H${x0 + bw - r}Q${x0 + bw},${top} ${x0 + bw},${
       top + r}V${BH - BB}Z`;
-    const tipHtml = `<b>${mixed(it.titre || it.label)}</b><br>Index ${esc(it.index)} · leçon ${esc(it.lesson)}<br>
+    const tipHtml = `<b>${mixed(it.titre || it.label)}</b><br>Index ${esc(it.index)} · leçon ${esc(it.lesson)}
+      · groupe ${grp[k]}<br>
       Dans ton parcours depuis le ${fmtDate(x.added_at)}<br>R(t) = ${pct(x.r)} · M = ${pct(x.m)} · S = ${nb(x.s)} j
       <br>${BAC[x.bin]} · ${x.n_eval} évaluation${x.n_eval > 1 ? "s" : ""}${x.last_at ? ` · dernière le ${
       fmtDate(x.last_at)}` : ""}`;
     g += `<path d="${d}" fill="${col}"${PV.sel === x.id ? ` stroke="#111" stroke-width="1.5"` : ""}/>`;
-    g += `<rect x="${k * slot}" y="0" width="${slot}" height="${BH - BB}" fill="transparent" data-item="${esc(x.id)}"
+    g += `<rect x="${xs[k]}" y="0" width="${slot}" height="${BH - BB}" fill="transparent" data-item="${esc(x.id)}"
       data-tip="${esc(tipHtml)}" style="cursor:pointer"/>`;
   });
   [[.5, "#9a9a9a"], [.85, "#9a9a9a"]].forEach(([t, c]) => {
