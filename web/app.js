@@ -206,7 +206,7 @@ async function renderSeance() {
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
-  SE.intro = SE.streamed = null;  // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
+  SE.intro = SE.streamed = SE.toolsShown = null;  // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   drawSeance();
   S.timer = setInterval(tick, 1000);
@@ -403,10 +403,10 @@ function drawMain(s) {
   const streamFr = e.kind === "focus" && !e.he && e.fr && SE.streamed !== e.id;
   // aide : sous le passage surligné de la phrase hébraïque quand il y en a un, sinon sous la phrase
   const under = hints && SE.hint && e.he && e.sub !== "jdr" && (e.marks || []).length;
-  // livre et ampoule : sous la phrase, au milieu ; ils atterrissent 5 s après l'arrivée de l'exercice
-  if (SE.toolsFor !== e.id) { SE.toolsFor = e.id; SE.toolsT0 = Date.now(); }
-  const toolsWait = Math.max(0, 5000 - (Date.now() - SE.toolsT0));
-  const tools = `<span class="tools${toolsWait ? " later" : ""}" dir="ltr"><button
+  // livre et ampoule : sous la phrase, au milieu ; ils atterrissent dès que le dernier mot de la phrase est écrit
+  // (sans phrase écrite : après le dévoilement des contraintes, sinon tout de suite)
+  const toolsLater = SE.toolsShown !== e.id;
+  const tools = `<span class="tools${toolsLater ? " later" : ""}" dir="ltr"><button
       class="icon${SE.fiche ? " on" : ""}" type="button"
       data-fiche="${esc(e.item)}" data-inline
       data-rang="${e.fiche_rang || ""}" title="${esc(ficheTitle)}" aria-label="${esc(ficheTitle)}">${ICON_BOOK}</button>
@@ -461,9 +461,10 @@ function drawMain(s) {
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
     drawMain(SE.s); };
   clearTimeout(SE.toolsTimer);
-  const land = () => document.querySelectorAll(".exo .tools.later .icon").forEach((b, i) => {
-    b.style.animationDelay = `${i * 0.12}s`; b.classList.add("arrive"); });
-  if (toolsWait) SE.toolsTimer = setTimeout(land, toolsWait);
+  if (toolsLater && !stream && !streamFr) {
+    const ctrEnd = intro && e.constraints ? 400 + 500 * e.constraints.length : 0;
+    if (ctrEnd) SE.toolsTimer = setTimeout(() => landTools(e.id), ctrEnd); else landTools(e.id);
+  }
   // la phrase hébraïque commence à s'écrire après la dernière animation de la consigne (1 s + 0,6 s)
   clearTimeout(SE.introTimer);
   if (stream) {
@@ -568,6 +569,12 @@ function fitTables(d) {
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
 // Avant l'écriture en streaming : la phrase complète est posée un instant pour mesurer la fenêtre Exercice, dont la
 // hauteur est alors fixée, puis vidée ; la fenêtre ne grandit donc pas pendant l'écriture.
+// livre et ampoule : atterrissage (après « delay » secondes), une seule fois par exercice
+function landTools(id, delay = 0) {
+  SE.toolsShown = id;
+  document.querySelectorAll(".exo .tools.later .icon").forEach((b, i) => {
+    b.style.animationDelay = `${delay + i * 0.12}s`; b.classList.add("arrive"); });
+}
 function reserveHeight(el, html) {
   const panel = el && el.closest(".panel");
   if (!panel) return;
@@ -589,6 +596,7 @@ function streamSentence(el, e) {
     // phrase complète : le passage à modifier se surligne
     clearInterval(SE.streamTimer);
     el.innerHTML = sentenceHtml(e.he, e.marks).replaceAll("<mark>", '<mark class="appear">');
+    landTools(e.id, (e.marks || []).length ? HL : 0);
   }, Math.min(45, 2200 / n));
 }
 
@@ -612,6 +620,7 @@ function streamFrench(el, e, fr) {
     const late = mks.length ? 0.2 + (mks.length - 1) * 0.18 + 0.75 : 0;  // fin du dernier déroulé
     const rest = box.parentNode.querySelector(".hint.wait");
     if (rest) setTimeout(() => rest.classList.add("shown"), late * 1000);
+    landTools(e.id, late);
   }, Math.min(45, 2200 / n));
 }
 
