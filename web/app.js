@@ -390,7 +390,9 @@ function drawMain(s) {
         ${e.covered.length > 1
         ? `les ${e.covered.length} items couverts par l'exercice sont crédités` : "l'item ciblé est crédité"} ;
         en cas d'échec, seul l'item ciblé reçoit l'échec.</p>` : ""}</section></div>`;
-  const hints = e.hint && e.hint.length, variants = (e.constraints || []).some(c => c.v);
+  // focus de conjugaison et de déclinaison : ni aide ni ampoule
+  const noHint = e.kind === "focus" && ["conjugaison", "declinaison"].includes(item(e.item).type);
+  const hints = !noHint && e.hint && e.hint.length, variants = (e.constraints || []).some(c => c.v);
   // énoncé : la phrase (hébreu surligné, question de l'expression guidée, ou phrase française à traduire)
   // icônes placées juste après la phrase : livre ouvert = fiche vidéo, ampoule = aide (indices, variantes)
   const ficheTitle = `Voir la fiche : ${item(e.item).label}${e.famille ? ` · ${e.famille}` : ""}`;
