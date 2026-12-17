@@ -218,7 +218,7 @@ function drawProgramme(s) {
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
     ${groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
       : `<p class="muted">Aucun item à travailler.</p>`}
-    <div class="verdict"><button class="btn violet" id="begin" type="button">Commencez!</button></div></div></div>`;
+    <div class="verdict"><button class="btn" id="begin" type="button">Commencez!</button></div></div></div>`;
   $("begin").onclick = () => post("/begin", {});
 }
 
