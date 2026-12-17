@@ -200,8 +200,11 @@ function drawProgramme(s) {
   const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
   const chip = id => `<span class="tchip t-${item(id).type}">${CHIP_NAME[item(id).type] || ""}</span>`;
   // items d'une même fiche vidéo (moules d'une conjugaison) : regroupés sous le titre de la fiche, un cran plus bas
+  // dans une rubrique, items regroupés par type (conjugaison, déclinaison, concept, question), ordre du cours sinon
+  const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
   const lines = ids => {
     const byFiche = new Map();
+    ids = [...ids].sort((a, b) => TYPE_ORDER.indexOf(item(a).type) - TYPE_ORDER.indexOf(item(b).type));
     for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
     return [...byFiche.values()].map(g => {
       const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
