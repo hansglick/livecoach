@@ -521,8 +521,9 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sch-he .wd { line-height: 1.35 !important; }
   /* paragraphes d'explication : sur toute la largeur de la fiche, justifiés */
   .sheet p { max-width: none !important; text-align: justify; }
-  /* tables de référence : un exemple ne passe jamais à la ligne (police hébraïque réduite au besoin, fitTables) */
-  .ref td .form, .ref td .ph, .ref td.who-he, .old-t td .form { white-space: nowrap; }
+  /* tables de référence : une seule taille d'hébreu pour toutes les tables ; retour à la ligne permis partout */
+  .ref td .form, .ref td .ph, .ref td.who-he, .ref td.who, .old-t td .form { white-space: normal !important; }
+  .ref td .form, .ref td.who-he, .old-t td .form { font-size: 35px !important; }
   /* titre : proportions de l'exercice (français = consigne 25,5 px, normal ; hébreu = phrase 52 px), centré */
   .sheet h2 { font-size: 25.5px !important; font-weight: 400 !important; text-align: center; line-height: 1.3; }
   .sheet h2 .he { font-size: 52px !important; font-weight: 600; }
@@ -550,28 +551,11 @@ function wireFiche(anim) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
-    fitTables(d);
-    fr.contentWindow.addEventListener("resize", () => fitTables(d));
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; };
     fit();
     new ResizeObserver(fit).observe(d.body);
     if (anim) $("fichebox").classList.add("unveil");
   };
-}
-
-// Tables de référence de la fiche : si une table déborde de la largeur de la fiche, la police de ses mots hébreux
-// est réduite (même taille pour toute la table, 14 px au minimum) jusqu'à ce qu'elle tienne, sans retour à la ligne.
-function fitTables(d) {
-  d.querySelectorAll(".scroll").forEach(box => {
-    const t = box.querySelector("table"), he = t ? [...t.querySelectorAll(".form, td.who-he")] : [];
-    if (!he.length) return;
-    he.forEach(x => x.style.removeProperty("font-size"));
-    let fs = parseFloat(d.defaultView.getComputedStyle(he[0]).fontSize);
-    while (t.scrollWidth > box.clientWidth + 1 && fs > 14) {
-      fs -= 1;
-      he.forEach(x => x.style.setProperty("font-size", fs + "px", "important"));
-    }
-  });
 }
 
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
