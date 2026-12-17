@@ -85,12 +85,15 @@ for el, e in E.items():
         continue
     if e["type"] == "interrogatif":
         x = items.setdefault(it, {"id": it, "type": "interrogatif", "label": "Mots interrogatifs",
-                                  "fiche": {"id": "interrogatif", "rang": 1}, "members": []})
+                                  "titre": FV["interrogatif"]["titre"], "fiche": {"id": "interrogatif", "rang": 1},
+                                  "members": []})
         x["members"].append(el)
     else:
         fiche = e["fiche"]
-        items[it] = {"id": it, "type": e["type"], "label": label(el), "fiche": {"id": fiche, "rang": 0},
-                     "members": [el]}
+        # titre de la fiche vidéo (programme de séance) ; conjugaison : suivi du moule
+        titre = FV[fiche]["titre"] + (f" — {e['moule']}" if e["type"] == "conjugaison" and e.get("moule") else "")
+        items[it] = {"id": it, "type": e["type"], "label": label(el), "titre": titre,
+                     "fiche": {"id": fiche, "rang": 0}, "members": [el]}
 TORD = {t: i for i, t in enumerate(GRAM)}
 order = sorted(items.values(), key=lambda x: (pos(first[x["id"]]), TORD[x["type"]], x["id"]))
 rank = {}

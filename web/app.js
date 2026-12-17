@@ -6,7 +6,7 @@ const heRun = /[֐-׿][֐-׿\s,.'"?!:;׳״\-־+·]*[֐-׿?]|[֐-׿]/g;
 const mixed = s => esc(s).replace(heRun, m => `<bdi dir="rtl" class="he">${m}</bdi>`);
 const pct = r => `${Math.round(r * 100)} %`;
 const DAY = 86400;
-const BINS = [["insuffisant", "Insuffisant", "< 65 %"], ["satisfaisant", "Satisfaisant", "65 – 85 %"],
+const BINS = [["insuffisant", "Insuffisant", "< 50 %"], ["satisfaisant", "Satisfaisant", "50 – 85 %"],
   ["maitrise", "Maîtrise", "≥ 85 %"]];
 const BIN_NAME = Object.fromEntries(BINS.map(b => [b[0], b[1]]));
 const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: "Déclinaison", interrogatif:
@@ -165,9 +165,11 @@ async function renderSeance() {
   drawSeance();
   S.timer = setInterval(tick, 1000);
 }
-const remaining = () => Math.max(0, SE.rem0 - (Date.now() - SE.t0) / 1000);
+// séance pas encore commencée (programme affiché) : le chrono ne tourne pas
+const remaining = () => SE.s && SE.s.begun === false ? SE.s.duration
+  : Math.max(0, SE.rem0 - (Date.now() - SE.t0) / 1000);
 function tick() {
-  if (!SE.s || SE.s.status !== "main") return;
+  if (!SE.s || SE.s.status !== "main" || !SE.s.begun) return;
   const r = remaining(), el = $("clock");
   if (el) { el.textContent = `${String(Math.floor(r / 60)).padStart(2, "0")}:${String(Math.floor(r % 60)).padStart(2,
     "0")}`;
@@ -178,6 +180,7 @@ async function post(path, body) {
   if (SE.busy) return;
   SE.busy = true;
   try { SE.s = await api(`/session/${SE.s.id}${path}`, body); } finally { SE.busy = false; }
+  SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   SE.hint = false; SE.reveal = false; SE.fiche = null;
   drawSeance();
 }
@@ -185,9 +188,21 @@ const endMain = () => post("/end_main", {});
 
 function drawSeance() {
   const s = SE.s;
+  if (s.status === "main" && !s.begun) return drawProgramme(s);
   if (s.status === "main") return drawMain(s);
   if (s.status === "vocab") return drawVocab(s);
   drawRecap(s);
+}
+
+// Programme présenté en début de séance : titres des fiches vidéos des items, en trois groupes séparés par un trait
+function drawProgramme(s) {
+  const G = [["nouveau", "nouveau"], ["insuffisant", "insuffisant"], ["satisfaisant", "en cours de maîtrise"]];
+  const groups = G.filter(([k]) => s.programme[k].length).map(([k, tag]) => `<ul class="prog">${s.programme[k].map(id =>
+    `<li>${mixed(item(id).titre || item(id).label)} <span class="muted">(${tag})</span></li>`).join("")}</ul>`);
+  $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
+    ${groups.length ? groups.join('<hr class="sep">') : `<p class="muted">Aucun item à travailler.</p>`}
+    <div class="verdict"><button class="btn violet" id="begin" type="button">Commencez!</button></div></div></div>`;
+  $("begin").onclick = () => post("/begin", {});
 }
 
 // below : aide affichée sous le premier passage surligné (couleur du trait de surlignage)
@@ -330,7 +345,9 @@ function drawMain(s) {
   const animated = intro && /<mark>|<b class="g-/.test(qhtml);
   const question = `<div class="instr${intro ? " intro" : ""}">${consigne(qhtml + (enonce ? "" : tools),
     item(e.item).type, e.kind)}</div>`;
-  const ctr = e.constraints ? `<ul class="ctr">${e.constraints.map(c => `<li>${mixed(c.c)}${SE.hint && c.v
+  // création : à l'arrivée de l'exercice, les contraintes se dévoilent une à une
+  const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}">${e.constraints.map((c, k) => `<li style="--i:${
+    k}">${mixed(c.c)}${SE.hint && c.v
     ? `<div class="var">${mixed(c.v)}</div>` : ""}</li>`).join("")}</ul>` : "";
   const body = question + enonce + hint + ctr;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">${body}
@@ -620,7 +637,7 @@ function bigChart(sel, byItem, stOf, vocab, now, C) {
   const yt = PV.stab ? niceTicks(ymax) : [0, .25, .5, .75, 1];
   let g = yt.map(y => `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#eee"/><text x="${L - 6}"
     y="${Y(y) + 4}" text-anchor="end">${PV.stab ? y + " j" : pct(y)}</text>`).join("");
-  if (!PV.stab) [[C.SEUIL_SATISFAISANT, "65 %"], [C.SEUIL_MAITRISE, "85 %"]].forEach(([y, t]) => {
+  if (!PV.stab) [[C.SEUIL_SATISFAISANT, "50 %"], [C.SEUIL_MAITRISE, "85 %"]].forEach(([y, t]) => {
     g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#141414" stroke-dasharray="3 3"/>
       <text x="${W - R}" y="${Y(y) - 4}" text-anchor="end">${t}</text>`; });
   for (let k = 0; k <= 6; k++) {
@@ -720,7 +737,7 @@ async function renderCorrespondance() {
   const devHtml = m => `<div class="msg ${m.done ? "done" : ""}"><div class="when">${fmtDate(m.at)}</div>
     <b>${esc(m.title)}</b><ul>${m.body.map(d => `<li><a href="#" data-fiche="${esc(d.item)}">${itemLabel(d.item)}</a>
       <span class="small muted">· ${d.raison === "nouveau" ? `nouvelle leçon ${esc(d.lesson)}` :
-        "insuffisant, moins de 65 % de réussite dans la séance"}</span></li>`).join("")}</ul>
+        "insuffisant, moins de 50 % de réussite dans la séance"}</span></li>`).join("")}</ul>
     <label class="small"><input type="checkbox" data-done="${m.id}" ${m.done ? "checked" : ""}> fait</label></div>`;
   const comHtml = m => { const b = m.body, rate = b.exercices ? Math.round(100 * b.reussites / b.exercices) : 0;
     return `<div class="msg"><div class="when">${fmtDate(m.at)}</div><b>${esc(m.title)}</b>

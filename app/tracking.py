@@ -15,7 +15,7 @@ RHO = 0.5
 DAY = 86400.0
 
 # Bacs (seuils sur R, en fraction)
-SEUIL_SATISFAISANT = 0.65
+SEUIL_SATISFAISANT = 0.50
 SEUIL_MAITRISE = 0.85
 
 

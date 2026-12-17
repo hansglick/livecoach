@@ -105,8 +105,9 @@ def start(conn, uid):
         if cur["status"] == "vocab" and t - cur["started_at"] < cur["duration"] + 3600:
             return cur["id"], False
         close(conn, uid, cur["id"], interrupted=cur["status"] == "main")
-    sid = conn.execute("INSERT INTO sessions (user_id, started_at, status, duration) VALUES (?, ?, 'main', ?)",
-                       (uid, t, D_SECONDS)).lastrowid
+    # begun = 0 : le prof présente d'abord le programme ; le chrono part au clic sur « Commencez! » (begin)
+    sid = conn.execute("INSERT INTO sessions (user_id, started_at, status, duration, begun) "
+                       "VALUES (?, ?, 'main', ?, 0)", (uid, t, D_SECONDS)).lastrowid
     added = add_lessons(conn, uid, t, sid)
     sts = states(conn, uid)
     r_start = {it: r_of(st, t) for it, st in sts.items()}
@@ -116,14 +117,34 @@ def start(conn, uid):
     return sid, True
 
 
+def begin(conn, uid, sid):
+    """Clic sur « Commencez! » : le chrono de la séance part maintenant."""
+    conn.execute("UPDATE sessions SET started_at = ?, begun = 1 WHERE id = ? AND user_id = ? AND begun = 0",
+                 (now(conn, uid), sid, uid))
+
+
+def programme(conn, s):
+    """Programme présenté en début de séance : les items du pool, en trois groupes (nouveaux, puis R < 50 %, puis
+    50-85 %), chacun dans l'ordre du cours."""
+    r_start, pool = json.loads(s["r_start"]), json.loads(s["pool"])
+    new = {it for l in json.loads(s["lessons_added"]) for it in NEW_ITEMS[LI[l]]}
+    groups = {"nouveau": [], "insuffisant": [], "satisfaisant": []}
+    for it in ITEM_ORDER:
+        if it in pool:
+            groups["nouveau" if it in new else bin_of(r_start.get(it, 0.0))].append(it)
+    return groups
+
+
 def session_view(conn, uid, sid):
     s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
     t = now(conn, uid)
     ex = conn.execute("SELECT result FROM exercises WHERE session_id = ? AND result IS NOT NULL", (sid,)).fetchall()
     stopped = set(json.loads(s["stopped"] or "[]"))
     pool = {it: "stoppe" if it in stopped else current_bin(conn, uid, it, t) for it in json.loads(s["pool"])}
+    begun = bool(s["begun"])
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
-            "remaining": max(0.0, s["duration"] - (t - s["started_at"])),
+            "remaining": max(0.0, s["duration"] - (t - s["started_at"])) if begun else s["duration"],
+            "begun": begun, "programme": None if begun else programme(conn, s),
             "lessons_added": json.loads(s["lessons_added"]),
             "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 - r[0] for r in ex),
             "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
@@ -159,7 +180,7 @@ def pick_exercise(conn, uid, sid, rng=random):
     """Tire un item du pool de la séance, puis le type d'exercice et une phrase d'une leçon ouverte.
 
     Le bac d'un item est recalculé avant chaque tirage à partir de R(t) : R ≥ 85 % → l'item n'est plus pratiqué ;
-    65-85 % → satisfaisant (poids 1, création 2/3 si l'item en a) ; < 65 % → insuffisant (poids 2, focus seulement).
+    50-85 % → satisfaisant (poids 1, création 2/3 si l'item en a) ; < 50 % → insuffisant (poids 2, focus seulement).
     Quand tous les exercices possibles de l'item ont été proposés dans la séance : si son taux de réussite dans la
     séance (exercices distincts réussis, au premier passage ou en reprise / exercices distincts) atteint 75 %, l'item
     s'arrête pour la séance ; sinon le prof repropose un des exercices encore ratés, jusqu'à atteindre 75 %."""
@@ -318,7 +339,7 @@ def close(conn, uid, sid, interrupted=False):
                  (min(t, s["started_at"] + s["duration"]) if interrupted else t, int(interrupted), sid))
     sts = states(conn, uid)
     rc = recap(conn, sid)
-    # Devoirs : fiches des items insuffisants (R < 65 %) pratiqués dans la séance avec moins de 65 % de réussite, et
+    # Devoirs : fiches des items insuffisants (R < 50 %) pratiqués dans la séance avec moins de 50 % de réussite, et
     # des items des leçons que le prof s'apprête à ajouter (places libres). Un item insuffisant non pratiqué dans la
     # séance ne reçoit pas de devoir.
     rate = {x["id"]: x["ok"] / (x["ok"] + x["ko"]) for x in rc if x["ok"] + x["ko"]}

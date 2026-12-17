@@ -270,3 +270,15 @@ main:has(> .col) { max-width: 1540px; }
 .frs .fw { border-bottom: 2px solid var(--orange); }
 .frs .mhint { font-size: 26px; line-height: 1.2; top: calc(100% - 10px); font-weight: 400; }
 .frs .mhint b { font-weight: 700; }
+
+/* programme de début de séance */
+.programme { max-width: 900px; margin: 0 auto; }
+.programme h2 { margin-top: 0; }
+.prog { margin: 10px 0; padding-left: 22px; display: grid; gap: 6px; font-size: 18px; }
+.programme .sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.programme .verdict { margin-top: 24px; justify-content: center; }
+/* création : contraintes dévoilées une à une, de gauche à droite */
+.ctr.intro li { opacity: 0; clip-path: inset(0 100% 0 0);
+  animation: ctrin .5s ease-out forwards; animation-delay: calc(.4s + var(--i) * .5s); }
+@keyframes ctrin { to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .ctr.intro li { animation: none; opacity: 1; clip-path: none; } }

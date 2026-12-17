@@ -42,7 +42,9 @@ CREATE INDEX IF NOT EXISTS idx_ex_session ON exercises(session_id);
 
 
 def connect():
-    conn = sqlite3.connect(DB_PATH)
+    # FastAPI peut ouvrir la connexion (dépendance) et la fermer dans deux threads différents du pool : une connexion
+    # ne sert qu'à une requête à la fois, le contrôle de thread de sqlite3 peut donc être levé.
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -61,7 +63,8 @@ def init():
 def add_columns(conn):
     """Colonnes ajoutées après la création des bases existantes."""
     for table, col, decl in (("exercises", "retry_of", "INTEGER"),
-                             ("sessions", "stopped", "TEXT NOT NULL DEFAULT '[]'")):
+                             ("sessions", "stopped", "TEXT NOT NULL DEFAULT '[]'"),
+                             ("sessions", "begun", "INTEGER NOT NULL DEFAULT 1")):
         if col not in [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 

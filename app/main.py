@@ -155,7 +155,9 @@ def exercise_view(c, row, sid):
 
 def session_payload(c, uid, sid):
     v = prof.session_view(c, uid, sid)
-    if v["status"] == "main":
+    if v["status"] == "main" and not v["begun"]:
+        v["exercise"] = None
+    elif v["status"] == "main":
         ex = prof.pending_exercise(c, sid)
         if not ex:
             eid = prof.pick_exercise(c, uid, sid)
@@ -173,6 +175,12 @@ def session_payload(c, uid, sid):
 def session_start(uid=Depends(user_id), c=Depends(conn)):
     sid, new = prof.start(c, uid)
     return {**session_payload(c, uid, sid), "new": new}
+
+
+@app.post("/api/session/{sid}/begin")
+def session_begin(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    prof.begin(c, uid, sid)
+    return session_payload(c, uid, sid)
 
 
 class Answer(BaseModel):
