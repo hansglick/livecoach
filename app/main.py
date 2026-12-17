@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import db, prof, tracking
-from .course import ITEMS, LESSONS, SENSES, VOCAB_BY_ID
+from .course import CREATION, ITEMS, LESSONS, SENSES, SENTENCES, VOCAB_BY_ID
 
 ROOT = db.ROOT
 WEB = os.path.join(ROOT, "web")
@@ -148,9 +148,20 @@ def history(uid=Depends(user_id), c=Depends(conn)):
 
 
 # ---------- séance ----------
+def answer_of(row, p):
+    """Réponse possible montrée après Réussite / Échec, pour les créations seulement : la phrase du cours dont
+    l'exercice est tiré, et sa traduction (traduction pure : la phrase française proposée à traduire)."""
+    sid = row["sentence_id"]
+    if row["kind"] != "creation" or sid not in SENTENCES:
+        return None
+    fr = (CREATION.get(sid) or {}).get("fr") if p.get("sub") == "trad" else None
+    return {"he": SENTENCES[sid]["he"], "fr": fr or SENTENCES[sid]["fr"]}
+
+
 def exercise_view(c, row, sid):
     p = json.loads(row["payload"])
-    return {"id": row["id"], **p, "counts": prof.item_session_counts(c, sid, row["item_id"])}
+    return {"id": row["id"], **p, "answer": answer_of(row, p),
+            "counts": prof.item_session_counts(c, sid, row["item_id"])}
 
 
 def session_payload(c, uid, sid):

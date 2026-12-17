@@ -385,3 +385,12 @@ main:has(> .col) { max-width: 1540px; }
   animation-delay: calc(var(--i) * .18s); }
 @media (prefers-reduced-motion: reduce) { .exo.hintanim .sent .mhint, .exo.hintanim .hint .vt { animation: none;
   clip-path: none; } }
+/* création : réponse possible sous les boutons, après Réussite / Échec (place réservée, invisible avant le clic) */
+.evalp .answer { display: flex; flex-direction: column; align-items: center; margin-top: 16px; visibility: hidden; }
+.evalp .answer.on { visibility: visible; }
+.evalp .anssep { border: 0; border-top: 1px solid var(--line); margin: 0 0 14px; }
+.evalp .ans-he { font-family: var(--he); font-size: 35px; line-height: 1.4; text-align: center; }
+.evalp .ans-fr { font-size: 17px; font-style: italic; color: var(--grey); margin-top: 4px; text-align: center; }
+.evalp .answer.on .ans-fr { clip-path: inset(0 100% 0 0); }
+.evalp .answer.on .ans-fr.sweep { animation: hintunroll .7s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .evalp .answer.on .ans-fr { clip-path: none; animation: none; } }

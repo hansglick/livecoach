@@ -461,15 +461,22 @@ function drawMain(s) {
       <div class="ptitle">Exercice</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       <div class="verdict"><button class="btn yes" id="yes" type="button">Réussite</button>
-        <button class="btn no" id="no" type="button">Échec</button></div></div>
+        <button class="btn no" id="no" type="button">Échec</button></div>${e.answer ? `<div class="answer" id="answer">
+        <hr class="anssep"><div class="ans-he" dir="rtl" lang="he" id="anshe">${esc(e.answer.he)}</div>
+        <div class="ans-fr" id="ansfr">${esc(e.answer.fr)}</div></div>` : ""}</div>
     ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
   wire();
   // aide demandée (ampoule) pendant l'exercice : une réussite vaut 0,5 ; la fiche vidéo ne compte pas
   const hinted = SE.hintUsed === e.id;
-  $("yes").onclick = () => post("/answer", {exercise_id: e.id, success: true, hinted});
-  $("no").onclick = () => post("/answer", {exercise_id: e.id, success: false, hinted});
+  const verdict = success => e.answer ? showAnswer(e, {exercise_id: e.id, success, hinted})
+    : post("/answer", {exercise_id: e.id, success, hinted});
+  $("yes").onclick = () => verdict(true);
+  $("no").onclick = () => verdict(false);
+  // trait sous les boutons : de la largeur des deux boutons
+  if (e.answer) document.querySelector(".anssep").style.width =
+    `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
   if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
     if (SE.hint) SE.hintUsed = e.id;
     drawMain(SE.s); };
@@ -580,6 +587,31 @@ function reserveHeight(el, html) {
   if (box) unclash(box);
   panel.style.minHeight = `${panel.offsetHeight}px`;
   el.innerHTML = "";
+}
+// Création : après Réussite / Échec, une réponse possible s'écrit sous les boutons (caractère par caractère), puis sa
+// traduction se balaie en dessous ; 5 s après la fin des animations, l'exercice suivant arrive. La place de la
+// réponse est réservée dès l'affichage de l'exercice (fenêtre Évaluation de hauteur fixe).
+async function showAnswer(e, body) {
+  if (SE.busy) return;
+  SE.busy = true;
+  $("yes").disabled = $("no").disabled = true;
+  const box = $("answer"), he = $("anshe"), fr = $("ansfr"), panel = box.closest(".panel");
+  panel.style.minHeight = `${panel.offsetHeight}px`;
+  he.textContent = ""; box.classList.add("on");
+  let next;
+  const req = api(`/session/${SE.s.id}/answer`, body).then(r => { next = r; }, () => { next = null; });
+  const n = e.answer.he.length;
+  await new Promise(res => { let k = 0; const t = setInterval(() => { k += 1;
+    he.innerHTML = esc(e.answer.he.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
+    if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); });
+  fr.classList.add("sweep");
+  await new Promise(res => setTimeout(res, 700 + 5000));
+  await req;
+  SE.busy = false;
+  if (!next) return post("/answer", body);
+  SE.s = next; SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
+  drawSeance();
 }
 function streamSentence(el, e) {
   clearInterval(SE.streamTimer);
