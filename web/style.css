@@ -343,7 +343,7 @@ main:has(> .col) { max-width: 1540px; }
 .sentwrap { display: flex; flex-direction: column; align-items: center; width: fit-content; max-width: 100%; }
 .sentwrap.he { margin-left: auto; } .sentwrap.fr { margin-right: auto; }
 .sentwrap > .sent, .sentwrap > .frs { margin-bottom: 4px; align-self: stretch; }
-.exotools { display: flex; justify-content: center; margin: 4px 0 6px; }
+.exotools { display: flex; justify-content: center; margin: 20px 0 6px; }  /* écart phrase → icônes : 8 → 24 px */
 .exo .exotools .tools { margin: 0; gap: 10px; }
 .exo .exotools .icon { width: 45px; height: 45px; color: var(--grey); }
 .exo .exotools .icon svg { width: 27px; height: 27px; }
