@@ -456,3 +456,8 @@ main:has(> .col) { max-width: 1540px; }
 .dchart .pin { position: absolute; background: var(--ink); color: #fff;
   font-size: 12px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; white-space: nowrap;
   pointer-events: none; }
+/* ascenseur horizontal du diagramme en bâtons, toujours visible quand on a zoomé */
+.barchart .bars { scrollbar-width: auto; scrollbar-color: #9a9a9a #f0f0f0; padding-bottom: 4px; }
+.barchart .bars::-webkit-scrollbar { height: 10px; }
+.barchart .bars::-webkit-scrollbar-thumb { background: #9a9a9a; border-radius: 5px; }
+.barchart .bars::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 5px; }

@@ -815,10 +815,11 @@ const BH = 300, BT = 10, BB = 26;  // hauteur du diagramme, marge haute, marge b
 const by = r => BT + (1 - r) * (BH - BT - BB);
 function drawBars() {
   const {st} = PV.data, items = st.items, wrap = $("bars");
-  // largeur d'un bâton : la place disponible, plafonnée (peu d'items) ; le zoom l'agrandit, avec défilement horizontal
-  const avail = Math.max(wrap.clientWidth - 1, 200), slot = Math.min(avail / items.length * PV.zoom, 14 + 8 * PV.zoom);
-  const W = Math.max(avail, slot * items.length);
-  const bw = Math.max(1, slot - (slot > 6 ? 2 : slot > 3 ? 1 : 0)), rad = Math.min(4, bw / 2);
+  // le zoom élargit le diagramme (×2 : deux fois la largeur visible, parcourue avec l'ascenseur horizontal) ;
+  // la largeur d'un bâton est plafonnée quand il y a peu d'items
+  const avail = Math.max(wrap.clientWidth - 1, 200), W = avail * PV.zoom, slot = W / items.length;
+  const bw = Math.min(Math.max(1, slot - (slot > 6 ? 2 : slot > 3 ? 1 : 0)), 14 + 8 * PV.zoom);
+  const rad = Math.min(4, bw / 2);
   const ticks = [0, .5, .85, 1];
   $("yaxis").setAttribute("viewBox", `0 0 46 ${BH}`);
   $("yaxis").innerHTML = ticks.map(t => `<text x="40" y="${by(t) + 4}" text-anchor="end">${pct(t)}</text>`).join("");
@@ -881,7 +882,8 @@ function drawDetail() {
   if (!PV.sel) { box.innerHTML = ""; return; }
   const {st, sess, C} = PV.data, x = st.items.find(i => i.id === PV.sel), it = item(PV.sel);
   const color = TYPE_COLOR[it.type] || "#555", ss = itemSessions(PV.sel), now = st.now, M = PV.metric;
-  const opt = (k, n) => `<option value="${k}" ${M === k ? "selected" : ""}>${n}</option>`;
+  const opt = (k, n) => `<label class="rad"><input type="radio" name="metric" value="${k}" ${M === k ? "checked"
+    : ""}> ${n}</label>`;
   const W = 1000, H = 320, L = 54, R = 20, T = 14, B = 28;
   const t0 = Math.min(x.added_at, ...ss.map(s => s.at)), t1 = Math.max(now, t0 + DAY);
   const val = s => M === "s" ? s.s : s.m;  // R en fin de séance = M (l'item vient d'être évalué)
@@ -927,8 +929,9 @@ function drawDetail() {
       data-tip="${esc(tipOf(s))}" style="cursor:pointer"/>`; });
   box.innerHTML = `<div class="panel detail"><div class="toolbar"><h2 style="margin:0">${mixed(it.titre || it.label)}
     </h2><span class="small muted">${esc(it.index)} · ${TYPE_NAME[it.type] || ""}</span>
-    <select id="metric" style="margin-left:auto">${opt("m", "Maîtrise M")}${opt("s", "Stabilité S (jours)")}${opt("r",
-      "Maîtrise effective R(t)")}</select><button class="link" id="dclose" type="button" aria-label="Fermer">✕</button>
+    <div class="rads" id="metric" style="margin-left:auto">${opt("m", "Maîtrise M")}${opt("s", "Stabilité S (jours)")}${
+      opt("r", "Maîtrise effective R(t)")}</div><button class="link" id="dclose" type="button"
+      aria-label="Fermer">✕</button>
     </div>
     ${ss.length ? "" : `<p class="small muted">Cet item n'a pas encore été pratiqué.</p>`}
     <div class="chart dchart" id="dchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${M === "s"
