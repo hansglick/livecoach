@@ -273,9 +273,10 @@ main:has(> .col) { max-width: 1540px; }
 
 /* programme de début de séance */
 .programme { max-width: 900px; margin: 0 auto; }
-.programme h2 { margin-top: 0; }
+.programme h2 { margin-top: 0; font-size: 22px; }
 .prog { margin: 10px 0; padding-left: 22px; display: grid; gap: 6px; font-size: 18px; }
-.programme .sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.programme h3 { margin: 6px 0 4px; font-size: 18px; }
+.programme .sep { border: 0; border-top: 1px solid var(--line); width: 50%; margin: 18px auto; }
 .programme .verdict { margin-top: 24px; justify-content: center; }
 /* création : contraintes dévoilées une à une, de gauche à droite */
 .ctr.intro li { opacity: 0; clip-path: inset(0 100% 0 0);
