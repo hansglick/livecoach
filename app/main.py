@@ -151,6 +151,8 @@ def history(uid=Depends(user_id), c=Depends(conn)):
 def answer_of(row, p):
     """Réponse possible montrée après Réussite / Échec, pour les créations et le focus de traduction (concept) : la
     phrase du cours dont l'exercice est tiré, et sa traduction (traduction pure : la phrase française proposée)."""
+    if (p.get("answer") or {}).get("he"):  # focus « poser une question » : la question du cours
+        return p["answer"]
     sid = row["sentence_id"]
     translation = row["kind"] == "focus" and p.get("fr") and not p.get("he")
     if (row["kind"] != "creation" and not translation) or sid not in SENTENCES:
@@ -161,7 +163,7 @@ def answer_of(row, p):
 
 def exercise_view(c, row, sid):
     p = json.loads(row["payload"])
-    return {"id": row["id"], **p, "answer": answer_of(row, p),
+    return {"id": row["id"], **p, "answer": answer_of(row, p),  # après **p : remplace la réponse brute
             "counts": prof.item_session_counts(c, sid, row["item_id"])}
 
 

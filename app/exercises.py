@@ -113,7 +113,9 @@ def focus(sid, item, rng=random, fam=None):
         base["famille"] = ELEMENTS[o["element"]]["fam"]
         return {**base, "title": "Focus question", "he": s["he"], "marks": ranges(s, o["roles"]["cible"]),
                 "instruction": "Pose la question dont la réponse est le passage surligné.",
-                "hint": [f"{o.get('indice', '')} {o.get('forme', '')}".strip()], "covered": [item]}
+                "hint": [f"{o.get('indice', '')} {o.get('forme', '')}".strip()], "covered": [item],
+                # réponse possible (après Réussite / Échec) : la question du cours et sa traduction quand elle existe
+                "answer": {"he": o.get("question") or "", "fr": o.get("traduction") or ""}}
     # concept : traduire la phrase ; aide = verbes conjugués et mots de vocabulaire hors des concepts de la phrase,
     # chacun placé sous son passage de la phrase française quand l'alignement (data/hint_align.json) le connaît
     al = HINT_ALIGN.get(sid, {})
