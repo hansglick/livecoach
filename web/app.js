@@ -815,17 +815,17 @@ const BH = 312, BT = 22, BB = 26;  // hauteur du diagramme, marge haute, marge b
 const by = r => BT + (1 - r) * (BH - BT - BB);
 function drawBars() {
   const {st} = PV.data, items = st.items, wrap = $("bars");
-  // le zoom élargit le diagramme (×2 : deux fois la largeur visible, parcourue avec l'ascenseur horizontal) ;
-  // la largeur d'un bâton est plafonnée quand il y a peu d'items
+  // le zoom élargit le diagramme (×2 : deux fois la largeur visible, parcourue avec l'ascenseur horizontal)
   // groupes : items ajoutés ensemble (mêmes leçons ouvertes au même moment), numérotés à partir de 1 ; un écart et une
   // bande grisée alternée séparent les groupes
   const adds = [...new Set(items.map(x => x.added_at))].sort((a, b) => a - b);
   const grp = items.map(x => adds.indexOf(x.added_at) + 1), GAP = .8;
-  const avail = Math.max(wrap.clientWidth - 1, 200), W = avail * PV.zoom;
-  const slot = W / (items.length + GAP * (adds.length - 1));
+  // bâtons d'un même groupe accolés (simple interstice) ; leur largeur est plafonnée quand il y a peu d'items
+  const avail = Math.max(wrap.clientWidth - 1, 200), units = items.length + GAP * (adds.length - 1);
+  const slot = Math.min(avail * PV.zoom / units, 10 + 12 * PV.zoom), W = Math.max(avail, slot * units);
   const xs = [];
   items.forEach((x, k) => xs.push(k ? xs[k - 1] + slot + (grp[k] !== grp[k - 1] ? GAP * slot : 0) : 0));
-  const bw = Math.min(Math.max(1, slot - (slot > 6 ? 2 : slot > 3 ? 1 : 0)), 14 + 8 * PV.zoom);
+  const bw = Math.max(1, slot - (slot > 4 ? 1.5 : slot > 2 ? 1 : 0));
   const rad = Math.min(4, bw / 2);
   const ticks = [0, .5, .85, 1];
   $("yaxis").setAttribute("viewBox", `0 0 46 ${BH}`);
