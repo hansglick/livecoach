@@ -412,6 +412,8 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .ex-he, .form, .form.sent, .ref td.who-he, .sch-he, .sch-he .key
     { font-size: 35px !important; line-height: 1.35 !important; }
   .sch-he .wd { line-height: 1.35 !important; }
+  /* tables de référence : un exemple ne passe jamais à la ligne (police hébraïque réduite au besoin, fitTables) */
+  .ref td .form, .ref td .ph, .ref td.who-he, .old-t td .form { white-space: nowrap; }
   /* rubrique Exemples : la phrase hébraïque et sa puce justifiées à droite */
   .r-ex .ex-line { justify-content: flex-end; }
   .r-ex .exs li { padding-left: 0; padding-right: 24px; }
@@ -438,11 +440,28 @@ function wireFiche(anim) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
+    fitTables(d);
+    fr.contentWindow.addEventListener("resize", () => fitTables(d));
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; };
     fit();
     new ResizeObserver(fit).observe(d.body);
     if (anim) $("fichebox").classList.add("unveil");
   };
+}
+
+// Tables de référence de la fiche : si une table déborde de la largeur de la fiche, la police de ses mots hébreux
+// est réduite (même taille pour toute la table, 14 px au minimum) jusqu'à ce qu'elle tienne, sans retour à la ligne.
+function fitTables(d) {
+  d.querySelectorAll(".scroll").forEach(box => {
+    const t = box.querySelector("table"), he = t ? [...t.querySelectorAll(".form, td.who-he")] : [];
+    if (!he.length) return;
+    he.forEach(x => x.style.removeProperty("font-size"));
+    let fs = parseFloat(d.defaultView.getComputedStyle(he[0]).fontSize);
+    while (t.scrollWidth > box.clientWidth + 1 && fs > 14) {
+      fs -= 1;
+      he.forEach(x => x.style.setProperty("font-size", fs + "px", "important"));
+    }
+  });
 }
 
 // Affichage de la phrase caractère par caractère (comme la réponse d'un chatbot), passage surligné compris
