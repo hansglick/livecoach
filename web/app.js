@@ -600,12 +600,14 @@ async function showAnswer(e, body) {
   const h = box.scrollHeight;
   box.classList.add("open"); box.style.height = `${h}px`;
   await new Promise(res => setTimeout(res, 450));
-  he.textContent = ""; box.classList.add("on");
+  he.innerHTML = `<span class="ghost">${esc(e.answer.he)}</span>`; box.classList.add("on");
   let next;
   const req = api(`/session/${SE.s.id}/answer`, body).then(r => { next = r; }, () => { next = null; });
   const n = e.answer.he.length;
   await new Promise(res => { let k = 0; const t = setInterval(() => { k += 1;
-    he.innerHTML = esc(e.answer.he.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
+    // la phrase entière est posée (reste invisible) : centrée dès le départ, les lettres écrites ne bougent pas
+    const rest = e.answer.he.slice(k);
+    he.innerHTML = esc(e.answer.he.slice(0, k)) + (rest ? `<span class="ghost">${esc(rest)}</span>` : "");
     if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); });
   fr.classList.add("sweep");
   await new Promise(res => setTimeout(res, 700 + 5000));

@@ -413,3 +413,4 @@ main:has(> .col) { max-width: 1540px; }
 .exo .sent:has(.mhint) { margin-bottom: 54px; }
 .exo .ctr .var { font-size: 30px; }
 .exo .hint { font-size: 22.5px; }
+.evalp .ans-he .ghost { visibility: hidden; }  /* partie pas encore écrite de la réponse */
