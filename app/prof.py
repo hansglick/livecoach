@@ -277,8 +277,22 @@ def summary(conn, uid):
     ll = last_lesson(conn, uid)
     v = conn.execute("SELECT COUNT(*), SUM(success) FROM vocab_questions WHERE user_id = ? AND success IS NOT NULL",
                      (uid,)).fetchone()
+    # accueil : temps de séance cumulé (durée réelle, arrêt prématuré compris), 3 items les plus faibles (mémoire
+    # R(t) la plus basse, au moins 15 évaluations), 3 mots les plus durs (taux d'échec lissé, au moins un échec)
+    secs = 0.0
+    for r in conn.execute("SELECT started_at, ended_at, duration, status FROM sessions WHERE user_id = ? AND begun = 1",
+                          (uid,)):
+        end = r["ended_at"] if r["status"] == "done" and r["ended_at"] else t
+        secs += max(0.0, min(end, r["started_at"] + r["duration"]) - r["started_at"])
+    weak = sorted((x for x in items if x["n_eval"] >= 15), key=lambda x: x["r"])[:3]
+    vs = vocab_stats(conn, uid)
+    hard = sorted((k for k, (n, f) in vs.items() if f and k in VOCAB_BY_ID),
+                  key=lambda k: -(vs[k][1] + 1) / (vs[k][0] + 2))[:3]
     return {"now": t, "items": items, "bins": bins, "last_lesson": LESSONS[ll] if ll >= 0 else None,
-            "n_lessons": ll + 1, "vocab": {"n": v[0], "ok": v[1] or 0, "score": (v[1] or 0) / v[0] if v[0] else None}}
+            "n_lessons": ll + 1, "vocab": {"n": v[0], "ok": v[1] or 0, "score": (v[1] or 0) / v[0] if v[0] else None},
+            "seconds": secs, "weak": [{"id": x["id"], "r": x["r"]} for x in weak],
+            "hard_vocab": [{"fr": VOCAB_BY_ID[k]["fr"], "he": VOCAB_BY_ID[k]["he"], "n": vs[k][0], "fails": vs[k][1]}
+                           for k in hard]}
 
 
 # ---------- séance ----------

@@ -152,9 +152,10 @@ async function route() {
   clearInterval(S.timer);
   $("drawer").hidden = true;
   const page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
-  if (!S.token) { $("top").hidden = true; return renderLogin(); }
+  if (!S.token) { $("top").hidden = $("homelink").hidden = true; return renderLogin(); }
   try { await refreshMe(); } catch (e) { return; }
-  $("top").hidden = false;
+  $("top").hidden = true;  // plus de bande du haut : accueil à logos, lien « ← Accueil » sur les autres pages
+  $("homelink").hidden = !page || page === "menu";
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
   const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources};
   (views[page] || renderMenu)();
@@ -190,19 +191,40 @@ function renderLogin() {
 }
 
 // ---------- menu ----------
+// Accueil : à gauche le nom de l'élève sur un fond (image à venir), à droite quelques repères ; sous un trait, trois
+// gros logos (ressources, séance plus gros et violet, progression) ; la porte de déconnexion en bas à droite.
+const HOME_PLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+  stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"
+  fill="currentColor"/></svg>`;
 async function renderMenu() {
   const st = await api("/state");
-  $("view").innerHTML = `<h1>Bonjour ${esc(S.me.pseudo)}</h1>
-    <div class="tiles">${BINS.map(([k, n, r]) => `<div class="tile b-${k}"><div class="k">${n} (${r})</div>
-      <div class="v">${st.bins[k]}</div></div>`).join("")}
-      <div class="tile"><div class="k">Leçons ouvertes</div><div class="v">${st.n_lessons}</div>
-      <div class="small muted">${st.last_lesson ? "jusqu'à " + st.last_lesson :
-        "aucune : la première séance ouvrira 0.01"}</div></div></div>
-    <div class="menu">
-      <a href="#/seance"><b>Séance</b><span>${S.me.active_session ? "Reprendre la séance en cours" :
-        "Lancer une séance de 30 minutes avec le prof"}</span></a>
-      <a href="#/parcours"><b>Mon parcours</b><span>Niveau, bacs, maîtrise de chaque item et son évolution</span></a>
-      <a href="#/ressources"><b>Ressources</b><span>Les fiches vidéos de tes items</span></a></div>`;
+  const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
+  const dur = h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
+  const weak = st.weak.length ? `<ul class="sub">${st.weak.map(x => `<li><bdi>${esc(item(x.id).label)}</bdi>
+    <span class="muted">${Math.round(100 * x.r)} %</span><button class="hbook" type="button" data-fiche="${esc(x.id)}"
+    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button></li>`).join("")}</ul>`
+    : `<span class="muted">pas encore d'item avec 15 exercices évalués</span>`;
+  const hard = st.hard_vocab.length ? `<ul class="sub">${st.hard_vocab.map(v => `<li>${esc(v.fr)} —
+    <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></li>`).join("")}</ul>`
+    : `<span class="muted">aucun mot raté pour l'instant</span>`;
+  const dev = S.me.dev ? `<div class="hdev">${esc(new Date(S.me.now * 1000).toLocaleDateString("fr-FR"))}
+    <button data-adv="1">+1 j</button><button data-adv="7">+7 j</button><button data-adv="30">+30 j</button>
+    </div>` : "";
+  $("view").innerHTML = `<div class="home">
+    <div class="htop"><div class="hname"><span>${esc(S.me.pseudo)}</span></div>
+      <div class="hinfo"><ul>
+        <li><b>Leçon atteinte :</b> ${st.last_lesson ? esc(st.last_lesson) : "aucune"}</li>
+        <li><b>Temps de séance cumulé :</b> ${dur}</li>
+        <li><b>Items les plus faibles :</b> ${weak}</li>
+        <li><b>Mots les plus difficiles :</b> ${hard}</li></ul></div></div>
+    <div class="hicons">
+      <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
+      <a class="hico main" href="#/seance" title="Séance">${HOME_PLAY}<span>${S.me.active_session
+        ? "Reprendre la séance" : "Séance"}</span></a>
+      <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
+    <div class="hfoot">${dev}<button class="hquit" id="hquit" type="button" title="Déconnexion"
+      aria-label="Déconnexion">${smIcon("door")}</button></div></div>`;
+  $("hquit").onclick = () => logout();
 }
 
 // ---------- séance ----------
@@ -275,8 +297,8 @@ function drawSeanceSlide() {
 }
 function drawSeance() {
   const s = SE.s;
-  // séance sobre : pendant les exercices, la barre latérale remplace la barre du haut (gardée au programme, au bilan)
-  $("top").hidden = s.status === "main" && s.begun;
+  // séance sobre : pendant les exercices, la barre latérale remplace le lien « ← Accueil » (programme, bilan : lien)
+  $("homelink").hidden = s.status === "main" && s.begun;
   if (s.status === "main" && !s.begun) return drawProgramme(s);
   if (s.status === "main") return drawMain(s);
   if (s.status === "vocab") return post("/close", {});  // ancienne séance avec une phase de vocabulaire finale

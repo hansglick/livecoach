@@ -580,3 +580,35 @@ main:has(> .col) { max-width: 1540px; }
   border-radius: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .smenu, .smtab svg { transition: none; } }
 .smtitle { margin: 0 0 6px; }  /* mention « Séance » en tête de la barre latérale */
+/* accueil : nom | repères (trait vertical), puis trait horizontal et trois gros logos ; porte en bas à droite */
+.home { min-height: calc(100vh - 56px); display: flex; flex-direction: column; }
+.htop { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 52vh; }
+.hname { display: grid; place-items: center; border-right: 1px solid #cfcfcf; border-radius: 12px 0 0 12px;
+  /* fond provisoire : à remplacer par l'image choisie */
+  background: radial-gradient(ellipse at 30% 30%, #ffffff 0%, #eeeeef 55%, #e2e2e5 100%); }
+.hname span { font-size: 64px; font-weight: 600; color: var(--violet); letter-spacing: .01em; }
+.hinfo { display: flex; align-items: center; padding: 24px 48px; }
+.hinfo > ul { margin: 0; padding-left: 20px; display: grid; gap: 18px; font-size: 16px; }
+.hinfo ul.sub { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: circle; }
+.hinfo .he { font-size: 19px; }
+.hbook { border: 0; background: none; color: var(--grey); padding: 0 0 0 6px; vertical-align: -5px; }
+.hbook:hover { color: var(--ink); }
+.hbook svg { width: 20px; height: 20px; }
+.hicons { border-top: 1px solid #cfcfcf; display: flex; justify-content: center; align-items: center; gap: 120px;
+  padding: 36px 0 10px; }
+.hico { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #3a3a3a; }
+.hico svg { width: 64px; height: 64px; }
+.hico span { font-size: 13px; color: var(--grey); }
+.hico:hover { color: var(--ink); }
+.hico.main { color: var(--violet); }
+.hico.main svg { width: 96px; height: 96px; }
+.hico.main:hover { color: #5530b8; }
+.hfoot { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 0 0 4px; }
+.hquit { border: 0; background: none; color: var(--grey); padding: 6px; }
+.hquit:hover { color: var(--ink); }
+.hquit svg { width: 30px; height: 30px; }
+.hdev { font-size: 12px; color: var(--grey); display: flex; gap: 4px; align-items: center; }
+.hdev button { font-size: 11px; padding: 1px 6px; border: 1px solid var(--line); background: #fff; border-radius: 4px; }
+/* autres pages : petit lien de retour à l'accueil, à la place de la bande du haut */
+.homelink { display: inline-block; margin: 16px 0 0 28px; font-size: 13px; color: var(--grey); }
+.homelink:hover { color: var(--ink); }
