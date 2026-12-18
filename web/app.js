@@ -230,12 +230,40 @@ async function post(path, body) {
   try { SE.s = await api(`/session/${SE.s.id}${path}`, body); } finally { SE.busy = false; }
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
-  drawSeance();
+  drawSeanceSlide();
 }
 const endMain = () => post("/end_main", {});
 // focus de traduction (concept) : les aides sous les mots français sont affichées d'office
 const hintDefault = () => !!(SE.s && SE.s.exercise && (SE.s.exercise.fhint || []).length);
 
+// Passage d'un écran de séance au suivant (option A) : les fenêtres de l'écran (exercice, évaluation, fiche…)
+// sortent par la gauche pendant que celles du nouvel écran entrent par la droite, collées comme un carrousel. La barre
+// du haut (chrono, arrêt) reste fixe. Pas de glissement vers ou depuis le programme et le récapitulatif.
+const SLIDE = {duration: 650, easing: "cubic-bezier(.65, 0, .35, 1)"};
+function drawSeanceSlide() {
+  const had = !!document.querySelector("#view .sbar");
+  const ghosts = had ? [...document.querySelectorAll("#view .col > :not(.sbar)")].map(el => {
+    const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+    g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+    Object.assign(g.style, {position: "fixed", top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`,
+      height: `${r.height}px`, margin: "0", zIndex: "5", pointerEvents: "none"});
+    return g;
+  }) : [];
+  drawSeance();
+  const fresh = [...document.querySelectorAll("#view .col > :not(.sbar)")];
+  if (!ghosts.length || !document.querySelector("#view .sbar") || matchMedia("(prefers-reduced-motion: reduce)")
+    .matches) return;
+  const root = document.documentElement, ox = root.style.overflowX;
+  root.style.overflowX = "hidden";
+  ghosts.forEach(g => document.body.appendChild(g));
+  const anims = [
+    ...ghosts.map(g => g.animate([{transform: "translateX(0)"}, {transform: "translateX(-110vw)"}],
+      {...SLIDE, fill: "forwards"})),
+    ...fresh.map(el => el.animate([{transform: "translateX(110vw)"}, {transform: "translateX(0)"}], SLIDE)),
+  ];
+  Promise.all(anims.map(a => a.finished)).finally(() => {
+    ghosts.forEach(g => g.remove()); root.style.overflowX = ox; });
+}
 function drawSeance() {
   const s = SE.s;
   if (s.status === "main" && !s.begun) return drawProgramme(s);
@@ -673,7 +701,7 @@ async function showAnswer(e, body, path = "/answer") {
   if (!next) return post(path, body);
   SE.s = next; SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
-  drawSeance();
+  drawSeanceSlide();
 }
 // réussite : le score gagné (+1, ou +0,5 si l'aide a été affichée) se pose comme un coup de tampon au-dessus des
 // smileys, puis s'estompe (option D). Posé sur la page, il survit au passage à l'exercice suivant.
