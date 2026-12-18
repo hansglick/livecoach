@@ -200,8 +200,16 @@ async function renderMenu() {
   const st = await api("/state");
   const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
   const dur = `${h}h${String(m).padStart(2, "0")}`;
-  const todo = st.weak.map(x => `<li><bdi>${esc(item(x.id).label)}</bdi>
-    <span class="muted">${Math.round(100 * x.r)} %</span><button class="hbook" type="button" data-fiche="${esc(x.id)}"
+  // à réviser : les 3 fiches vidéo dont un item a la mémoire R(t) la plus basse (au moins 15 évaluations) ;
+  // titre de la fiche seul (sans sous-item ni index), binyan en gras pour une conjugaison
+  const seen = new Set(), weak = [];
+  for (const x of st.items.filter(x => x.n_eval >= 15).sort((a, b) => a.r - b.r)) {
+    const f = item(x.id).fiche?.id || x.id;
+    if (!seen.has(f) && weak.length < 3) { seen.add(f); weak.push(x.id); }
+  }
+  const ftitle = id => { const it = item(id), html = mixed((it.titre || it.label).split(" — ")[0]);
+    return it.type === "conjugaison" ? html.replace(/<bdi[^>]*>[^<]*<\/bdi>/, m => `<b>${m}</b>`) : html; };
+  const todo = weak.map(id => `<li>${ftitle(id)}<button class="hbook" type="button" data-fiche="${esc(id)}"
     title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button></li>`).concat(
     st.hard_vocab.map(v => `<li>${esc(v.fr)} — <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
@@ -212,7 +220,7 @@ async function renderMenu() {
       <div class="hinfo"><div>
         <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
           <div class="hdur">${dur}</div></div>
-        <div class="hrev"><b>À réviser</b>${revise}</div></div></div></div>
+        <div class="hrev"><u>À réviser</u>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance" title="Séance">${HOME_PLAY}<span>${S.me.active_session
