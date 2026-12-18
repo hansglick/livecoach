@@ -211,7 +211,7 @@ async function renderMenu() {
     <div class="htop"><div class="hname"><span>${esc(name)}</span></div>
       <div class="hinfo"><div>
         <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
-          <span class="hdur">- ${dur}</span></div>
+          <div class="hdur">${dur}</div></div>
         <div class="hrev"><b>À réviser</b>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>

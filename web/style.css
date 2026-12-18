@@ -591,9 +591,9 @@ main:has(> .col) { max-width: 1540px; }
 .hinfo > ul { margin: 0; padding-left: 20px; display: grid; gap: 18px; font-size: 16px; }
 .hlevel { font-size: 48px; line-height: 1.1; margin-bottom: 28px; }
 .hrev { font-size: 16px; }
-.hdur { font-size: 32px; color: var(--grey); font-style: italic; }
-.hrev ul.sub { list-style: disc; }
-.hrev ul.sub li::marker { color: #000; }
+.hdur { line-height: 1.2; font-size: 32px; color: var(--grey); font-style: italic; }
+.hinfo .hrev ul.sub { list-style: disc; }
+.hinfo .hrev ul.sub li::marker { color: #000; }
 .hinfo ul.sub { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: circle; }
 .hinfo .he { font-size: 19px; }
 .hbook { border: 0; background: none; color: var(--grey); padding: 0 0 0 6px; vertical-align: -5px; }
