@@ -528,3 +528,14 @@ main:has(> .col) { max-width: 1540px; }
 .ftrail { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: #d6dfdb; }
 .fdot { position: absolute; top: .5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #d6dfdb;
   transform: translate(-50%, -50%) scale(0); }
+/* évaluation : le trait vertical et le bouton « next » sont à droite des smileys ; ce sont les smileys qui glissent */
+.evalp .vrow { position: relative; align-items: center; }
+.evalp .vslide { position: relative; z-index: 2; display: flex; align-items: center; gap: 22px;
+  background: var(--panel); padding: 6px 0 6px 12px; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.evalp .vline { width: 1px; align-self: stretch; background: #cfcfcf; transform: scaleY(0); transform-origin: top;
+  transition: transform .45s ease-out; }
+.evalp .vrow.line .vline { transform: scaleY(1); }
+.evalp .vnext { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translateY(-50%); text-align: center; }
+.evalp .vnext .lab { display: block; font-size: 12px; color: #999; margin-top: 4px; }
+.evalp .vrow:not(.line) .vline { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .evalp .vslide, .evalp .vline { transition: none; } }

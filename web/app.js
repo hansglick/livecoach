@@ -522,7 +522,7 @@ function drawMain(s) {
     : " hint-off"}${hintAnim ? " hintanim" : ""}">
       <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
-      <div class="verdict">${SMILEYS}</div>${e.answer ? answerHtml(e.answer.he, e.answer.fr) : ""}</div>
+      ${VERDICT}${e.answer ? answerHtml(e.answer.he, e.answer.fr) : ""}</div>
     ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(false); if (SE.fiche.anim) revealFiche(); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
@@ -685,12 +685,9 @@ function reserveHeight(el, html) {
 // Réponse possible : bloc (phrase + traduction) suivi d'un trait vertical ; le bouton « next » est posé derrière le
 // bloc, qui le découvre en glissant vers la gauche
 const ICON_CHEVRON = svg(`<path d="m9 6 6 6-6 6"/>`);
-const answerHtml = (he, fr) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansrow" id="ansrow">
-  <div class="ansslide" id="ansslide"><div class="ansblock"><div class="ans-he" dir="rtl" lang="he"><span
-    id="anshe">${esc(he)}</span>${speaker(he, true)}</div><div class="ans-fr" id="ansfr">${esc(fr)}</div></div>
-    <div class="ansline"></div></div>
-  <div class="ansnext" id="ansnext"><button class="nextbtn" id="nextbtn" type="button" aria-label="Question suivante"
-    disabled>${ICON_CHEVRON}</button><span class="lab">next</span></div></div></div>`;
+const answerHtml = (he, fr) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansblock"><div
+  class="ans-he" dir="rtl" lang="he"><span id="anshe">${esc(he)}</span>${speaker(he, true)}</div><div class="ans-fr"
+  id="ansfr">${esc(fr)}</div></div></div>`;
 async function showAnswer(e, body, path = "/answer") {
   if (SE.busy) return;
   SE.busy = true;
@@ -703,26 +700,26 @@ async function showAnswer(e, body, path = "/answer") {
   he.innerHTML = `<span class="ghost">${esc(e.answer.he)}</span>`; box.classList.add("on");
   let next;
   const req = api(`/session/${SE.s.id}${path}`, body).then(r => { next = r; }, () => { next = null; });
+  // en même temps : la réponse s'écrit (puis haut-parleur et traduction) et, à droite du smiley qui pleure, le trait
+  // vertical se trace puis les smileys glissent à gauche et découvrent le bouton « next »
   const n = e.answer.he.length;
-  await new Promise(res => { let k = 0; const t = setInterval(() => { k += 1;
+  const writing = new Promise(res => { let k = 0; const t = setInterval(() => { k += 1;
     // la phrase entière est posée (reste invisible) : centrée dès le départ, les lettres écrites ne bougent pas
     const rest = e.answer.he.slice(k);
     he.innerHTML = esc(e.answer.he.slice(0, k)) + (rest ? `<span class="ghost">${esc(rest)}</span>` : "");
-    if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); });
-  popSpk(he.parentNode);
-  fr.classList.add("sweep");
-  // trait vertical à droite de la réponse, puis le bloc glisse à gauche et découvre le bouton « next » ; l'écran
-  // reste sur la réponse jusqu'au clic. 5 s après le dernier caractère de la réponse, le temps de la lire.
-  await new Promise(res => setTimeout(res, 5000));
-  const row = $("ansrow"), slide = $("ansslide"), nx = $("ansnext");
+    if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); })
+    .then(() => { popSpk(he.parentNode); fr.classList.add("sweep"); });
+  const row = $("vrow"), slide = $("vslide"), nx = $("vnext");
   row.classList.add("line");
   await new Promise(res => setTimeout(res, 500));
   const shift = nx.offsetWidth + 46;
   nx.style.left = `${slide.offsetLeft + slide.offsetWidth - shift + 28}px`;
   slide.style.transform = `translateX(-${shift}px)`;
   row.classList.add("slid");
+  // l'écran reste sur la réponse jusqu'au clic sur « next »
   await new Promise(res => { const b = $("nextbtn"); b.disabled = false;
     b.onclick = () => { b.disabled = true; res(); }; });
+  await writing;
   await req;
   SE.busy = false;
   if (!next) return post(path, body);
@@ -751,6 +748,10 @@ const SMILEYS = `<button class="face yes" id="yes" type="button" title="Réussit
   '<path d="M15.5 28.5q8.5 8 17 0"/>')}</button><button class="face no" id="no" type="button" title="Échec"
   aria-label="Échec">${FACE('<path d="M16 34q8-6.5 16 0"/>' // bouche triste
     + '<path d="M17.5 23.5q-1.6 3.4 0 5.4q1.6-2 0-5.4z"/>')}</button>`; // larme
+// rangée d'évaluation : smileys + trait vertical (glissent ensemble à gauche) et, caché derrière, le bouton « next »
+const VERDICT = `<div class="verdict vrow" id="vrow"><div class="vslide" id="vslide">${SMILEYS}<div class="vline">
+  </div></div><div class="vnext" id="vnext"><button class="nextbtn" id="nextbtn" type="button"
+  aria-label="Question suivante" disabled>${ICON_CHEVRON}</button><span class="lab">next</span></div></div>`;
 function streamSentence(el, e) {
   clearInterval(SE.streamTimer);
   if (!el.isConnected) return;
@@ -874,7 +875,7 @@ function drawVocabQ(s, bar, general, wire) {
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
       <div class="ptitle">Exercice</div><div class="instr">${consigne("Traduis le mot suivant en hébreu :", null)}</div>
       <div class="frs vword"><span id="vw"></span></div></div>
-    <div class="panel evalp"><div class="ptitle">Évaluation</div><div class="verdict">${SMILEYS}</div>
+    <div class="panel evalp"><div class="ptitle">Évaluation</div>${VERDICT}
       ${answerHtml(q.he, q.fr)}</div></div>`;
   wire();
   document.querySelector(".anssep").style.width =
