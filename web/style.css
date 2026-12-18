@@ -541,5 +541,5 @@ main:has(> .col) { max-width: 1540px; }
 @media (prefers-reduced-motion: reduce) { .evalp .vslide, .evalp .vline { transition: none; } }
 /* note écrite à la main à gauche du smiley souriant (hors flux : les smileys restent centrés) */
 .evalp .vnote { position: absolute; right: calc(100% - 4px); top: 50%; transform: translateY(-50%) rotate(-4deg);
-  width: 90px; height: 64px; pointer-events: none; }
+  width: 130px; height: 64px; pointer-events: none; }
 .evalp .vnote .hand { font-family: "Caveat", "Segoe Print", cursive; font-weight: 700; }

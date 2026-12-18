@@ -734,15 +734,26 @@ function stampScore(v) {
   const box = $("vnote");
   if (!box) return;
   const t = v === 1 ? "+1" : "+0,5", n = ++SE.noteN;
-  const text = extra => `<text x="86" y="46" text-anchor="end" class="hand" font-size="46" ${extra}>${t}</text>`;
-  box.innerHTML = `<svg viewBox="0 0 90 64" width="90" height="64" aria-label="${t}"><defs><mask id="nm${n}"
-    maskUnits="userSpaceOnUse">${text('fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"'
-    + ' stroke-dasharray="330" stroke-dashoffset="330"')}</mask></defs><g mask="url(#nm${n})">${text(
-    'fill="#7a1f2b" stroke="#7a1f2b" stroke-width="1.2"')}</g></svg>`;
-  const pen = box.querySelector("mask text");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) pen.setAttribute("stroke-dashoffset", "0");
-  else pen.animate([{strokeDashoffset: 330}, {strokeDashoffset: 0}], {duration: 1100, easing: "ease-in-out",
-    fill: "forwards"});
+  document.fonts.load('700 46px "Caveat"').catch(() => {}).then(() => writeNote(box, t, n));
+}
+function writeNote(box, t, n) {
+  box.innerHTML = `<svg viewBox="0 0 130 64" width="130" height="64" aria-label="${t}"><defs><mask id="nm${n}"
+    maskUnits="userSpaceOnUse"></mask></defs><g mask="url(#nm${n})"><text x="126" y="46" text-anchor="end" class="hand"
+    font-size="46" fill="#7a1f2b" stroke="#7a1f2b" stroke-width="1.2">${t}</text></g></svg>`;
+  // un caractère après l'autre : chaque caractère a son propre trait de feutre dans le masque, tracé à son tour
+  const ink = box.querySelector("g text"), mask = box.querySelector("mask");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  [...t].forEach((ch, k) => {
+    const pen = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    Object.entries({x: ink.getStartPositionOfChar(k).x, y: 46, class: "hand", "font-size": 46, fill: "none",
+      stroke: "#fff", "stroke-width": 12, "stroke-linecap": "round", "stroke-dasharray": 400,
+      "stroke-dashoffset": still ? 0 : 400}).forEach(([a, b]) => pen.setAttribute(a, b));
+    pen.textContent = ch;
+    mask.appendChild(pen);
+    if (!still) pen.animate([{strokeDashoffset: 400}, {strokeDashoffset: 0}], {duration: ch === "," ? 180 : 380,
+      delay: [...t].slice(0, k).reduce((d, c) => d + (c === "," ? 180 : 380), 0), easing: "ease-in-out",
+      fill: "forwards"});
+  });
 }
 // boutons Réussite / Échec : un smiley qui sourit et un smiley qui pleure, trait noir sur fond blanc
 const FACE = mouth => `<svg viewBox="0 0 48 48" width="60" height="60" fill="none" stroke="currentColor"
