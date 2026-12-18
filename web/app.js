@@ -193,9 +193,9 @@ function renderLogin() {
 // ---------- menu ----------
 // Accueil : à gauche le nom de l'élève sur un fond (image à venir), à droite quelques repères ; sous un trait, trois
 // gros logos (ressources, séance plus gros et violet, progression) ; la porte de déconnexion en bas à droite.
-const HOME_PLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-  stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6l6-3.8z"
-  fill="currentColor"/></svg>`;
+const HOME_PLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+  stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l4-4 4 4"/>
+  <path d="M6.5 8.5h6M6.5 11.5h9"/></svg>`;  // tableau de classe
 async function renderMenu() {
   const st = await api("/state");
   const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
@@ -225,8 +225,8 @@ async function renderMenu() {
         <div class="hrev"><div class="hrevt">À réviser</div>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
-      <a class="hico main" href="#/seance" title="Séance">${HOME_PLAY}<span>${S.me.active_session
-        ? "Reprendre la séance" : "Séance"}</span></a>
+      <a class="hico main" href="#/seance">${HOME_PLAY}<span>${S.me.active_session
+        ? "Reprenez le cours!" : "Commencez le cours!"}</span></a>
       <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
     <div class="hfoot"><button class="hquit" id="hquit" type="button" title="Déconnexion"
       aria-label="Déconnexion">${smIcon("door")}</button></div></div>`;

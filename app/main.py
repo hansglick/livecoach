@@ -108,7 +108,7 @@ def me(uid=Depends(user_id), c=Depends(conn)):
     r = c.execute("SELECT pseudo, clock_offset_days FROM users WHERE id = ?", (uid,)).fetchone()
     a = prof.active_session(c, uid)
     return {"pseudo": r["pseudo"], "dev": DEV, "offset_days": r["clock_offset_days"], "now": prof.now(c, uid),
-            "active_session": a["id"] if a else None}
+            "active_session": a["id"] if a and a["begun"] else None}  # séance commencée, non arrêtée
 
 
 @app.get("/api/course")
