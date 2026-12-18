@@ -482,7 +482,7 @@ main:has(> .col) { max-width: 1540px; }
    caractère */
 .spk { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   margin-inline-start: .35em; padding: 2px; border: 0; background: none; color: #111; cursor: pointer; }
-.spk svg { width: 26px; height: 26px; }
+.spk svg { width: 39px; height: 39px; }
 .spk:hover { color: #555; }
 .spk.on { color: #555; }
 .spk.fail { color: #c0392b; }
