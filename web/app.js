@@ -609,11 +609,17 @@ function drawMain(s) {
   // trait sous les boutons : de la largeur des deux boutons
   if (e.answer) document.querySelector(".anssep").style.width =
     `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
-  // pendant l'affichage de la réponse, l'écran n'est plus redessiné (l'évaluation en cours resterait perdue)
-  if ($("hintbtn")) $("hintbtn").onclick = () => { if (SE.busy) return;
+  // ampoule : aussi après l'évaluation, pendant l'affichage de la réponse ; la fenêtre Évaluation (réponse, note,
+  // bouton « next ») est alors gardée telle quelle et remise en place après le redessin de l'exercice
+  if ($("hintbtn")) $("hintbtn").onclick = () => {
+    const answering = $("answer")?.classList.contains("on");
+    if (!answering && (SE.busy || $("yes").disabled)) return;  // évaluation en cours d'envoi
     SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
-    if (SE.hint) SE.hintUsed = e.id;
-    drawMain(SE.s); };
+    if (SE.hint && !answering) SE.hintUsed = e.id;  // après l'évaluation, la note est déjà donnée
+    const ev = answering ? document.querySelector("#view .evalp") : null;
+    drawMain(SE.s);
+    if (ev) document.querySelector("#view .evalp").replaceWith(ev);
+  };
   clearTimeout(SE.toolsTimer);
   if (toolsLater && !stream && !streamFr) {
     const ctrEnd = intro && e.constraints ? 400 + 500 * e.constraints.length : 0;
