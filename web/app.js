@@ -782,7 +782,8 @@ const INTRO_SAY = {
   reprise: "On reprend l'introduction commencée la dernière fois.",
 };
 // À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; 1,5 s plus tard, la fiche
-// se dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; puis le bouton « J'ai lu, continuer » apparaît.
+// se dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; puis le bouton « J.ai lu »
+// apparaît.
 function drawIntro(s, bar, general, wire) {
   const q = s.intro_q, key = `intro:${q.item}:${q.read}`, anim = SE.streamed !== key;
   const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
