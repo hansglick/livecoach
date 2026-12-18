@@ -586,11 +586,14 @@ main:has(> .col) { max-width: 1540px; }
 .hname { display: grid; place-items: center; border-right: 1px solid #cfcfcf; border-radius: 12px 0 0 12px;
   /* fond provisoire : à remplacer par l'image choisie */
   background: radial-gradient(ellipse at 30% 30%, #ffffff 0%, #eeeeef 55%, #e2e2e5 100%); }
-.hname span { font-size: 64px; font-weight: 600; color: var(--violet); letter-spacing: .01em; }
+.hname span { font-size: 128px; font-weight: 600; color: var(--violet); letter-spacing: .01em; }
 .hinfo { display: flex; align-items: center; padding: 24px 48px; }
 .hinfo > ul { margin: 0; padding-left: 20px; display: grid; gap: 18px; font-size: 16px; }
-.hlevel { font-size: 64px; line-height: 1.1; margin-bottom: 28px; }
+.hlevel { font-size: 48px; line-height: 1.1; margin-bottom: 28px; }
 .hrev { font-size: 16px; }
+.hdur { font-size: 32px; color: var(--grey); font-style: italic; }
+.hrev ul.sub { list-style: disc; }
+.hrev ul.sub li::marker { color: #000; }
 .hinfo ul.sub { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: circle; }
 .hinfo .he { font-size: 19px; }
 .hbook { border: 0; background: none; color: var(--grey); padding: 0 0 0 6px; vertical-align: -5px; }
@@ -598,13 +601,13 @@ main:has(> .col) { max-width: 1540px; }
 .hbook svg { width: 20px; height: 20px; }
 .hicons { border-top: 1px solid #cfcfcf; display: flex; justify-content: center; align-items: center; gap: 120px;
   padding: 36px 0 10px; }
-.hico { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #3a3a3a; }
+.hico { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #a3a3a3; }
 .hico svg { width: 64px; height: 64px; }
 .hico span { font-size: 13px; color: var(--grey); }
-.hico:hover { color: var(--ink); }
-.hico.main { color: var(--violet); }
+.hico:hover { color: #6b6b6b; }
+.hico.main { color: #111; }
 .hico.main svg { width: 96px; height: 96px; }
-.hico.main:hover { color: #5530b8; }
+.hico.main:hover { color: #444; }
 .hfoot { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 0 0 4px; }
 .hquit { border: 0; background: none; color: var(--grey); padding: 6px; }
 .hquit:hover { color: var(--ink); }

@@ -206,20 +206,19 @@ async function renderMenu() {
     st.hard_vocab.map(v => `<li>${esc(v.fr)} — <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;
-  const dev = S.me.dev ? `<div class="hdev">${esc(new Date(S.me.now * 1000).toLocaleDateString("fr-FR"))}
-    <button data-adv="1">+1 j</button><button data-adv="7">+7 j</button><button data-adv="30">+30 j</button>
-    </div>` : "";
+  const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
   $("view").innerHTML = `<div class="home">
-    <div class="htop"><div class="hname"><span>${esc(S.me.pseudo)}</span></div>
+    <div class="htop"><div class="hname"><span>${esc(name)}</span></div>
       <div class="hinfo"><div>
-        <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"} - ${dur}</div>
+        <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
+          <span class="hdur">- ${dur}</span></div>
         <div class="hrev"><b>À réviser</b>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance" title="Séance">${HOME_PLAY}<span>${S.me.active_session
         ? "Reprendre la séance" : "Séance"}</span></a>
       <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
-    <div class="hfoot">${dev}<button class="hquit" id="hquit" type="button" title="Déconnexion"
+    <div class="hfoot"><button class="hquit" id="hquit" type="button" title="Déconnexion"
       aria-label="Déconnexion">${smIcon("door")}</button></div></div>`;
   $("hquit").onclick = () => logout();
 }
