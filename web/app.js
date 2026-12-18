@@ -781,8 +781,8 @@ const INTRO_SAY = {
   progres: "Tu as bien progressé, on va essayer quelque chose de nouveau !",
   reprise: "On reprend l'introduction commencée la dernière fois.",
 };
-// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; 3 s plus tard, la fiche se
-// dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; puis le bouton « J'ai lu, continuer » apparaît.
+// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; 1,5 s plus tard, la fiche
+// se dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; puis le bouton « J'ai lu, continuer » apparaît.
 function drawIntro(s, bar, general, wire) {
   const q = s.intro_q, key = `intro:${q.item}:${q.read}`, anim = SE.streamed !== key;
   const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
@@ -816,7 +816,7 @@ function drawIntro(s, bar, general, wire) {
       if (!box) return;
       box.classList.replace("covered", "uncover");
       SE.introTimer = setTimeout(() => { const w = $("introgow"); if (w) w.classList.add("shown"); }, 2400);
-    }, 3000);
+    }, 1500);
   }, Math.min(35, 2200 / n));
 }
 
