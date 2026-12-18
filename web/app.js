@@ -212,8 +212,8 @@ async function renderMenu() {
     title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
     <span>${ftitle(id)}</span></li>`).concat(
     st.hard_vocab.map(v => `<li class="hvoc"><span class="hbul hshin" lang="he" aria-hidden="true">ש</span>
-    <span>${esc(v.fr)} —
-    <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></span></li>`));
+    <span><span class="he" dir="rtl" lang="he">${esc(v.he)}</span> — <span class="hsub">${esc(v.fr)}</span></span>
+    </li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
