@@ -219,7 +219,7 @@ async function renderMenu() {
       <div class="hinfo"><div>
         <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
           <div class="hdur">${dur}</div></div>
-        <div class="hrev"><u>À réviser</u>${revise}</div></div></div></div>
+        <div class="hrev"><div class="hrevt">À réviser</div>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance" title="Séance">${HOME_PLAY}<span>${S.me.active_session
