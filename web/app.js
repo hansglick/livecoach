@@ -370,7 +370,8 @@ function drawMain(s) {
     ${esc(s.lessons_added.join(", "))}</section>` : "";
   const general = `<section><h3>Exercices posés</h3><b>${s.n_done}</b></section>
     <section><h3>Réussites / échecs</h3><b><span class="ok">${nb(s.n_ok)}</span> / <span class="ko">${s.n_ko}</span></b>
-    </section><section><h3>Vocabulaire</h3><b>${s.n_vocab_ok} réussie${s.n_vocab_ok > 1 ? "s" : ""} / ${s.n_vocab}</b>
+    </section>${nextLesson(s)}<section><h3>Vocabulaire</h3>
+    <b>${s.n_vocab_ok} réussie${s.n_vocab_ok > 1 ? "s" : ""} / ${s.n_vocab}</b>
     </section>
     <section><h3>Items de la séance</h3>${s.pool.insuffisant} <span class="bin insuffisant">insuffisants</span>
       ${s.pool.satisfaisant} <span class="bin satisfaisant">satisfaisants</span>${s.pool.termine ? ` · ${
@@ -382,10 +383,12 @@ function drawMain(s) {
       drawMain(SE.s); };
   };
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
+  if (s.intro_q) return drawIntro(s, bar, general, wire);
   if (!e) {
     $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
       <div class="panel"><p>Plus rien à proposer : tes items n'ont plus d'exercice disponible et le vocabulaire de
-      la séance est terminé (15 questions au plus).</p><button class="btn" id="toend">Terminer la séance</button></div></div>`;
+      la séance est terminé (15 questions au plus).</p>
+      <button class="btn" id="toend">Terminer la séance</button></div></div>`;
     wire(); $("toend").onclick = () => post("/close", {});
     return;
   }
@@ -462,7 +465,7 @@ function drawMain(s) {
   // la fiche s'ouvre sous l'évaluation
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo${SE.hint ? ""
     : " hint-off"}${hintAnim ? " hintanim" : ""}">
-      <div class="ptitle">Exercice</div>${body}</div>
+      <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       <div class="verdict">${SMILEYS}</div>${e.answer ? `<div class="answer" id="answer">
         <hr class="anssep"><div class="ans-he" dir="rtl" lang="he" id="anshe">${esc(e.answer.he)}</div>
@@ -685,6 +688,39 @@ function streamFrench(el, e, fr) {
     if (rest) setTimeout(() => rest.classList.add("shown"), late * 1000);
     landTools(e.id, late);
   }, Math.min(45, 2200 / n));
+}
+
+// prochaine leçon : nombre d'items passés au-dessus de 85 % depuis la dernière ouverture / nombre requis
+function nextLesson(s) {
+  const n = s.next_lesson;
+  if (!n || !n.lesson) return `<section><h3>Prochaine leçon</h3><span class="small muted">toutes ouvertes</span>
+    </section>`;
+  return `<section><h3>Prochaine leçon : ${esc(n.lesson)}</h3><b>${Math.min(n.crossed, n.need)} / ${n.need}</b>
+    <span class="small muted">item${n.need > 1 ? "s" : ""} au-dessus de 85 %</span></section>`;
+}
+
+// processus d'introduction : lecture (puis relecture) de la fiche vidéo du nouvel item, avant ses exercices
+const INTRO_SAY = {
+  debut: "On commence par quelque chose de nouveau.",
+  progres: "Tu as bien progressé, on va essayer quelque chose de nouveau !",
+  reprise: "On reprend l'introduction commencée la dernière fois.",
+};
+function drawIntro(s, bar, general, wire) {
+  const q = s.intro_q;
+  const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
+    : `${q.announce ? `${INTRO_SAY[q.announce]} ` : ""}Lis cette fiche, puis tu feras deux exercices dessus.`;
+  const les = q.announce && q.lessons.length ? `<div class="small muted">Leçon${q.lessons.length > 1 ? "s" : ""}
+    ajoutée${q.lessons.length > 1 ? "s" : ""} : ${esc(q.lessons.join(", "))}</div>` : "";
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
+    <div class="panel exo intro"><div class="ptitle">Introduction · ${q.read === 2 ? "relecture" : "lecture"}</div>
+      <p class="say">${esc(say)}</p>${les}</div>
+    <div class="fichebox" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo" scrolling="no"
+      src="${ficheUrl(q.item)}"></iframe></div>
+    <div class="verdict introgo">
+      <button class="btn" id="introgo" type="button">J'ai lu, continuer</button></div></div>`;
+  wire();
+  wireFiche(true);
+  $("introgo").onclick = () => { scrollTo(0, 0); post("/intro_next", {}); };
 }
 
 // question de vocabulaire, entrelacée avec les exercices (une tous les 3 exercices classiques) : même présentation

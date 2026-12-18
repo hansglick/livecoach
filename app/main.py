@@ -174,10 +174,13 @@ def session_payload(c, uid, sid):
     elif v["status"] == "main":
         # exercices classiques entrelacés avec le vocabulaire (une question tous les 3 exercices)
         nq = prof.next_question(c, uid, sid)
-        v["exercise"] = v["vocab_q"] = None
+        v["exercise"] = v["vocab_q"] = v["intro_q"] = None
         if nq and nq[0] == "exercise":
             row = c.execute("SELECT * FROM exercises WHERE id = ?", (nq[1],)).fetchone()
             v["exercise"] = exercise_view(c, row, sid)
+            v["exercise"]["intro"] = prof.intro_position(c, sid, nq[1])  # rang 1-3 dans l'introduction, sinon None
+        elif nq and nq[0] == "fiche":
+            v["intro_q"] = nq[1]
         elif nq:
             v["vocab_q"] = prof.vocab_view(c.execute("SELECT * FROM vocab_questions WHERE id = ?", (nq[1],)).fetchone())
     else:
@@ -220,6 +223,12 @@ def session_end_main(sid: int, a: EndMain = EndMain(), uid=Depends(user_id), c=D
         prof.close(c, uid, sid)
     else:
         prof.end_main(c, uid, sid)
+    return session_payload(c, uid, sid)
+
+
+@app.post("/api/session/{sid}/intro_next")
+def session_intro_next(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    prof.intro_next(c, uid, sid)
     return session_payload(c, uid, sid)
 
 

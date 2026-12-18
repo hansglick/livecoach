@@ -64,7 +64,8 @@ def add_columns(conn):
     """Colonnes ajoutées après la création des bases existantes."""
     for table, col, decl in (("exercises", "retry_of", "INTEGER"),
                              ("sessions", "stopped", "TEXT NOT NULL DEFAULT '[]'"),
-                             ("sessions", "begun", "INTEGER NOT NULL DEFAULT 1")):
+                             ("sessions", "begun", "INTEGER NOT NULL DEFAULT 1"),
+                             ("sessions", "intro", "TEXT NOT NULL DEFAULT '{}'")):
         if col not in [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
