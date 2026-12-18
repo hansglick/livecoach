@@ -102,8 +102,15 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-fiche]");
   if (!b) return;
   if (b.dataset.inline !== undefined && SE.s && SE.s.exercise) {  // séance : fiche sous l'exercice
+    // ouverture / fermeture sur place : le reste de l'écran (exercice, évaluation en cours) n'est pas redessiné
     SE.fiche = SE.fiche ? null : {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
-    drawMain(SE.s);
+    b.classList.toggle("on", !!SE.fiche);
+    const old = document.querySelector("#view .fichewrap");
+    if (old) old.remove();
+    if (SE.fiche) {
+      document.querySelector("#view .evalp").insertAdjacentHTML("afterend", ficheBox());
+      wireFiche(false); revealFiche(); SE.fiche.anim = false;
+    }
     return;
   }
   openFiche(b.dataset.fiche, b.dataset.rang);
@@ -427,7 +434,7 @@ function drawMain(s) {
     // arrêt prématuré : la séance se clôt directement
     $("stop").onclick = () => post("/end_main", {early: true});
     $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
-      drawMain(SE.s); };
+      if (!SE.busy) drawMain(SE.s); };
   };
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (s.intro_q) return drawIntro(s, bar, general, wire);
@@ -533,7 +540,9 @@ function drawMain(s) {
   // trait sous les boutons : de la largeur des deux boutons
   if (e.answer) document.querySelector(".anssep").style.width =
     `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
-  if ($("hintbtn")) $("hintbtn").onclick = () => { SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
+  // pendant l'affichage de la réponse, l'écran n'est plus redessiné (l'évaluation en cours resterait perdue)
+  if ($("hintbtn")) $("hintbtn").onclick = () => { if (SE.busy) return;
+    SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
     if (SE.hint) SE.hintUsed = e.id;
     drawMain(SE.s); };
   clearTimeout(SE.toolsTimer);
