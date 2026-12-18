@@ -206,7 +206,8 @@ async function renderMenu() {
 }
 
 // ---------- séance ----------
-const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false, info: !!localStorage.getItem("prof-info")};
+const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false, noteN: 0,
+  info: !!localStorage.getItem("prof-info")};
 async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
@@ -727,17 +728,21 @@ async function showAnswer(e, body, path = "/answer") {
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
   drawSeanceSlide();
 }
-// réussite : le score gagné (+1, ou +0,5 si l'aide a été affichée) se pose comme un coup de tampon au-dessus des
-// smileys, puis s'estompe (option D). Posé sur la page, il survit au passage à l'exercice suivant.
+// réussite : le prof écrit la note à la main (+1, ou +0,5 si l'aide a été affichée), en rouge bordeaux, à gauche du
+// smiley souriant (option A, tracé au feutre : l'encre pleine suit la pointe). Elle glisse avec les smileys et reste.
 function stampScore(v) {
-  const r = document.querySelector(".evalp .verdict").getBoundingClientRect();
-  const el = document.createElement("div");
-  el.className = `stamp ${v === 1 ? "full" : "half"}`;
-  el.textContent = v === 1 ? "+1" : "+0,5";
-  el.style.left = `${r.left + r.width / 2}px`;
-  el.style.top = `${r.top + r.height / 2}px`;
-  el.addEventListener("animationend", () => el.remove());
-  document.body.appendChild(el);
+  const box = $("vnote");
+  if (!box) return;
+  const t = v === 1 ? "+1" : "+0,5", n = ++SE.noteN;
+  const text = extra => `<text x="86" y="46" text-anchor="end" class="hand" font-size="46" ${extra}>${t}</text>`;
+  box.innerHTML = `<svg viewBox="0 0 90 64" width="90" height="64" aria-label="${t}"><defs><mask id="nm${n}"
+    maskUnits="userSpaceOnUse">${text('fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"'
+    + ' stroke-dasharray="330" stroke-dashoffset="330"')}</mask></defs><g mask="url(#nm${n})">${text(
+    'fill="#7a1f2b" stroke="#7a1f2b" stroke-width="1.2"')}</g></svg>`;
+  const pen = box.querySelector("mask text");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) pen.setAttribute("stroke-dashoffset", "0");
+  else pen.animate([{strokeDashoffset: 330}, {strokeDashoffset: 0}], {duration: 1100, easing: "ease-in-out",
+    fill: "forwards"});
 }
 // boutons Réussite / Échec : un smiley qui sourit et un smiley qui pleure, trait noir sur fond blanc
 const FACE = mouth => `<svg viewBox="0 0 48 48" width="60" height="60" fill="none" stroke="currentColor"
@@ -749,7 +754,8 @@ const SMILEYS = `<button class="face yes" id="yes" type="button" title="Réussit
   aria-label="Échec">${FACE('<path d="M16 34q8-6.5 16 0"/>' // bouche triste
     + '<path d="M17.5 23.5q-1.6 3.4 0 5.4q1.6-2 0-5.4z"/>')}</button>`; // larme
 // rangée d'évaluation : smileys + trait vertical (glissent ensemble à gauche) et, caché derrière, le bouton « next »
-const VERDICT = `<div class="verdict vrow" id="vrow"><div class="vslide" id="vslide">${SMILEYS}<div class="vline">
+const VERDICT = `<div class="verdict vrow" id="vrow"><div class="vslide" id="vslide"><div class="vnote"
+  id="vnote"></div>${SMILEYS}<div class="vline">
   </div></div><div class="vnext" id="vnext"><button class="nextbtn" id="nextbtn" type="button"
   aria-label="Question suivante" disabled>${ICON_CHEVRON}</button><span class="lab">next</span></div></div>`;
 function streamSentence(el, e) {

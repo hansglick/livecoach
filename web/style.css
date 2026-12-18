@@ -539,3 +539,7 @@ main:has(> .col) { max-width: 1540px; }
 .evalp .vnext .lab { display: block; font-size: 12px; color: #999; margin-top: 4px; }
 .evalp .vrow:not(.line) .vline { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .evalp .vslide, .evalp .vline { transition: none; } }
+/* note écrite à la main à gauche du smiley souriant (hors flux : les smileys restent centrés) */
+.evalp .vnote { position: absolute; right: calc(100% - 4px); top: 50%; transform: translateY(-50%) rotate(-4deg);
+  width: 90px; height: 64px; pointer-events: none; }
+.evalp .vnote .hand { font-family: "Caveat", "Segoe Print", cursive; font-weight: 700; }
