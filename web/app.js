@@ -221,6 +221,8 @@ function tick() {
     "0")}`;
     el.classList.toggle("low", r < 120); }
   if (r <= 0 && !SE.busy) endMain();
+  else if (SE.toolsAt && SE.s.exercise && SE.toolsShown === SE.s.exercise.id && !SE.busy
+    && Date.now() - SE.toolsAt >= 10000) nudgeTools();
 }
 async function post(path, body) {
   if (SE.busy) return;
@@ -605,8 +607,16 @@ function wireFiche(anim) {
 // livre et ampoule : atterrissage (après « delay » secondes), une seule fois par exercice
 function landTools(id, delay = 0) {
   SE.toolsShown = id;
+  SE.toolsAt = Date.now() + delay * 1000;
   document.querySelectorAll(".exo .tools.later .icon").forEach((b, i) => {
     b.style.animationDelay = `${delay + i * 0.12}s`; b.classList.add("arrive"); });
+}
+// toutes les 10 s, livre et ampoule rejouent leur atterrissage : un rappel discret que de l'aide est disponible
+function nudgeTools() {
+  SE.toolsAt = Date.now();
+  document.querySelectorAll(".exo .tools .icon").forEach((b, i) => {
+    b.classList.remove("arrive", "nudge"); void b.offsetWidth;
+    b.style.animationDelay = `${i * 0.12}s`; b.classList.add("nudge"); });
 }
 function reserveHeight(el, html) {
   const panel = el && el.closest(".panel");

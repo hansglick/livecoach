@@ -208,7 +208,9 @@ table.t tr.sel td { background: #faf8ff; }
 .tools.later .icon.arrive { animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) forwards; }
 @keyframes arrive { 0% { opacity: 0; transform: translateY(-22px); } 60% { opacity: 1; }
   100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive { animation: none; opacity: 1; } }
+.exo .tools .icon.nudge { animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+@media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive, .exo .tools .icon.nudge { animation: none;
+  opacity: 1; } }
 /* surlignage du passage à modifier, une fois la phrase écrite */
 mark.appear { animation: hl .5s ease-out both; }
 @keyframes hl { from { background: transparent; border-bottom-color: transparent; } }
