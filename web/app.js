@@ -200,20 +200,16 @@ async function renderMenu() {
   const st = await api("/state");
   const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
   const dur = `${h}h${String(m).padStart(2, "0")}`;
-  // à réviser : les 3 fiches vidéo dont un item a la mémoire R(t) la plus basse (au moins 7 évaluations) ;
-  // titre de la fiche seul (sans sous-item ni index), binyan en gras pour une conjugaison
-  const seen = new Set(), weak = [];
-  for (const x of st.items.filter(x => x.n_eval >= 7).sort((a, b) => a.r - b.r)) {
-    const f = item(x.id).fiche?.id || x.id;
-    if (!seen.has(f) && weak.length < 3) { seen.add(f); weak.push(x.id); }
-  }
-  const ftitle = id => { const it = item(id), html = mixed((it.titre || it.label).split(" — ")[0]);
-    return it.type === "conjugaison" ? html.replace(/<bdi[^>]*>[^<]*<\/bdi>/, m => `<b>${m}</b>`) : html; };
-  // puce = livre ouvert (ouvre la fiche) pour une fiche, ש en gras pour un mot de vocabulaire
+  // à réviser : les 3 items à la mémoire R(t) la plus basse (au moins 7 évaluations) ; titre de la fiche vidéo
+  // sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
+  const weak = st.items.filter(x => x.n_eval >= 7).sort((a, b) => a.r - b.r).slice(0, 3).map(x => x.id);
+  const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
+    return mixed(head) + (sub ? ` <span class="hsub">– ${mixed(sub)}</span>` : ""); };
+  // puce = livre ouvert (ouvre la fiche) pour un item, ש pour un mot de vocabulaire
   const todo = weak.map(id => `<li><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
     title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
     <span>${ftitle(id)}</span></li>`).concat(
-    st.hard_vocab.map(v => `<li><b class="hbul hshin" lang="he" aria-hidden="true">ש</b><span>${esc(v.fr)} —
+    st.hard_vocab.map(v => `<li><span class="hbul hshin" lang="he" aria-hidden="true">ש</span><span>${esc(v.fr)} —
     <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></span></li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;
