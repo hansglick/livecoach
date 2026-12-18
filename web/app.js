@@ -921,10 +921,10 @@ const INTRO_SAY = {
 // une pastille de la couleur de la bordure file du coin supérieur gauche de la fiche au coin droit et trace la
 // bordure supérieure (option A, trait net) ; puis la fiche se dévoile de haut en bas (2,4 s, comme une couverture
 // qu'on retire) ; enfin le bouton « J'ai lu, continuer » apparaît.
-// pastille qui trace la bordure supérieure de la fiche (1,1 s) ; renvoie une promesse résolue à la fin du tracé
+// pastille qui trace la bordure supérieure de la fiche (0,55 s) ; renvoie une promesse résolue à la fin du tracé
 function drawTopBorder(d) {
   if (!d || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
-  const W = d.offsetWidth, ease = "cubic-bezier(.6, 0, .3, 1)", RUN = 1100;
+  const W = d.offsetWidth, ease = "cubic-bezier(.6, 0, .3, 1)", RUN = 550;
   d.innerHTML = '<div class="ftrail"></div><div class="fdot"></div>';
   const trail = d.firstChild, dot = d.lastChild;
   const anims = [
