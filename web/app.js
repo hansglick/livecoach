@@ -517,7 +517,7 @@ function drawMain(s) {
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       <div class="verdict">${SMILEYS}</div>${e.answer ? answerHtml(e.answer.he, e.answer.fr) : ""}</div>
     ${ficheBox()}</div>`;
-  if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
+  if (SE.fiche) { wireFiche(false); if (SE.fiche.anim) revealFiche(); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
   wire();
   // aide demandée (ampoule) pendant l'exercice : une réussite vaut 0,5 ; la fiche vidéo ne compte pas
@@ -564,8 +564,20 @@ function drawMain(s) {
 function ficheBox() {
   const f = SE.fiche;
   if (!f) return "";
-  return `<div class="fichebox" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo" scrolling="no"
-    src="${ficheUrl(f.id, f.rang)}"></iframe></div>`;
+  return `<div class="fichewrap"><div class="fichebox${f.anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe"
+    title="Fiche vidéo" scrolling="no" src="${ficheUrl(f.id, f.rang)}"></iframe></div><div class="fdraw"
+    id="fdraw"></div></div>`;
+}
+// ouverture d'une fiche (livre ouvert ou introduction) : la pastille trace la bordure supérieure, puis la fiche se
+// dévoile de haut en bas ; then : appelé à la fin du dévoilement
+function revealFiche(then) {
+  drawTopBorder($("fdraw")).then(() => {
+    const box = $("fichebox");
+    if (!box) return;
+    box.classList.replace("covered", "uncover");
+    setTimeout(() => { const d = $("fdraw"); if (d) d.innerHTML = ""; }, 400);  // la vraie bordure prend le relais
+    if (then) setTimeout(then, 2400);
+  });
 }
 const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !important; background: transparent;
     margin: 0; }
@@ -831,13 +843,7 @@ function drawIntro(s, bar, general, wire) {
     if (k < n) return;
     clearInterval(SE.streamTimer);
     $("introp").classList.add("said");
-    drawTopBorder($("fdraw")).then(() => {
-      const box = $("fichebox");
-      if (!box) return;
-      box.classList.replace("covered", "uncover");
-      SE.introTimer = setTimeout(() => { const d = $("fdraw"); if (d) d.innerHTML = ""; }, 400);  // vraie bordure
-      setTimeout(() => { const w = $("introgow"); if (w) w.classList.add("shown"); }, 2400);
-    });
+    revealFiche(() => { const w = $("introgow"); if (w) w.classList.add("shown"); });
   }, Math.min(35, 2200 / n));
 }
 
