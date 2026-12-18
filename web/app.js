@@ -200,10 +200,10 @@ async function renderMenu() {
   const st = await api("/state");
   const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
   const dur = `${h}h${String(m).padStart(2, "0")}`;
-  // à réviser : les 3 fiches vidéo dont un item a la mémoire R(t) la plus basse (au moins 15 évaluations) ;
+  // à réviser : les 3 fiches vidéo dont un item a la mémoire R(t) la plus basse (au moins 7 évaluations) ;
   // titre de la fiche seul (sans sous-item ni index), binyan en gras pour une conjugaison
   const seen = new Set(), weak = [];
-  for (const x of st.items.filter(x => x.n_eval >= 15).sort((a, b) => a.r - b.r)) {
+  for (const x of st.items.filter(x => x.n_eval >= 7).sort((a, b) => a.r - b.r)) {
     const f = item(x.id).fiche?.id || x.id;
     if (!seen.has(f) && weak.length < 3) { seen.add(f); weak.push(x.id); }
   }
