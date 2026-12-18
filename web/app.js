@@ -530,11 +530,14 @@ function drawMain(s) {
   wire();
   // aide demandée (ampoule) pendant l'exercice : une réussite vaut 0,5 ; la fiche vidéo ne compte pas
   const hinted = SE.hintUsed === e.id;
-  const verdict = success => {
-    if (SE.busy) return;
-    if (success) stampScore(hinted ? 0.5 : 1);
-    return e.answer ? showAnswer(e, {exercise_id: e.id, success, hinted})
-      : post("/answer", {exercise_id: e.id, success, hinted});
+  const verdict = async success => {
+    if (SE.busy || $("yes").disabled) return;
+    const note = success ? stampScore(hinted ? 0.5 : 1) : null;
+    if (e.answer) return showAnswer(e, {exercise_id: e.id, success, hinted});
+    // sans réponse possible : on laisse la note s'écrire avant de passer à l'écran suivant
+    $("yes").disabled = $("no").disabled = true;
+    if (note) { await note; await new Promise(r => setTimeout(r, 600)); }
+    return post("/answer", {exercise_id: e.id, success, hinted});
   };
   $("yes").onclick = () => verdict(true);
   $("no").onclick = () => verdict(false);
@@ -732,13 +735,22 @@ async function showAnswer(e, body, path = "/answer") {
 // smiley souriant (option A, tracé au feutre : l'encre pleine suit la pointe). Elle glisse avec les smileys et reste.
 function stampScore(v) {
   const box = $("vnote");
-  if (!box) return;
+  if (!box) return Promise.resolve();
   const t = v === 1 ? "+1" : "+0,5", n = ++SE.noteN;
-  document.fonts.load('700 46px "Caveat"').catch(() => {}).then(() => writeNote(box, t, n));
+  return document.fonts.load('700 46px "Caveat"').catch(() => {})
+    .then(() => new Promise(r => setTimeout(r, writeNote(box, t, n))));
 }
+// la note s'écrit par-dessus le smiley qui pleure ; pendant ce temps, les deux smileys s'estompent (même durée)
 function writeNote(box, t, n) {
+  const no = $("no"), dur = [...t].reduce((d, c) => d + (c === "," ? 180 : 380), 0);
+  box.style.left = `${no.offsetLeft + no.offsetWidth / 2 - 65}px`;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const f of [$("yes"), no]) f.animate([{opacity: getComputedStyle(f).opacity}, {opacity: 0}],
+      {duration: dur, easing: "ease-in-out", fill: "forwards"});
+  } else { $("yes").style.opacity = no.style.opacity = 0; }
   box.innerHTML = `<svg viewBox="0 0 130 64" width="130" height="64" aria-label="${t}"><defs><mask id="nm${n}"
-    maskUnits="userSpaceOnUse"></mask></defs><g mask="url(#nm${n})"><text x="126" y="46" text-anchor="end" class="hand"
+    maskUnits="userSpaceOnUse"></mask></defs><g mask="url(#nm${n})"><text x="65" y="46"
+    text-anchor="middle" class="hand"
     font-size="46" fill="#7a1f2b" stroke="#7a1f2b" stroke-width="1.2">${t}</text></g></svg>`;
   // un caractère après l'autre : chaque caractère a son propre trait de feutre dans le masque, tracé à son tour
   const ink = box.querySelector("g text"), mask = box.querySelector("mask");
@@ -754,6 +766,7 @@ function writeNote(box, t, n) {
       delay: [...t].slice(0, k).reduce((d, c) => d + (c === "," ? 180 : 380), 0), easing: "ease-in-out",
       fill: "forwards"});
   });
+  return dur;
 }
 // boutons Réussite / Échec : un smiley qui sourit et un smiley qui pleure, trait noir sur fond blanc
 const FACE = mouth => `<svg viewBox="0 0 48 48" width="60" height="60" fill="none" stroke="currentColor"
