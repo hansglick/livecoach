@@ -208,9 +208,17 @@ table.t tr.sel td { background: #faf8ff; }
 .tools.later .icon.arrive { animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) forwards; }
 @keyframes arrive { 0% { opacity: 0; transform: translateY(-22px); } 60% { opacity: 1; }
   100% { opacity: 1; transform: none; } }
-.exo .tools .icon.nudge { animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) both; }
-@media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive, .exo .tools .icon.nudge { animation: none;
-  opacity: 1; } }
+/* rappel toutes les 10 s (option C) : un reflet de lumière traverse l'icône, qui se teinte légèrement */
+.exo .tools .icon { position: relative; overflow: hidden; }
+.exo .tools .icon svg { position: relative; z-index: 1; }
+.exo .tools .icon.nudge { opacity: 1; animation: tintC 1s ease-in-out both; }
+.exo .tools .icon.nudge::before { content: ""; position: absolute; top: -40%; left: -120%; width: 60%; height: 180%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .95), transparent); z-index: 2;
+  transform: rotate(20deg); animation: shineC 1s ease-in-out both; animation-delay: inherit; }
+@keyframes shineC { to { left: 160%; } }
+@keyframes tintC { 50% { background: #fff4e0; border-color: #f2c98a; } }
+@media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive { animation: none; opacity: 1; }
+  .exo .tools .icon.nudge, .exo .tools .icon.nudge::before { animation: none; } }
 /* surlignage du passage à modifier, une fois la phrase écrite */
 mark.appear { animation: hl .5s ease-out both; }
 @keyframes hl { from { background: transparent; border-bottom-color: transparent; } }
