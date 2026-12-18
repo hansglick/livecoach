@@ -697,8 +697,8 @@ async function showAnswer(e, body, path = "/answer") {
   popSpk(he.parentNode);
   fr.classList.add("sweep");
   // trait vertical à droite de la réponse, puis le bloc glisse à gauche et découvre le bouton « next » ; l'écran
-  // reste sur la réponse jusqu'au clic
-  await new Promise(res => setTimeout(res, 800));
+  // reste sur la réponse jusqu'au clic. 5 s après le dernier caractère de la réponse, le temps de la lire.
+  await new Promise(res => setTimeout(res, 5000));
   const row = $("ansrow"), slide = $("ansslide"), nx = $("ansnext");
   row.classList.add("line");
   await new Promise(res => setTimeout(res, 500));
