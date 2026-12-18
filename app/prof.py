@@ -16,6 +16,7 @@ D_SECONDS = 30 * 60
 W_INSUFFISANT, W_SATISFAISANT = 2, 1
 P_CREATION = 2 / 3
 VOCAB_EVERY = 3  # une question de vocabulaire tous les 3 exercices classiques
+VOCAB_MAX = 15  # au plus 15 questions de vocabulaire par séance
 VOCAB_DRAWS = ("recence", "hasard", "difficulte")  # les trois règles de tirage, à tour de rôle (un tiers chacune)
 
 
@@ -297,9 +298,11 @@ def draw_vocab(conn, uid, sid, rng=random):
     """Tire une question de vocabulaire. Les trois règles alternent (un tiers chacune) : récence (poids = rang de la
     leçon, 1 = 0.01), hasard, difficulté (mots déjà ratés, poids = taux d'échec lissé (échecs + 1) / (questions + 2)).
     Sans mot raté, la difficulté cède la place à la récence. Un mot n'est posé qu'une fois par séance.
-    Renvoie None quand tous les mots des leçons ouvertes ont été posés dans la séance."""
+    Renvoie None quand la séance a déjà eu 15 questions ou que tous les mots des leçons ouvertes ont été posés."""
     ll = last_lesson(conn, uid)
     asked = {r[0] for r in conn.execute("SELECT element_id FROM vocab_questions WHERE session_id = ?", (sid,))}
+    if len(asked) >= VOCAB_MAX:
+        return None
     cand = [v for v in VOCAB if LI[v["lesson"]] <= ll and v["id"] not in asked]
     if not cand:
         return None

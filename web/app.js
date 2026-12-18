@@ -384,8 +384,8 @@ function drawMain(s) {
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (!e) {
     $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
-      <div class="panel"><p>Plus rien à proposer : tes items n'ont plus d'exercice disponible et tous les mots de
-      vocabulaire ont été posés.</p><button class="btn" id="toend">Terminer la séance</button></div></div>`;
+      <div class="panel"><p>Plus rien à proposer : tes items n'ont plus d'exercice disponible et le vocabulaire de
+      la séance est terminé (15 questions au plus).</p><button class="btn" id="toend">Terminer la séance</button></div></div>`;
     wire(); $("toend").onclick = () => post("/close", {});
     return;
   }
