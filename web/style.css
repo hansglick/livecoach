@@ -609,7 +609,7 @@ main:has(> .col) { max-width: 1540px; }
   padding: 36px 0 10px; }
 .hico { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #555; }
 .hico svg { width: 64px; height: 64px; }
-.hico span { font-size: 13px; color: var(--grey); }
+.hico span { font-size: 19.5px; color: var(--grey); }
 .hico:hover { color: #111; }
 .hico.main { color: #111; }
 .hico.main svg { width: 96px; height: 96px; }
