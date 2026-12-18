@@ -211,7 +211,8 @@ async function renderMenu() {
     return it.type === "conjugaison" ? html.replace(/<bdi[^>]*>[^<]*<\/bdi>/, m => `<b>${m}</b>`) : html; };
   // puce = livre ouvert (ouvre la fiche) pour une fiche, ש en gras pour un mot de vocabulaire
   const todo = weak.map(id => `<li><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
-    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button><span>${ftitle(id)}</span></li>`).concat(
+    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
+    <span>${ftitle(id)}</span></li>`).concat(
     st.hard_vocab.map(v => `<li><b class="hbul hshin" lang="he" aria-hidden="true">ש</b><span>${esc(v.fr)} —
     <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></span></li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
