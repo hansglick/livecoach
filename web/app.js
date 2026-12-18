@@ -293,10 +293,12 @@ function drawSeanceSlide() {
   const root = document.documentElement, ox = root.style.overflowX;
   root.style.overflowX = "hidden";
   ghosts.forEach(g => document.body.appendChild(g));
+  const push = SE.menu ? "112px" : "0px";  // menu ouvert : les fenêtres sont poussées à droite
   const anims = [
     ...ghosts.map(g => g.animate([{transform: "translateX(0)"}, {transform: "translateX(-110vw)"}],
       {...SLIDE, fill: "forwards"})),
-    ...fresh.map(el => el.animate([{transform: "translateX(110vw)"}, {transform: "translateX(0)"}], SLIDE)),
+    ...fresh.map(el => el.animate([{transform: `translateX(calc(110vw + ${push}))`},
+      {transform: `translateX(${push})`}], SLIDE)),
   ];
   Promise.all(anims.map(a => a.finished)).finally(() => {
     ghosts.forEach(g => g.remove()); root.style.overflowX = ox; });
