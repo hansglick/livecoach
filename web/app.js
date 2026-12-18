@@ -275,7 +275,7 @@ function drawSeanceSlide() {
 }
 function drawSeance() {
   const s = SE.s;
-  // séance sobre : pendant les exercices, la barre latérale remplace la barre du haut (programme, bilan : barre du haut)
+  // séance sobre : pendant les exercices, la barre latérale remplace la barre du haut (gardée au programme, au bilan)
   $("top").hidden = s.status === "main" && s.begun;
   if (s.status === "main" && !s.begun) return drawProgramme(s);
   if (s.status === "main") return drawMain(s);
@@ -568,10 +568,12 @@ function drawMain(s) {
   const verdict = async success => {
     if (SE.busy || $("yes").disabled) return;
     const note = success ? stampScore(hinted ? 0.5 : 1) : null;
+    if (!success) fadeFaces(FADE_FAIL);
     if (e.answer) return showAnswer(e, {exercise_id: e.id, success, hinted});
     // sans réponse possible : on laisse la note s'écrire avant de passer à l'écran suivant
     $("yes").disabled = $("no").disabled = true;
-    if (note) { await note; await new Promise(r => setTimeout(r, 600)); }
+    await (note || new Promise(r => setTimeout(r, FADE_FAIL)));
+    await new Promise(r => setTimeout(r, success ? 600 : 200));
     return post("/answer", {exercise_id: e.id, success, hinted});
   };
   $("yes").onclick = () => verdict(true);
@@ -779,10 +781,7 @@ function stampScore(v) {
 function writeNote(box, t, n) {
   const no = $("no"), dur = [...t].reduce((d, c) => d + (c === "," ? 180 : 380), 0);
   box.style.left = `${no.offsetLeft + no.offsetWidth / 2 - 65}px`;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    for (const f of [$("yes"), no]) f.animate([{opacity: getComputedStyle(f).opacity}, {opacity: 0}],
-      {duration: dur, easing: "ease-in-out", fill: "forwards"});
-  } else { $("yes").style.opacity = no.style.opacity = 0; }
+  fadeFaces(dur);
   box.innerHTML = `<svg viewBox="0 0 130 64" width="130" height="64" aria-label="${t}"><defs><mask id="nm${n}"
     maskUnits="userSpaceOnUse"></mask></defs><g mask="url(#nm${n})"><text x="65" y="46"
     text-anchor="middle" class="hand"
@@ -802,6 +801,14 @@ function writeNote(box, t, n) {
       fill: "forwards"});
   });
   return dur;
+}
+// les deux smileys s'estompent (réussite : pendant l'écriture de la note ; échec : même durée que « +1 »)
+const FADE_FAIL = 760;
+function fadeFaces(dur) {
+  const faces = [$("yes"), $("no")].filter(Boolean);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { faces.forEach(f => { f.style.opacity = 0; }); return; }
+  for (const f of faces) f.animate([{opacity: getComputedStyle(f).opacity}, {opacity: 0}],
+    {duration: dur, easing: "ease-in-out", fill: "forwards"});
 }
 // boutons Réussite / Échec : un smiley qui sourit et un smiley qui pleure, trait noir sur fond blanc
 const FACE = mouth => `<svg viewBox="0 0 48 48" width="60" height="60" fill="none" stroke="currentColor"
@@ -956,7 +963,7 @@ function drawVocabQ(s, bar, general, wire) {
       vw.innerHTML = esc(q.fr.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
       if (k >= n) clearInterval(SE.streamTimer); }, Math.min(45, 2200 / n));
   }
-  const verdict = success => { if (SE.busy) return; if (success) stampScore(1);
+  const verdict = success => { if (SE.busy) return; if (success) stampScore(1); else fadeFaces(FADE_FAIL);
     showAnswer(e, {question_id: q.id, success}, "/vocab"); };
   $("yes").onclick = () => verdict(true);
   $("no").onclick = () => verdict(false);
