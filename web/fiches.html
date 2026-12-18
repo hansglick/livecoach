@@ -267,6 +267,10 @@ mark { background: var(--accent-bg); color: inherit; border-radius: 3px; }
   .bar h1 { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { .item, .versions button { transition: background .12s; } }
+/* rubrique de plus de 3 puces (hors schéma) : espace entre deux puces +50 % */
+.part:not(.r-sch) .puces:has(> li:nth-child(4)) { gap: 18px; }
+.part:not(.r-sch) .cases:has(> li:nth-child(4)) { gap: 21px; }
+.part:not(.r-sch) .exs:has(> li:nth-child(4)) { gap: 15px; }
 </style>
 <div class="app">
   <div class="bar">
