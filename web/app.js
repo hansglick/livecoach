@@ -487,10 +487,7 @@ function drawMain(s) {
     : " hint-off"}${hintAnim ? " hintanim" : ""}">
       <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
-      <div class="verdict">${SMILEYS}</div>${e.answer ? `<div class="answer" id="answer">
-        <hr class="anssep"><div class="ans-he" dir="rtl" lang="he"><span id="anshe">${esc(e.answer.he)}</span>${
-          speaker(e.answer.he, true)}</div>
-        <div class="ans-fr" id="ansfr">${esc(e.answer.fr)}</div></div>` : ""}</div>
+      <div class="verdict">${SMILEYS}</div>${e.answer ? answerHtml(e.answer.he, e.answer.fr) : ""}</div>
     ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
@@ -630,6 +627,15 @@ function reserveHeight(el, html) {
 // Création : après Réussite / Échec, une réponse possible s'écrit sous les boutons (caractère par caractère), puis sa
 // traduction se balaie en dessous ; 5 s après la fin des animations, l'exercice suivant arrive. Aucune place n'est
 // réservée : au clic, la fenêtre Évaluation s'agrandit d'abord vers le bas, puis la réponse apparaît.
+// Réponse possible : bloc (phrase + traduction) suivi d'un trait vertical ; le bouton « next » est posé derrière le
+// bloc, qui le découvre en glissant vers la gauche
+const ICON_CHEVRON = svg(`<path d="m9 6 6 6-6 6"/>`);
+const answerHtml = (he, fr) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansrow" id="ansrow">
+  <div class="ansslide" id="ansslide"><div class="ansblock"><div class="ans-he" dir="rtl" lang="he"><span
+    id="anshe">${esc(he)}</span>${speaker(he, true)}</div><div class="ans-fr" id="ansfr">${esc(fr)}</div></div>
+    <div class="ansline"></div></div>
+  <div class="ansnext" id="ansnext"><button class="nextbtn" id="nextbtn" type="button" aria-label="Question suivante"
+    disabled>${ICON_CHEVRON}</button><span class="lab">next</span></div></div></div>`;
 async function showAnswer(e, body, path = "/answer") {
   if (SE.busy) return;
   SE.busy = true;
@@ -650,7 +656,18 @@ async function showAnswer(e, body, path = "/answer") {
     if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); });
   popSpk(he.parentNode);
   fr.classList.add("sweep");
-  await new Promise(res => setTimeout(res, 700 + 5000));
+  // trait vertical à droite de la réponse, puis le bloc glisse à gauche et découvre le bouton « next » ; l'écran
+  // reste sur la réponse jusqu'au clic
+  await new Promise(res => setTimeout(res, 800));
+  const row = $("ansrow"), slide = $("ansslide"), nx = $("ansnext");
+  row.classList.add("line");
+  await new Promise(res => setTimeout(res, 500));
+  const shift = nx.offsetWidth + 46;
+  nx.style.left = `${slide.offsetLeft + slide.offsetWidth - shift + 28}px`;
+  slide.style.transform = `translateX(-${shift}px)`;
+  row.classList.add("slid");
+  await new Promise(res => { const b = $("nextbtn"); b.disabled = false;
+    b.onclick = () => { b.disabled = true; res(); }; });
   await req;
   SE.busy = false;
   if (!next) return post(path, body);
@@ -767,9 +784,7 @@ function drawVocabQ(s, bar, general, wire) {
       <div class="ptitle">Exercice</div><div class="instr">${consigne("Traduis le mot suivant en hébreu :", null)}</div>
       <div class="frs vword"><span id="vw"></span></div></div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div><div class="verdict">${SMILEYS}</div>
-      <div class="answer" id="answer"><hr class="anssep"><div class="ans-he" dir="rtl" lang="he"><span
-        id="anshe">${esc(q.he)}</span>${speaker(q.he, true)}</div>
-        <div class="ans-fr" id="ansfr">${esc(q.fr)}</div></div></div></div>`;
+      ${answerHtml(q.he, q.fr)}</div></div>`;
   wire();
   document.querySelector(".anssep").style.width =
     `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;

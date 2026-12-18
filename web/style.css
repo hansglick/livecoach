@@ -500,3 +500,18 @@ main:has(> .col) { max-width: 1540px; }
 .spk.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
 @keyframes spkpop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .spk.pop { animation: none; } }
+/* réponse possible : trait vertical à droite, puis glissement à gauche qui découvre le bouton « next » posé dessous */
+.evalp .ansrow { position: relative; display: flex; justify-content: center; align-items: center; }
+.evalp .ansslide { position: relative; z-index: 2; display: flex; align-items: center; gap: 22px;
+  background: var(--panel); padding: 6px 0 6px 12px; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.evalp .ansline { width: 1px; align-self: stretch; background: #cfcfcf; transform: scaleY(0); transform-origin: top;
+  transition: transform .45s ease-out; }
+.evalp .ansrow.line .ansline { transform: scaleY(1); }
+.evalp .ansnext { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translateY(-50%);
+  text-align: center; }
+.evalp .nextbtn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: #111; color: #fff;
+  display: grid; place-items: center; margin: 0 auto; padding: 0; cursor: pointer; transition: background .15s; }
+.evalp .nextbtn svg { width: 24px; height: 24px; }
+.evalp .nextbtn:hover { background: #333; }
+.evalp .ansnext .lab { display: block; font-size: 12px; color: #999; margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .evalp .ansslide, .evalp .ansline { transition: none; } }
