@@ -199,24 +199,21 @@ const HOME_PLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 async function renderMenu() {
   const st = await api("/state");
   const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
-  const dur = h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
-  const weak = st.weak.length ? `<ul class="sub">${st.weak.map(x => `<li><bdi>${esc(item(x.id).label)}</bdi>
+  const dur = `${h}h${String(m).padStart(2, "0")}`;
+  const todo = st.weak.map(x => `<li><bdi>${esc(item(x.id).label)}</bdi>
     <span class="muted">${Math.round(100 * x.r)} %</span><button class="hbook" type="button" data-fiche="${esc(x.id)}"
-    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button></li>`).join("")}</ul>`
-    : `<span class="muted">pas encore d'item avec 15 exercices évalués</span>`;
-  const hard = st.hard_vocab.length ? `<ul class="sub">${st.hard_vocab.map(v => `<li>${esc(v.fr)} —
-    <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></li>`).join("")}</ul>`
-    : `<span class="muted">aucun mot raté pour l'instant</span>`;
+    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button></li>`).concat(
+    st.hard_vocab.map(v => `<li>${esc(v.fr)} — <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></li>`));
+  const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
+    : `<p class="muted">rien à réviser pour l'instant</p>`;
   const dev = S.me.dev ? `<div class="hdev">${esc(new Date(S.me.now * 1000).toLocaleDateString("fr-FR"))}
     <button data-adv="1">+1 j</button><button data-adv="7">+7 j</button><button data-adv="30">+30 j</button>
     </div>` : "";
   $("view").innerHTML = `<div class="home">
     <div class="htop"><div class="hname"><span>${esc(S.me.pseudo)}</span></div>
-      <div class="hinfo"><ul>
-        <li><b>Leçon atteinte :</b> ${st.last_lesson ? esc(st.last_lesson) : "aucune"}</li>
-        <li><b>Temps de séance cumulé :</b> ${dur}</li>
-        <li><b>Items les plus faibles :</b> ${weak}</li>
-        <li><b>Mots les plus difficiles :</b> ${hard}</li></ul></div></div>
+      <div class="hinfo"><div>
+        <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"} - ${dur}</div>
+        <div class="hrev"><b>À réviser</b>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance" title="Séance">${HOME_PLAY}<span>${S.me.active_session
