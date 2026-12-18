@@ -435,7 +435,7 @@ function sideMenu(s, r) {
     </div>` : "";
   return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
     <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
-    <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
+    <div class="sminner"><div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
       String(Math.floor(r % 60)).padStart(2, "0")}</div>
     <button class="smstop" id="stop" type="button" aria-label="Arrêter la séance" title="Arrêter la séance"><i>
       </i></button><div class="smcap">Arrêter</div>
@@ -447,7 +447,7 @@ function sideMenu(s, r) {
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
     <button class="smico" type="button" title="Professeur (bientôt)" disabled>${smIcon("prof")}</button>
     <div class="smfill"></div>${dev}
-    <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`;
+    <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></div></nav>`;
 }
 
 function drawMain(s) {
