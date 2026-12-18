@@ -592,7 +592,7 @@ main:has(> .col) { max-width: 1540px; }
 .hlevel { font-size: 48px; line-height: 1.1; margin-bottom: 28px; }
 .hrev { font-size: 16px; display: inline-block; }
 /* « À réviser » suivi d'un trait jusqu'au bout de la puce la plus longue (largeur du bloc) */
-.hrevt { display: flex; align-items: center; gap: 10px; }
+.hrevt { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .hrevt::after { content: ""; flex: 1; border-top: 1px solid #9a9a9a; }
 .hdur { line-height: 1.2; font-size: 32px; color: var(--grey); font-style: italic; }
 .hinfo .hrev ul.sub { list-style: none; padding-left: 0; gap: 8px; }
