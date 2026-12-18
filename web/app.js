@@ -781,9 +781,27 @@ const INTRO_SAY = {
   progres: "Tu as bien progressé, on va essayer quelque chose de nouveau !",
   reprise: "On reprend l'introduction commencée la dernière fois.",
 };
-// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; 1,5 s plus tard, la fiche
-// se dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; puis le bouton « J.ai lu »
-// apparaît.
+// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; dès le dernier caractère,
+// une pastille de la couleur de la bordure file du coin supérieur gauche de la fiche au coin droit et trace la
+// bordure supérieure (option A, trait net) ; puis la fiche se dévoile de haut en bas (2,4 s, comme une couverture
+// qu'on retire) ; enfin le bouton « J'ai lu, continuer » apparaît.
+// pastille qui trace la bordure supérieure de la fiche (1,1 s) ; renvoie une promesse résolue à la fin du tracé
+function drawTopBorder(d) {
+  if (!d || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  const W = d.offsetWidth, ease = "cubic-bezier(.6, 0, .3, 1)", RUN = 1100;
+  d.innerHTML = '<div class="ftrail"></div><div class="fdot"></div>';
+  const trail = d.firstChild, dot = d.lastChild;
+  const anims = [
+    dot.animate([{transform: "translate(-50%, -50%) scale(0)"}, {transform: "translate(-50%, -50%) scale(1)"}],
+      {duration: 160, fill: "forwards"}),
+    dot.animate([{left: "0px"}, {left: `${W}px`}], {duration: RUN, delay: 120, easing: ease, fill: "forwards"}),
+    trail.animate([{width: "0px"}, {width: `${W}px`}], {duration: RUN, delay: 120, easing: ease, fill: "forwards"}),
+    dot.animate([{transform: "translate(-50%, -50%) scale(1)", opacity: 1},
+      {transform: "translate(-50%, -50%) scale(0)",
+      opacity: 0}], {duration: 220, delay: RUN + 120, fill: "forwards"}),
+  ];
+  return Promise.all(anims.map(a => a.finished)).catch(() => {});
+}
 function drawIntro(s, bar, general, wire) {
   const q = s.intro_q, key = `intro:${q.item}:${q.read}`, anim = SE.streamed !== key;
   const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
@@ -793,8 +811,9 @@ function drawIntro(s, bar, general, wire) {
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
     <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Introduction ·
       ${q.read === 2 ? "relecture" : "lecture"}</div><p class="say" id="say">${anim ? "" : esc(say)}</p>${les}</div>
-    <div class="fichebox${anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo"
-      scrolling="no" src="${ficheUrl(q.item)}"></iframe></div>
+    <div class="fichewrap"><div class="fichebox${anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe"
+      title="Fiche vidéo" scrolling="no" src="${ficheUrl(q.item)}"></iframe></div><div class="fdraw" id="fdraw"></div>
+    </div>
     <div class="verdict introgo${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="introgo" type="button">J'ai lu, continuer</button></div></div>`;
   wire();
@@ -812,12 +831,13 @@ function drawIntro(s, bar, general, wire) {
     if (k < n) return;
     clearInterval(SE.streamTimer);
     $("introp").classList.add("said");
-    SE.introTimer = setTimeout(() => {
+    drawTopBorder($("fdraw")).then(() => {
       const box = $("fichebox");
       if (!box) return;
       box.classList.replace("covered", "uncover");
-      SE.introTimer = setTimeout(() => { const w = $("introgow"); if (w) w.classList.add("shown"); }, 2400);
-    }, 1500);
+      SE.introTimer = setTimeout(() => { const d = $("fdraw"); if (d) d.innerHTML = ""; }, 400);  // vraie bordure
+      setTimeout(() => { const w = $("introgow"); if (w) w.classList.add("shown"); }, 2400);
+    });
   }, Math.min(35, 2200 / n));
 }
 
