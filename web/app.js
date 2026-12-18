@@ -209,9 +209,11 @@ async function renderMenu() {
   }
   const ftitle = id => { const it = item(id), html = mixed((it.titre || it.label).split(" — ")[0]);
     return it.type === "conjugaison" ? html.replace(/<bdi[^>]*>[^<]*<\/bdi>/, m => `<b>${m}</b>`) : html; };
-  const todo = weak.map(id => `<li>${ftitle(id)}<button class="hbook" type="button" data-fiche="${esc(id)}"
-    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button></li>`).concat(
-    st.hard_vocab.map(v => `<li>${esc(v.fr)} — <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></li>`));
+  // puce = livre ouvert (ouvre la fiche) pour une fiche, ש en gras pour un mot de vocabulaire
+  const todo = weak.map(id => `<li><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
+    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button><span>${ftitle(id)}</span></li>`).concat(
+    st.hard_vocab.map(v => `<li><b class="hbul hshin" lang="he" aria-hidden="true">ש</b><span>${esc(v.fr)} —
+    <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></span></li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;

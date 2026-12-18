@@ -592,8 +592,10 @@ main:has(> .col) { max-width: 1540px; }
 .hlevel { font-size: 48px; line-height: 1.1; margin-bottom: 28px; }
 .hrev { font-size: 16px; }
 .hdur { line-height: 1.2; font-size: 32px; color: var(--grey); font-style: italic; }
-.hinfo .hrev ul.sub { list-style: disc; }
-.hinfo .hrev ul.sub li::marker { color: #000; }
+.hinfo .hrev ul.sub { list-style: none; padding-left: 0; gap: 8px; }
+.hinfo .hrev ul.sub li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hrev .hbul { flex: none; width: 26px; display: inline-flex; justify-content: center; padding: 0; color: #000; }
+.hrev .hshin { font-size: 20px; line-height: 1; }
 .hinfo ul.sub { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: circle; }
 .hinfo .he { font-size: 19px; }
 .hbook { border: 0; background: none; color: var(--grey); padding: 0 0 0 6px; vertical-align: -5px; }
