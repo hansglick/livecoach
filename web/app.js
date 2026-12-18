@@ -154,7 +154,7 @@ async function route() {
   const page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
   if (!S.token) { $("top").hidden = true; return renderLogin(); }
   try { await refreshMe(); } catch (e) { return; }
-  $("top").hidden = page === "seance";  // séance sobre : la barre latérale remplace la barre du haut
+  $("top").hidden = false;
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
   const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources};
   (views[page] || renderMenu)();
@@ -208,7 +208,7 @@ async function renderMenu() {
 // ---------- séance ----------
 const SE = {menu: !!localStorage.getItem("prof-menu"),
   s: null, hint: false, vq: 0, reveal: false, busy: false, noteN: 0,
-  info: !!localStorage.getItem("prof-info")};
+  info: false};
 async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
@@ -275,6 +275,8 @@ function drawSeanceSlide() {
 }
 function drawSeance() {
   const s = SE.s;
+  // séance sobre : pendant les exercices, la barre latérale remplace la barre du haut (programme, bilan : barre du haut)
+  $("top").hidden = s.status === "main" && s.begun;
   if (s.status === "main" && !s.begun) return drawProgramme(s);
   if (s.status === "main") return drawMain(s);
   if (s.status === "vocab") return post("/close", {});  // ancienne séance avec une phase de vocabulaire finale
@@ -435,13 +437,13 @@ function sideMenu(s, r) {
     </div>` : "";
   return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
     <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
+    <div class="smcap smtitle">Séance</div>
     <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
       String(Math.floor(r % 60)).padStart(2, "0")}</div>
     <button class="smstop" id="stop" type="button" aria-label="Arrêter la séance" title="Arrêter la séance"><i>
-      </i></button><div class="smcap">Arrêter</div>
-    <div class="smscore"><div class="smcap">Score de la séance</div><b>${nb(s.score || 0)} / ${max}</b>
+      </i></button>
+    <div class="smscore" title="Score de la séance"><b>${nb(s.score || 0)} / ${max}</b>
       <span>${pct === null ? "–" : `${pct} %`}</span></div>
-    <label class="sminfo"><input type="checkbox" id="infochk" ${SE.info ? "checked" : ""}> Informations</label>
     <hr class="smsep">
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
@@ -469,8 +471,6 @@ function drawMain(s) {
     $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
-    $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
-      if (!SE.busy) drawMain(SE.s); };
   };
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (s.intro_q) return drawIntro(s, bar, general, wire);

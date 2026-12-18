@@ -579,3 +579,4 @@ main:has(> .col) { max-width: 1540px; }
 .smdev button { font: inherit; font-size: 10px; padding: 1px 4px; background: #262626; color: #ccc; border: 0;
   border-radius: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .smenu, .smtab svg { transition: none; } }
+.smtitle { margin: 0 0 6px; }  /* mention « Séance » en tête de la barre latérale */
