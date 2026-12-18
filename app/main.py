@@ -5,9 +5,12 @@ import os
 import re
 import secrets
 import time
+import urllib.parse
+import urllib.request
+from collections import OrderedDict
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -187,6 +190,31 @@ def session_payload(c, uid, sid):
         v["recap"] = prof.recap(c, sid)
         v["vocab"] = prof.vocab_list(c, sid)
     return v
+
+
+# Lecture à voix haute : endpoint non officiel de Google Translate (gratuit, sans clé ; ~200 caractères au plus),
+# relayé par le serveur pour les élèves connectés. Petit cache en mémoire.
+GOOGLE_TTS_URL = "https://translate.google.com/translate_tts"
+TTS_CACHE: "OrderedDict[str, bytes]" = OrderedDict()
+
+
+@app.get("/api/tts")
+def tts(text: str, uid=Depends(user_id)):
+    text = text.strip()[:200]
+    if not text:
+        raise HTTPException(400, "Texte vide")
+    if text not in TTS_CACHE:
+        q = urllib.parse.urlencode({"ie": "UTF-8", "q": text, "tl": "he", "client": "tw-ob"})
+        req = urllib.request.Request(f"{GOOGLE_TTS_URL}?{q}", headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                TTS_CACHE[text] = r.read()
+        except Exception:
+            raise HTTPException(502, "Échec de la synthèse vocale")
+        while len(TTS_CACHE) > 500:
+            TTS_CACHE.popitem(last=False)
+    TTS_CACHE.move_to_end(text)
+    return Response(content=TTS_CACHE[text], media_type="audio/mpeg")
 
 
 @app.post("/api/session/start")

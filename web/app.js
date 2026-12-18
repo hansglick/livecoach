@@ -1,4 +1,4 @@
-// Prof d'hébreu : accueil (compte, PIN à 4 chiffres), menu, séance, mon parcours, ressources, correspondance.
+// Prof d'hébreu : accueil (compte, PIN à 4 chiffres), menu, séance, mon parcours, ressources.
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
@@ -134,9 +134,6 @@ async function refreshMe() {
       ${S.me.offset_days ? `(+${Math.round(S.me.offset_days * 10) / 10} j)` : ""}
       <button data-adv="1">+1 j</button><button data-adv="7">+7 j</button><button data-adv="30">+30 j</button>`;
   }
-  const msgs = await api("/messages");
-  const n = msgs.filter(m => m.kind === "devoir" && !m.done).length;
-  $("badge").hidden = !n; $("badge").textContent = n;
 }
 $("devclock").addEventListener("click", async e => {
   const b = e.target.closest("[data-adv]"); if (!b) return;
@@ -152,8 +149,7 @@ async function route() {
   try { await refreshMe(); } catch (e) { return; }
   $("top").hidden = false;
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
-  const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources,
-    correspondance: renderCorrespondance};
+  const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources};
   (views[page] || renderMenu)();
 }
 
@@ -199,8 +195,7 @@ async function renderMenu() {
       <a href="#/seance"><b>Séance</b><span>${S.me.active_session ? "Reprendre la séance en cours" :
         "Lancer une séance de 30 minutes avec le prof"}</span></a>
       <a href="#/parcours"><b>Mon parcours</b><span>Niveau, bacs, maîtrise de chaque item et son évolution</span></a>
-      <a href="#/ressources"><b>Ressources</b><span>Les fiches vidéos de tes items</span></a>
-      <a href="#/correspondance"><b>Correspondance</b><span>Devoirs et commentaires du prof</span></a></div>`;
+      <a href="#/ressources"><b>Ressources</b><span>Les fiches vidéos de tes items</span></a></div>`;
 }
 
 // ---------- séance ----------
@@ -342,6 +337,26 @@ const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path
   3-3h7z"/>`);
 const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0
   1.3.4 2.5 1.5 3.5.7.7 1.2 1.5 1.4 2.5"/>`);
+const ICON_SPEAKER = svg(`<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0
+  1 0 14"/>`);
+// haut-parleur (noir) à la fin d'une phrase ou d'un mot hébreu : lecture par la synthèse vocale de Google (relayée
+// par le serveur)
+const speaker = he => `<button class="spk" type="button" data-say="${esc(he)}" title="Écouter"
+  aria-label="Écouter">${ICON_SPEAKER}</button>`;
+let SPK_AUDIO = null;
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-say]");
+  if (!b) return;
+  try {
+    const r = await fetch(`/api/tts?text=${encodeURIComponent(b.dataset.say)}`,
+      {headers: {Authorization: "Bearer " + S.token}});
+    if (!r.ok) throw new Error();
+    if (SPK_AUDIO) SPK_AUDIO.pause();
+    SPK_AUDIO = new Audio(URL.createObjectURL(await r.blob()));
+    b.classList.add("on"); SPK_AUDIO.onended = () => b.classList.remove("on");
+    SPK_AUDIO.play();
+  } catch (err) { b.classList.add("fail"); setTimeout(() => b.classList.remove("fail"), 1200); }
+});
 // « surligné(e) » d'une consigne : même marque que le passage surligné de l'énoncé
 // nouveau pronom d'un exercice de conjugaison ou de déclinaison (repris de la consigne pour les exercices enregistrés
 // avant que le serveur ne l'envoie)
@@ -434,7 +449,7 @@ function drawMain(s) {
   SE.below = below;
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span></div>` : e.fr ? `<div class="frs${fr
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${speaker(e.he)}</div>` : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
     : esc(e.fr)}</span></div>` : "";
   const hint = fr ? (fr.rest.length ? `<div class="hint${streamFr ? " wait" : ""}">${fr.rest.map(h =>
@@ -468,7 +483,8 @@ function drawMain(s) {
       <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       <div class="verdict">${SMILEYS}</div>${e.answer ? `<div class="answer" id="answer">
-        <hr class="anssep"><div class="ans-he" dir="rtl" lang="he" id="anshe">${esc(e.answer.he)}</div>
+        <hr class="anssep"><div class="ans-he" dir="rtl" lang="he"><span id="anshe">${esc(e.answer.he)}</span>${
+          speaker(e.answer.he)}</div>
         <div class="ans-fr" id="ansfr">${esc(e.answer.fr)}</div></div>` : ""}</div>
     ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
@@ -728,15 +744,17 @@ function drawIntro(s, bar, general, wire) {
 // puis la réponse qui s'écrit dessous)
 const DRAW_NAME = {recence: "récence", hasard: "hasard", difficulte: "difficulté"};
 function drawVocabQ(s, bar, general, wire) {
-  const q = s.vocab_q, e = {id: `v${q.id}`, answer: {he: q.he, fr: q.fr}};
+  const q = {...s.vocab_q}, e = {id: `v${s.vocab_q.id}`, answer: {he: q.he, fr: q.fr}};
+  q.fr = q.fr.charAt(0).toUpperCase() + q.fr.slice(1);  // le mot à traduire commence par une majuscule
   const info = `<div class="panel info">${general}<section><h3>Question de vocabulaire</h3><b>Tirage :
     ${DRAW_NAME[q.draw] || q.draw}</b> <span class="small muted">· leçon ${esc(q.lesson)}</span></section></div>`;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo">
       <div class="ptitle">Exercice</div><div class="instr">${consigne("Traduis le mot suivant en hébreu :", null)}</div>
       <div class="frs vword"><span id="vw"></span></div></div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div><div class="verdict">${SMILEYS}</div>
-      <div class="answer" id="answer"><hr class="anssep"><div class="ans-he" dir="rtl" lang="he"
-        id="anshe">${esc(q.he)}</div><div class="ans-fr" id="ansfr">${esc(q.fr)}</div></div></div></div>`;
+      <div class="answer" id="answer"><hr class="anssep"><div class="ans-he" dir="rtl" lang="he"><span
+        id="anshe">${esc(q.he)}</span>${speaker(q.he)}</div>
+        <div class="ans-fr" id="ansfr">${esc(q.fr)}</div></div></div></div>`;
   wire();
   document.querySelector(".anssep").style.width =
     `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
@@ -780,8 +798,7 @@ function drawRecap(s) {
         <td class="n ko"><b>${tot[1]}</b></td><td></td></tr></tfoot></table>
       <p class="small muted">Une création réussie crédite aussi les autres items qu'elle couvre : ces évaluations
         comptent dans les réussites mais pas dans « dont ciblé ».</p>
-      <p><a class="btn orange" href="#/correspondance">Voir les devoirs et le commentaire du prof</a>
-        <a class="btn ghost" href="#/menu">Retour au menu</a></p></div>`;
+      <p><a class="btn ghost" href="#/menu">Retour au menu</a></p></div>`;
   refreshMe();
 }
 
@@ -1039,35 +1056,6 @@ async function renderRessources() {
     $("view").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { RV.cur = b.dataset.i; draw(); });
   };
   draw();
-}
-
-// ---------- correspondance ----------
-async function renderCorrespondance() {
-  const ms = await api("/messages");
-  const dev = ms.filter(m => m.kind === "devoir"), com = ms.filter(m => m.kind === "commentaire");
-  const devHtml = m => `<div class="msg ${m.done ? "done" : ""}"><div class="when">${fmtDate(m.at)}</div>
-    <b>${esc(m.title)}</b><ul>${m.body.map(d => `<li><a href="#" data-fiche="${esc(d.item)}">${itemLabel(d.item)}</a>
-      <span class="small muted">· ${d.raison === "nouveau" ? `nouvelle leçon ${esc(d.lesson)}` :
-        "insuffisant, moins de 50 % de réussite dans la séance"}</span></li>`).join("")}</ul>
-    <label class="small"><input type="checkbox" data-done="${m.id}" ${m.done ? "checked" : ""}> fait</label></div>`;
-  const comHtml = m => { const b = m.body, rate = b.exercices ? Math.round(100 * b.reussites / b.exercices) : 0;
-    return `<div class="msg"><div class="when">${fmtDate(m.at)}</div><b>${esc(m.title)}</b>
-    <p>${b.interrompue ? "La séance a été interrompue. " : ""}${b.exercices} exercice${b.exercices > 1 ? "s" : ""},
-      ${nb(b.reussites)} réussi${b.reussites > 1 ? "s" : ""} (${rate} %).${b.vocab.n ? ` Vocabulaire : ${b.vocab.ok} /
-        ${b.vocab.n}.` : ""}
-      ${b.lecons.length ? ` Leçons ajoutées : ${esc(b.lecons.join(", "))}.` : ""}</p>
-    ${b.progres.length ? `<p>Tes plus nets progrès :</p><ul>${b.progres.map(p => `<li>${itemLabel(p.item)} :
-      ${pct(p.avant)} → ${pct(p.apres)}</li>`).join("")}</ul>` : ""}
-    <p>${b.prochaines.length ? `Si tout se passe bien, la prochaine séance ouvrira : ${esc(b.prochaines.join(", "))}.`
-      : "Pas de nouvelle leçon à la prochaine séance : on consolide d'abord."}</p></div>`; };
-  $("view").innerHTML = `<h1>Correspondance</h1><div class="mail">
-    <div class="panel"><h2>Devoirs</h2>${dev.map(devHtml).join("") || `<p class="muted">Aucun devoir pour
-      l'instant.</p>`}</div>
-    <div class="panel"><h2>Commentaires du prof</h2>${com.map(comHtml).join("") || `<p class="muted">Aucun
-      commentaire.</p>`}</div></div>`;
-  $("view").querySelectorAll("[data-done]").forEach(c => c.onchange = async () => {
-    await api(`/messages/${c.dataset.done}/done`, {done: c.checked}); renderCorrespondance(); refreshMe(); });
-  $("view").querySelectorAll("a[data-fiche]").forEach(a => a.addEventListener("click", e => e.preventDefault()));
 }
 
 boot();

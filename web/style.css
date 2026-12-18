@@ -478,3 +478,10 @@ main:has(> .col) { max-width: 1540px; }
 /* processus d'introduction : message du prof, titre de la fiche, fiche, bouton pour continuer */
 .exo.intro .say { font-size: 20px; margin: 6px 0 10px; }
 .verdict.introgo { margin: 18px 0 8px; }
+/* haut-parleur noir en fin de phrase hébraïque : lecture à voix haute */
+.spk { display: inline-flex; vertical-align: middle; margin-inline-start: .35em; padding: 4px; border: 0;
+  background: none; color: #111; cursor: pointer; border-radius: 50%; }
+.spk svg { width: .5em; height: .5em; min-width: 18px; min-height: 18px; }
+.spk:hover { background: #f0f0f0; }
+.spk.on { color: #111; background: #ececec; }
+.spk.fail { color: #c0392b; }
