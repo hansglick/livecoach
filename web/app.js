@@ -203,7 +203,8 @@ async function renderMenu() {
   // à réviser : les 3 items à la mémoire R(t) la plus basse (au moins 7 évaluations) ; titre de la fiche vidéo
   // sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
   const weak = st.items.filter(x => x.n_eval >= 7).sort((a, b) => a.r - b.r).slice(0, 3).map(x => x.id)
-    .sort((a, b) => (item(b).titre || item(b).label).length - (item(a).titre || item(a).label).length);  // titre le plus long d'abord
+    // titre le plus long d'abord
+    .sort((a, b) => (item(b).titre || item(b).label).length - (item(a).titre || item(a).label).length);
   const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
     return mixed(head) + (sub ? ` <span class="hsub">– ${mixed(sub)}</span>` : ""); };
   // puce = livre ouvert (ouvre la fiche) pour un item, ש pour un mot de vocabulaire
