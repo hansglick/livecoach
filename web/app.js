@@ -781,22 +781,43 @@ const INTRO_SAY = {
   progres: "Tu as bien progressé, on va essayer quelque chose de nouveau !",
   reprise: "On reprend l'introduction commencée la dernière fois.",
 };
+// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; 3 s plus tard, la fiche se
+// dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; puis le bouton « J'ai lu, continuer » apparaît.
 function drawIntro(s, bar, general, wire) {
-  const q = s.intro_q;
+  const q = s.intro_q, key = `intro:${q.item}:${q.read}`, anim = SE.streamed !== key;
   const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
     : `${q.announce ? `${INTRO_SAY[q.announce]} ` : ""}Lis cette fiche, puis tu feras deux exercices dessus.`;
-  const les = q.announce && q.lessons.length ? `<div class="small muted">Leçon${q.lessons.length > 1 ? "s" : ""}
-    ajoutée${q.lessons.length > 1 ? "s" : ""} : ${esc(q.lessons.join(", "))}</div>` : "";
+  const les = q.announce && q.lessons.length ? `<div class="small muted ilater">Leçon${q.lessons.length > 1 ? "s"
+    : ""} ajoutée${q.lessons.length > 1 ? "s" : ""} : ${esc(q.lessons.join(", "))}</div>` : "";
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
-    <div class="panel exo intro"><div class="ptitle">Introduction · ${q.read === 2 ? "relecture" : "lecture"}</div>
-      <p class="say">${esc(say)}</p>${les}</div>
-    <div class="fichebox" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo" scrolling="no"
-      src="${ficheUrl(q.item)}"></iframe></div>
-    <div class="verdict introgo">
+    <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Introduction ·
+      ${q.read === 2 ? "relecture" : "lecture"}</div><p class="say" id="say">${anim ? "" : esc(say)}</p>${les}</div>
+    <div class="fichebox${anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo"
+      scrolling="no" src="${ficheUrl(q.item)}"></iframe></div>
+    <div class="verdict introgo${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="introgo" type="button">J'ai lu, continuer</button></div></div>`;
   wire();
-  wireFiche(true);
+  wireFiche(false);
   $("introgo").onclick = () => { scrollTo(0, 0); post("/intro_next", {}); };
+  if (!anim) return;
+  SE.streamed = key;
+  clearInterval(SE.streamTimer); clearTimeout(SE.introTimer);
+  const el = $("say"), n = say.length;
+  let k = 0;
+  SE.streamTimer = setInterval(() => {
+    k += 1;
+    if (!el.isConnected) return clearInterval(SE.streamTimer);
+    el.innerHTML = esc(say.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
+    if (k < n) return;
+    clearInterval(SE.streamTimer);
+    $("introp").classList.add("said");
+    SE.introTimer = setTimeout(() => {
+      const box = $("fichebox");
+      if (!box) return;
+      box.classList.replace("covered", "uncover");
+      SE.introTimer = setTimeout(() => { const w = $("introgow"); if (w) w.classList.add("shown"); }, 2400);
+    }, 3000);
+  }, Math.min(35, 2200 / n));
 }
 
 // question de vocabulaire, entrelacée avec les exercices (une tous les 3 exercices classiques) : même présentation
