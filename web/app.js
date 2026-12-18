@@ -208,10 +208,10 @@ async function renderMenu() {
   const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
     return mixed(head) + (sub ? ` <span class="hsub">– ${mixed(sub)}</span>` : ""); };
   // puce = livre ouvert (ouvre la fiche) pour un item, ש pour un mot de vocabulaire
-  const todo = weak.map(id => `<li><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
+  const todo = weak.map(id => `<li class="hitem"><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
     title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
     <span>${ftitle(id)}</span></li>`).concat(
-    st.hard_vocab.map(v => `<li><span class="hbul hshin" lang="he" aria-hidden="true">ש</span><span>${esc(v.fr)} —
+    st.hard_vocab.map(v => `<li class="hvoc"><span class="hbul hshin" lang="he" aria-hidden="true">ש</span><span>${esc(v.fr)} —
     <span class="he" dir="rtl" lang="he">${esc(v.he)}</span></span></li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;

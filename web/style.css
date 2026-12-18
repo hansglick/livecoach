@@ -600,6 +600,7 @@ main:has(> .col) { max-width: 1540px; }
 .hrev .hbul { flex: none; width: 26px; display: inline-flex; justify-content: center; padding: 0; color: #000; }
 .hrev .hshin { font-size: 20px; line-height: 1; }
 .hrev .hsub { color: var(--grey); font-style: italic; }
+.hrev li.hitem + li.hvoc { margin-top: 14px; }  /* sépare items et vocabulaire */
 .hinfo ul.sub { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: circle; }
 .hinfo .he { font-size: 19px; }
 .hbook { border: 0; background: none; color: var(--grey); padding: 0 0 0 6px; vertical-align: -5px; }
