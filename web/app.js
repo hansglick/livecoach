@@ -142,7 +142,7 @@ async function refreshMe() {
       <button data-adv="1">+1 j</button><button data-adv="7">+7 j</button><button data-adv="30">+30 j</button>`;
   }
 }
-$("devclock").addEventListener("click", async e => {
+document.addEventListener("click", async e => {
   const b = e.target.closest("[data-adv]"); if (!b) return;
   await api("/dev/advance", {days: +b.dataset.adv});
   route();
@@ -154,7 +154,7 @@ async function route() {
   const page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
   if (!S.token) { $("top").hidden = true; return renderLogin(); }
   try { await refreshMe(); } catch (e) { return; }
-  $("top").hidden = false;
+  $("top").hidden = page === "seance";  // séance sobre : la barre latérale remplace la barre du haut
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
   const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources};
   (views[page] || renderMenu)();
@@ -206,7 +206,8 @@ async function renderMenu() {
 }
 
 // ---------- séance ----------
-const SE = {s: null, hint: false, vq: 0, reveal: false, busy: false, noteN: 0,
+const SE = {menu: !!localStorage.getItem("prof-menu"),
+  s: null, hint: false, vq: 0, reveal: false, busy: false, noteN: 0,
   info: !!localStorage.getItem("prof-info")};
 async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
@@ -415,12 +416,43 @@ const instrHtml = (t, pron) => {
   return h;
 };
 
+// barre latérale de la séance (remplace la barre du haut) : fond noir, fixée à gauche, affichée ou masquée par la
+// languette en demi-lune. Séance (chrono, arrêt, score) | fiches, progression, professeur | déconnexion.
+const SM_ICON = {
+  book: `<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>`,
+  prog: `<path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/>`,
+  prof: `<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M2 9l10-5 10 5"/>`,
+  door: `<path d="M4 21h16"/><path d="M6 21V4h9v17"/><path d="M15 4l4 2v15"/>
+    <circle cx="12.5" cy="12.5" r=".9" fill="currentColor"/>`,
+};
+const smIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SM_ICON[k]}</svg>`;
+function sideMenu(s, r) {
+  const max = s.score_max || 0, pct = max ? Math.round(100 * s.score / max) : null;
+  const dev = S.me && S.me.dev ? `<div class="smdev">${esc(new Date(S.me.now * 1000).toLocaleDateString("fr-FR"))}
+    <span><button data-adv="1">+1 j</button><button data-adv="7">+7 j</button>
+      <button data-adv="30">+30 j</button></span>
+    </div>` : "";
+  return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
+    <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
+    <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
+      String(Math.floor(r % 60)).padStart(2, "0")}</div>
+    <button class="smstop" id="stop" type="button" aria-label="Arrêter la séance" title="Arrêter la séance"><i>
+      </i></button><div class="smcap">Arrêter</div>
+    <div class="smscore"><div class="smcap">Score de la séance</div><b>${nb(s.score || 0)} / ${max}</b>
+      <span>${pct === null ? "–" : `${pct} %`}</span></div>
+    <label class="sminfo"><input type="checkbox" id="infochk" ${SE.info ? "checked" : ""}> Informations</label>
+    <hr class="smsep">
+    <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
+    <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
+    <button class="smico" type="button" title="Professeur (bientôt)" disabled>${smIcon("prof")}</button>
+    <div class="smfill"></div>${dev}
+    <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`;
+}
+
 function drawMain(s) {
   const e = s.exercise, r = remaining();
-  const bar = `<div class="sbar"><div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
-    String(Math.floor(r % 60)).padStart(2, "0")}</div>
-    <label class="small infochk"><input type="checkbox" id="infochk" ${SE.info ? "checked" : ""}> Informations</label>
-    <button class="btn ghost stop" id="stop" type="button">Arrêt de la séance</button></div>`;
+  const bar = sideMenu(s, r);
   const added = s.lessons_added.length ? `<section><h3>Leçons ajoutées en début de séance</h3>
     ${esc(s.lessons_added.join(", "))}</section>` : "";
   const general = `<section><h3>Exercices posés</h3><b>${s.n_done}</b></section>
@@ -434,6 +466,9 @@ function drawMain(s) {
   const wire = () => {
     // arrêt prématuré : la séance se clôt directement
     $("stop").onclick = () => post("/end_main", {early: true});
+    $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
+      $("smenu").classList.toggle("open", SE.menu); };
+    $("smquit").onclick = () => logout();
     $("infochk").onchange = ev => { SE.info = ev.target.checked; localStorage.setItem("prof-info", SE.info ? "1" : "");
       if (!SE.busy) drawMain(SE.s); };
   };

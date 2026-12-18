@@ -352,6 +352,8 @@ def session_view(conn, uid, sid):
             "lessons_added": json.loads(s["lessons_added"]),
             "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 for r in ex if not r[0]),
             "n_vocab": vq[0], "n_vocab_ok": vq[1] or 0,
+            # score de la séance : somme des notes (exercices 0 / 0,5 / 1, vocabulaire 0 / 1) sur le maximum possible
+            "score": sum(r[0] for r in ex) + (vq[1] or 0), "score_max": len(ex) + vq[0],
             "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
                      "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant"),
                      "termine": sum(1 for b in pool.values() if b in ("stoppe", "maitrise"))}}
