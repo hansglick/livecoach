@@ -478,10 +478,15 @@ main:has(> .col) { max-width: 1540px; }
 /* processus d'introduction : message du prof, titre de la fiche, fiche, bouton pour continuer */
 .exo.intro .say { font-size: 20px; margin: 6px 0 10px; }
 .verdict.introgo { margin: 18px 0 8px; }
-/* haut-parleur noir en fin de phrase hébraïque : lecture à voix haute */
-.spk { display: inline-flex; vertical-align: middle; margin-inline-start: .35em; padding: 4px; border: 0;
-  background: none; color: #111; cursor: pointer; border-radius: 50%; }
-.spk svg { width: .5em; height: .5em; min-width: 18px; min-height: 18px; }
-.spk:hover { background: #f0f0f0; }
-.spk.on { color: #111; background: #ececec; }
-.spk.fail { color: #c0392b; }
+/* haut-parleur en fin de phrase hébraïque : rond noir, icône blanche ; surgit 0,5 s après le dernier caractère */
+.spk { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  margin-inline-start: .35em; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: #111; color: #fff; cursor: pointer; }
+.spk svg { width: 18px; height: 18px; }
+.spk:hover { background: #333; }
+.spk.on { background: #444; }
+.spk.fail { background: #c0392b; }
+.spk.wait { opacity: 0; transform: scale(0); }
+.spk.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
+@keyframes spkpop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .spk.pop { animation: none; } }

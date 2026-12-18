@@ -341,8 +341,10 @@ const ICON_SPEAKER = svg(`<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5
   1 0 14"/>`);
 // haut-parleur (noir) à la fin d'une phrase ou d'un mot hébreu : lecture par la synthèse vocale de Google (relayée
 // par le serveur)
-const speaker = he => `<button class="spk" type="button" data-say="${esc(he)}" title="Écouter"
-  aria-label="Écouter">${ICON_SPEAKER}</button>`;
+// wait : caché pendant l'écriture de la phrase ; popSpk le fait surgir 0,5 s après le dernier caractère
+const speaker = (he, wait) => `<button class="spk${wait ? " wait" : ""}" type="button" data-say="${esc(he)}"
+  title="Écouter" aria-label="Écouter">${ICON_SPEAKER}</button>`;
+const popSpk = box => { const b = box && box.querySelector(".spk.wait"); if (b) b.classList.replace("wait", "pop"); };
 let SPK_AUDIO = null;
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-say]");
@@ -449,7 +451,8 @@ function drawMain(s) {
   SE.below = below;
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${speaker(e.he)}</div>` : e.fr ? `<div class="frs${fr
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${speaker(e.he, stream)}</div>`
+    : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
     : esc(e.fr)}</span></div>` : "";
   const hint = fr ? (fr.rest.length ? `<div class="hint${streamFr ? " wait" : ""}">${fr.rest.map(h =>
@@ -484,7 +487,7 @@ function drawMain(s) {
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       <div class="verdict">${SMILEYS}</div>${e.answer ? `<div class="answer" id="answer">
         <hr class="anssep"><div class="ans-he" dir="rtl" lang="he"><span id="anshe">${esc(e.answer.he)}</span>${
-          speaker(e.answer.he)}</div>
+          speaker(e.answer.he, true)}</div>
         <div class="ans-fr" id="ansfr">${esc(e.answer.fr)}</div></div>` : ""}</div>
     ${ficheBox()}</div>`;
   if (SE.fiche) { wireFiche(SE.fiche.anim); SE.fiche.anim = false; }
@@ -635,6 +638,7 @@ async function showAnswer(e, body, path = "/answer") {
     const rest = e.answer.he.slice(k);
     he.innerHTML = esc(e.answer.he.slice(0, k)) + (rest ? `<span class="ghost">${esc(rest)}</span>` : "");
     if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); });
+  popSpk(he.parentNode);
   fr.classList.add("sweep");
   await new Promise(res => setTimeout(res, 700 + 5000));
   await req;
@@ -679,6 +683,7 @@ function streamSentence(el, e) {
     el.innerHTML = (e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, SE.below))
       .replaceAll("<mark>", '<mark class="appear">');
     landTools(e.id, (e.marks || []).length ? HL : 0);
+    popSpk(el.parentNode);
   }, Math.min(45, 2200 / n));
 }
 
@@ -753,7 +758,7 @@ function drawVocabQ(s, bar, general, wire) {
       <div class="frs vword"><span id="vw"></span></div></div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div><div class="verdict">${SMILEYS}</div>
       <div class="answer" id="answer"><hr class="anssep"><div class="ans-he" dir="rtl" lang="he"><span
-        id="anshe">${esc(q.he)}</span>${speaker(q.he)}</div>
+        id="anshe">${esc(q.he)}</span>${speaker(q.he, true)}</div>
         <div class="ans-fr" id="ansfr">${esc(q.fr)}</div></div></div></div>`;
   wire();
   document.querySelector(".anssep").style.width =
