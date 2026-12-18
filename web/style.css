@@ -544,7 +544,7 @@ main:has(> .col) { max-width: 1540px; }
   width: 130px; height: 64px; pointer-events: none; }
 .evalp .vnote .hand { font-family: "Caveat", "Segoe Print", cursive; font-weight: 700; }
 /* séance sobre : barre latérale noire à gauche (fixe, recouvre l'application), languette en demi-lune */
-.smenu { position: fixed; left: 0; top: 3vh; bottom: 3vh; width: 168px; z-index: 30; margin: 0; padding: 0;
+.smenu { position: fixed; left: 0; top: 6vh; bottom: 6vh; width: 112px; z-index: 30; margin: 0; padding: 22px 0 16px;
   background: #111; color: #fff; border: 0; border-radius: 0 14px 14px 0; display: flex; flex-direction: column;
   align-items: center; gap: 0; transform: translateX(-100%); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 .smenu.open { transform: none; box-shadow: 6px 0 24px rgba(0, 0, 0, .18); }
@@ -553,34 +553,29 @@ main:has(> .col) { max-width: 1540px; }
   place-items: center; }
 .smtab svg { width: 34px; height: 34px; transition: transform .45s; }
 .smenu.open .smtab svg { transform: rotate(180deg); }
-.smenu .clock { color: #fff; font-size: 36px; font-weight: 600; }
+.smenu .clock { color: #fff; font-size: 24px; font-weight: 600; }
 .smenu .clock.low { color: var(--orange); }
-.smstop { margin-top: 14px; width: 66px; height: 66px; border-radius: 50%; border: 0; background: #d23b2e;
+.smstop { margin-top: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #d23b2e;
   display: grid; place-items: center; cursor: pointer; padding: 0; }
-.smstop i { width: 21px; height: 21px; background: #fff; border-radius: 3px; }
+.smstop i { width: 14px; height: 14px; background: #fff; border-radius: 2px; }
 .smstop:hover { background: #e04a3c; }
-.smcap { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; margin-top: 9px;
+.smcap { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; margin-top: 6px;
   text-align: center; line-height: 1.3; }
-.smscore { margin-top: 18px; text-align: center; max-width: 150px; }
-.smscore .smcap { margin: 0 0 6px; }
-.smscore b { display: block; font-size: 33px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.smscore span { display: block; color: #8c8c8c; font-size: 19px; }
-.sminfo { margin-top: 14px; font-size: 15px; color: #8c8c8c; display: flex; align-items: center; gap: 7px;
+.smscore { margin-top: 18px; text-align: center; max-width: 96px; }
+.smscore .smcap { margin: 0 0 4px; }
+.smscore b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.smscore span { display: block; color: #8c8c8c; font-size: 13px; }
+.sminfo { margin-top: 14px; font-size: 11px; color: #8c8c8c; display: flex; align-items: center; gap: 5px;
   cursor: pointer; }
-.smsep { width: 50%; height: 1px; background: #555; border: 0; margin: 20px 0 12px; }
-.smico { width: 62px; height: 62px; border-radius: 14px; display: grid; place-items: center; color: #e8e8e8;
-  margin: 2px 0; cursor: pointer; background: none; border: 0; padding: 0; }
+.smsep { width: 50%; height: 1px; background: #555; border: 0; margin: 20px 0 14px; }
+.smico { width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; color: #e8e8e8;
+  margin: 4px 0; cursor: pointer; background: none; border: 0; padding: 0; }
 .smico:hover { background: #262626; color: #fff; }
 .smico:disabled { color: #6a6a6a; cursor: default; background: none; }
-.smico svg { width: 36px; height: 36px; }
+.smico svg { width: 24px; height: 24px; }
 .smfill { flex: 1; }
-.smdev { font-size: 14px; color: #8c8c8c; text-align: center; margin-bottom: 12px; }
-.smdev span { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
-.smdev button { font: inherit; font-size: 14px; padding: 2px 6px; background: #262626; color: #ccc; border: 0;
+.smdev { font-size: 10px; color: #8c8c8c; text-align: center; margin-bottom: 8px; }
+.smdev span { display: flex; gap: 2px; justify-content: center; margin-top: 3px; }
+.smdev button { font: inherit; font-size: 10px; padding: 1px 4px; background: #262626; color: #ccc; border: 0;
   border-radius: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .smenu, .smtab svg { transition: none; } }
-.sminfo input { width: 16px; height: 16px; }
-.sminner > :not(.smfill) { flex-shrink: 0; }  /* rien ne s'ecrase quand la fenêtre est basse */
-/* contenu du menu : défile si la fenêtre est trop basse (la languette, hors de ce cadre, reste visible) */
-.sminner { flex: 1; min-height: 0; width: 100%; overflow-y: auto; scrollbar-width: none; display: flex;
-  flex-direction: column; align-items: center; padding: 24px 0 16px; }
