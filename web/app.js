@@ -568,9 +568,15 @@ function ficheBox() {
     title="Fiche vidéo" scrolling="no" src="${ficheUrl(f.id, f.rang)}"></iframe></div><div class="fdraw"
     id="fdraw"></div></div>`;
 }
-// ouverture d'une fiche (livre ouvert ou introduction) : la pastille trace la bordure supérieure, puis la fiche se
-// dévoile de haut en bas ; then : appelé à la fin du dévoilement
-function revealFiche(then) {
+// ouverture d'une fiche (livre ouvert ou introduction) : l'écran se place au début de la fiche, la pastille trace la
+// bordure supérieure, puis la fiche se dévoile de haut en bas ; then : appelé à la fin du dévoilement
+async function revealFiche(then) {
+  // l'écran se place au début de la fiche (une fois la fiche chargée, pour que la page soit assez haute)
+  const fr = $("ficheframe");
+  for (let i = 0; i < 30 && fr && fr.isConnected && !fr.offsetHeight; i++) await new Promise(r => setTimeout(r, 50));
+  const w = document.querySelector(".fichewrap");
+  if (!w) return;
+  scrollTo({top: w.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
   drawTopBorder($("fdraw")).then(() => {
     const box = $("fichebox");
     if (!box) return;
