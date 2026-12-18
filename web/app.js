@@ -338,8 +338,7 @@ const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path
 const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0
   1.3.4 2.5 1.5 3.5.7.7 1.2 1.5 1.4 2.5"/>`);
 const ICON_SPEAKER = svg(`<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-  <path d="M19 5a10 10 0 0
-1 0 14"/>`);
+  <path d="M19 5a10 10 0 0 1 0 14"/>`);
 // haut-parleur (noir) à la fin d'une phrase ou d'un mot hébreu : lecture par la synthèse vocale de Google (relayée
 // par le serveur)
 // wait : caché pendant l'écriture de la phrase ; popSpk le fait surgir 0,5 s après le dernier caractère
