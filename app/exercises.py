@@ -213,7 +213,9 @@ def creation(sid, item, rng=random):
     others = [g for g in c["groups"] if ELEM_ITEM.get(g["el"]) != item]
     tg = rng.choice(mine)
     chosen = [(tg, rng.choice(tg["items"]))]
-    n = rng.randint(0, 2)
+    # au moins 3 contraintes quand c'est possible ; s'il en existe plus, nombre tiré au hasard entre 3 et le maximum
+    most = 1 + len(others)
+    n = (most if most <= 3 else rng.randint(3, most)) - 1
     w = lambda g: 1 / (1 + max(0, lesson_pos(s["l"]) - lesson_pos(ELEMENTS[g["el"]].get("lv") or s["l"])) / 5)
     pool = others[:]
     while len(chosen) < 1 + n and pool:
