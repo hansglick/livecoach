@@ -75,7 +75,7 @@ def add_columns(conn):
 
 
 def backfill_mastered(conn):
-    """Rejoue l'historique des évaluations : un item atteint la maîtrise à 85 % et la perd s'il passe sous 65 %."""
+    """Rejoue l'historique des évaluations : un item atteint la maîtrise à 85 % et la perd s'il passe sous 50 %."""
     from .tracking import SEUIL_MAITRISE, SEUIL_RETOUR, recall
     for st in conn.execute("SELECT user_id, item_id FROM item_state").fetchall():
         flag, prev = False, None

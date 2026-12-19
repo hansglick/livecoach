@@ -6,10 +6,10 @@ const heRun = /[֐-׿][֐-׿\s,.'"?!:;׳״\-־+·]*[֐-׿?]|[֐-׿]/g;
 const mixed = s => esc(s).replace(heRun, m => `<bdi dir="rtl" class="he">${m}</bdi>`);
 const pct = r => `${Math.round(r * 100)} %`;
 const DAY = 86400;
-// « en veille » : item déjà maîtrisé (≥ 85 %) redescendu entre 65 et 85 % ; il n'est plus ciblé (seulement pratiqué
-// comme item annexe) et redevient à pratiquer sous 65 %
+// « en veille » : item déjà maîtrisé (≥ 85 %) redescendu entre 50 et 85 % ; il n'est plus ciblé (seulement pratiqué
+// comme item annexe) et redevient à pratiquer sous 50 %
 const BINS = [["insuffisant", "Insuffisant", "< 50 %"], ["satisfaisant", "Satisfaisant", "50 – 85 %"],
-  ["veille", "En veille", "déjà maîtrisé, 65 – 85 %"], ["maitrise", "Maîtrise", "≥ 85 %"]];
+  ["veille", "En veille", "déjà maîtrisé, 50 – 85 %"], ["maitrise", "Maîtrise", "≥ 85 %"]];
 const BIN_NAME = Object.fromEntries(BINS.map(b => [b[0], b[1]]));
 const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: "Déclinaison", interrogatif:
   "Interrogatif"};

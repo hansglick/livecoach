@@ -37,7 +37,7 @@ def r_of(st, t):
 
 
 def item_bin(st, t):
-    """insuffisant, satisfaisant (ciblables), veille (déjà maîtrisé, 65-85 %) ou maitrise."""
+    """insuffisant, satisfaisant (ciblables), veille (déjà maîtrisé, 50-85 %) ou maitrise."""
     return bin_state(r_of(st, t), st["mastered"])
 
 
@@ -414,7 +414,7 @@ def pick_exercise(conn, uid, sid, rng=random):
     """Tire un item du pool de la séance, puis le type d'exercice et une phrase d'une leçon ouverte.
 
     Le bac d'un item est recalculé avant chaque tirage à partir de R(t) : R ≥ 85 % (ou en veille : déjà maîtrisé et
-    encore ≥ 65 %) → l'item n'est plus ciblé ;
+    encore ≥ 50 %) → l'item n'est plus ciblé ;
     50-85 % → satisfaisant (poids 1, création 2/3 si l'item en a) ; < 50 % → insuffisant (poids 2, focus seulement).
     Quand tous les exercices possibles de l'item ont été proposés dans la séance : si son taux de réussite dans la
     séance (exercices distincts réussis, au premier passage ou en reprise / exercices distincts) atteint 75 %, l'item
@@ -483,7 +483,7 @@ def evaluate(conn, uid, item, score, kind, target, sid, eid, t):
     if not st:  # item hors de la liste (ne devrait pas arriver : les phrases sont des leçons ouvertes)
         return
     m, s = update(st["m"], st["s"], st["last_at"], score, t)
-    # veille : l'item l'a quittée s'il est passé sous 65 % ; il y entre (ou y reste) en atteignant 85 %
+    # veille : l'item l'a quittée s'il est passé sous 50 % ; il y entre (ou y reste) en atteignant 85 %
     mastered = int(m >= SEUIL_MAITRISE or (bool(st["mastered"]) and r_of(st, t) >= SEUIL_RETOUR))
     conn.execute("UPDATE item_state SET m = ?, s = ?, last_at = ?, n_eval = n_eval + 1, mastered = ? "
                  "WHERE user_id = ? AND item_id = ?",
