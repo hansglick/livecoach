@@ -243,6 +243,12 @@ mark { background: var(--accent-bg); color: inherit; border-radius: 3px; }
 .bpass { text-align: center; font: 600 12px var(--body); text-transform: uppercase; letter-spacing: .09em;
   color: var(--muted); }
 .blink { height: 0; border-top: 2px solid var(--muted); }
+.btile.fixe { cursor: default; }
+.btile.fixe:hover { background: color-mix(in srgb, var(--c) 11%, var(--panel)); }
+.bschema { justify-self: start; margin-top: 1em; border: 0; background: none; padding: 0; cursor: pointer;
+  font: 600 15px var(--body); color: var(--rc); }
+.bschema:hover { text-decoration: underline; }
+.bschemabox { margin-top: 6px; }
 .blink.dash { border-top-style: dashed; }
 .bmid { grid-column: 1 / -1; justify-self: center; width: calc((100% - clamp(28px, 9vw, 72px)) / 2); margin-top: 10px; }
 .btile, .ttile { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; cursor: pointer;
@@ -486,7 +492,8 @@ function binyanPart(v) {
   if (!b || !BIN_SENS[b]) return "";
   return `<section class="part r-bin"><h3>Le binyan <bdi dir="rtl" class="he">${BIN[b][0]}</bdi> ` +
     `(${esc(BIN[b][1])})</h3>` +
-    `<p>${esc(BIN_SENS[b])}</p></section>`;
+    `<p>${esc(BIN_SENS[b])}</p><button class="bschema" type="button" aria-expanded="false">+ Schéma des binyanim` +
+    `</button><div class="bschemabox" hidden>${binDiagram(true)}</div></section>`;
 }
 function renderFiche() {
   const v = V[state.view ?? state.cur], f = v.fiche, l = L[v.lecon];
@@ -580,6 +587,9 @@ function select(i, push = true, back = null) {  // back : binyan d'où l'on vien
 }
 $("list").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) select(+b.dataset.i); });
 $("read").addEventListener("click", e => {
+  const sc = e.target.closest(".bschema");
+  if (sc) { const box = sc.nextElementSibling, open = box.hidden; box.hidden = !open;
+    sc.setAttribute("aria-expanded", open); sc.textContent = `${open ? "−" : "+"} Schéma des binyanim`; return; }
   const c = e.target.closest("button[data-b]"); if (c) { openConj(c.dataset.b); return; }
   const w = e.target.closest("button[data-v]");
   if (w) { state.view = +w.dataset.v; renderFiche(); $("read").scrollTop = 0; return; }
@@ -659,18 +669,23 @@ const BIN_SENS = {
 };
 const TEMPS = [["present", "Présent"], ["passe", "Passé"], ["futur", "Futur"], ["imperatif", "Impératif"]];
 const NO_IMP = ["pual", "houfal"];  // pas d'impératif au passif
-const binTile = b => { const [he, la, d] = BIN[b];
-  return `<button class="btile" type="button" data-b="${b}" style="--c: var(--b-${b})">` +
-    `<bdi dir="rtl" class="bhe">${he}</bdi><span class="bla">${la}</span><span class="bd">${esc(d)}</span></button>`; };
+// tuile d'un binyan ; fixe : simple illustration (dans la fiche), non cliquable
+const binTile = (b, fixe = false) => { const [he, la, d] = BIN[b], tag = fixe ? "div" : "button";
+  return `<${tag} class="btile${fixe ? " fixe" : ""}"${fixe ? "" : ` type="button" data-b="${b}"`} ` +
+    `style="--c: var(--b-${b})"><bdi dir="rtl" class="bhe">${he}</bdi><span class="bla">${la}</span>` +
+    `<span class="bd">${esc(d)}</span></${tag}>`; };
+// diagramme des sept binyanim : actifs à gauche, passifs à droite, hitpael en bas au milieu
+function binDiagram(fixe = false) {
+  const pair = (a, p, dash) => binTile(a, fixe) + `<span class="blink${dash ? " dash" : ""}" aria-hidden="true">` +
+    `</span>` + binTile(p, fixe);
+  return `<div class="bgrid"><span></span><span></span><span class="bpass">Passif</span>` +
+    pair("paal", "nifal", true) + pair("piel", "pual") + pair("hifil", "houfal") +
+    `<div class="bmid">${binTile("hitpael", fixe)}</div></div>`;
+}
 function renderConj() {
   const b = state.conj;
   if (b === "all") {
-    const pair = (a, p, dash) => binTile(a) + `<span class="blink${dash ? " dash" : ""}" aria-hidden="true"></span>` +
-      binTile(p);
-    $("read").innerHTML = `<article class="conj"><h2>Les sept binyanim</h2><div class="bgrid">` +
-      `<span></span><span></span><span class="bpass">Passif</span>` +
-      pair("paal", "nifal", true) + pair("piel", "pual") + pair("hifil", "houfal") +
-      `<div class="bmid">${binTile("hitpael")}</div></div></article>`;
+    $("read").innerHTML = `<article class="conj"><h2>Les sept binyanim</h2>${binDiagram()}</article>`;
   } else {
     const [he, la, d] = BIN[b];
     const tile = ([t, nom]) => {
