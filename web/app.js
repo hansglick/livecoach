@@ -686,7 +686,7 @@ function rootBox(anim = false) {
     <p class="rsens" style="font-size:${size}px">${sens}</p><hr>
     <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
       <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>
-    <div class="fdraw" id="fdraw"></div></div>`;
+    </div>`;
 }
 function closeFiches() {
   document.querySelector("#view .fichewrap")?.remove();
@@ -711,11 +711,10 @@ function ficheBox() {
   const f = SE.fiche;
   if (!f) return "";
   return `<div class="fichewrap"><div class="fichebox${f.anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe"
-    title="Fiche vidéo" scrolling="no" src="${ficheUrl(f.id, f.rang)}"></iframe></div><div class="fdraw"
-    id="fdraw"></div></div>`;
+    title="Fiche vidéo" scrolling="no" src="${ficheUrl(f.id, f.rang)}"></iframe></div></div>`;
 }
-// ouverture d'une fiche (livre ouvert ou introduction) : l'écran se place au début de la fiche, la pastille trace la
-// bordure supérieure, puis la fiche se dévoile de haut en bas ; then : appelé à la fin du dévoilement
+// ouverture d'une fiche (livre ouvert, mot à racine ou introduction) : l'écran se place au début de la fiche, qui se
+// dévoile de haut en bas ; then : appelé à la fin du dévoilement
 async function revealFiche(then) {
   // l'écran se place au début de la fiche (une fois la fiche chargée, pour que la page soit assez haute)
   const fr = $("ficheframe");
@@ -723,13 +722,10 @@ async function revealFiche(then) {
   const w = document.querySelector(".fichewrap");
   if (!w) return;
   scrollTo({top: w.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
-  drawTopBorder($("fdraw")).then(() => {
-    const box = $("fichebox");
-    if (!box) return;
-    box.classList.replace("covered", "uncover");
-    setTimeout(() => { const d = $("fdraw"); if (d) d.innerHTML = ""; }, 400);  // la vraie bordure prend le relais
-    if (then) setTimeout(then, 2400);
-  });
+  const box = $("fichebox");
+  if (!box) return;
+  box.classList.replace("covered", "uncover");
+  if (then) setTimeout(then, 2400);
 }
 const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !important; background: transparent;
     margin: 0; }
@@ -980,26 +976,8 @@ const INTRO_SAY = {
   reprise: "On reprend l'introduction commencée la dernière fois.",
 };
 // À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; dès le dernier caractère,
-// une pastille de la couleur de la bordure file du coin supérieur gauche de la fiche au coin droit et trace la
-// bordure supérieure (option A, trait net) ; puis la fiche se dévoile de haut en bas (2,4 s, comme une couverture
-// qu'on retire) ; enfin le bouton « J'ai lu, continuer » apparaît.
-// pastille qui trace la bordure supérieure de la fiche (0,55 s) ; renvoie une promesse résolue à la fin du tracé
-function drawTopBorder(d) {
-  if (!d || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
-  const W = d.offsetWidth, ease = "cubic-bezier(.6, 0, .3, 1)", RUN = 550;
-  d.innerHTML = '<div class="ftrail"></div><div class="fdot"></div>';
-  const trail = d.firstChild, dot = d.lastChild;
-  const anims = [
-    dot.animate([{transform: "translate(-50%, -50%) scale(0)"}, {transform: "translate(-50%, -50%) scale(1)"}],
-      {duration: 160, fill: "forwards"}),
-    dot.animate([{left: "0px"}, {left: `${W}px`}], {duration: RUN, delay: 120, easing: ease, fill: "forwards"}),
-    trail.animate([{width: "0px"}, {width: `${W}px`}], {duration: RUN, delay: 120, easing: ease, fill: "forwards"}),
-    dot.animate([{transform: "translate(-50%, -50%) scale(1)", opacity: 1},
-      {transform: "translate(-50%, -50%) scale(0)",
-      opacity: 0}], {duration: 220, delay: RUN + 120, fill: "forwards"}),
-  ];
-  return Promise.all(anims.map(a => a.finished)).catch(() => {});
-}
+// la fiche se dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; enfin le bouton « J'ai lu,
+// continuer » apparaît.
 function drawIntro(s, bar, general, wire) {
   const q = s.intro_q, key = `intro:${q.item}:${q.read}`, anim = SE.streamed !== key;
   const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
@@ -1010,7 +988,7 @@ function drawIntro(s, bar, general, wire) {
     <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Introduction ·
       ${q.read === 2 ? "relecture" : "lecture"}</div><p class="say" id="say">${anim ? "" : esc(say)}</p>${les}</div>
     <div class="fichewrap"><div class="fichebox${anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe"
-      title="Fiche vidéo" scrolling="no" src="${ficheUrl(q.item)}"></iframe></div><div class="fdraw" id="fdraw"></div>
+      title="Fiche vidéo" scrolling="no" src="${ficheUrl(q.item)}"></iframe></div>
     </div>
     <div class="verdict introgo${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="introgo" type="button">J'ai lu, continuer</button></div></div>`;

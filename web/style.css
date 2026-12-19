@@ -523,13 +523,9 @@ main:has(> .col) { max-width: 1540px; }
 .ilater { opacity: 0; transition: opacity .5s ease; }
 .exo.intro.said .ilater, .introgo.ilater.shown { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .fichebox.uncover { animation: none; } }
-/* introduction : la pastille trace la bordure supérieure de la fiche avant son dévoilement */
+/* fiche sous l'exercice (vidéo ou racine) : dévoilée de haut en bas */
 .fichewrap { position: relative; width: 67%; margin: 18px auto 0; }
 .fichewrap .fichebox { width: 100%; margin: 0; }
-.fdraw { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; z-index: 3; }
-.ftrail { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: #d6dfdb; }
-.fdot { position: absolute; top: .5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #d6dfdb;
-  transform: translate(-50%, -50%) scale(0); }
 /* évaluation : le trait vertical et le bouton « next » sont à droite des smileys ; ce sont les smileys qui glissent */
 .evalp .vrow { position: relative; align-items: center; }
 .evalp .vslide { position: relative; z-index: 2; display: flex; align-items: center; gap: 22px;
