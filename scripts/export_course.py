@@ -153,13 +153,34 @@ def groups_of(sid, s):
     return out
 
 
+def dedup(groups):
+    """Contraintes en double dans une phrase : même aide (traduction hébraïque), ex. « inviter à » (verbe) et
+    « inviter quelqu'un à quelque chose » (conjugaison). On garde celle dont la consigne française est la plus longue
+    (à égalité, celle d'un élément grammatical) ; un groupe vidé disparaît."""
+    best = {}
+    for gi, g in enumerate(groups):
+        for ii, it in enumerate(g["items"]):
+            if not it.get("v"):
+                continue
+            key = (len(it["c"]), not g["el"].startswith(("verbe:", "mot:")))
+            if it["v"] not in best or key > best[it["v"]][0]:
+                best[it["v"]] = (key, gi, ii)
+    keep = {(gi, ii) for _, gi, ii in best.values()}
+    out = []
+    for gi, g in enumerate(groups):
+        its = [it for ii, it in enumerate(g["items"]) if not it.get("v") or (gi, ii) in keep]
+        if its:
+            out.append({**g, "items": its})
+    return out
+
+
 creation = {}
 for ps in Q.values():
     for p in ps:
         s = S.get(p["id"])
         if not s:
             continue
-        g = groups_of(p["id"], {**s, "he": p["he"]})
+        g = dedup(groups_of(p["id"], {**s, "he": p["he"]}))
         creation[p["id"]] = {"q": p.get("question", ""), "qfr": p.get("traduction", ""), "fr": p["fr"], "groups": g}
 
 KEEP = ("element", "roles", "forme", "infinitif", "traduction", "temps", "pronom", "genre", "indice", "question")
