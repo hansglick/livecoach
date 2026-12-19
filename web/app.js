@@ -204,7 +204,9 @@ async function renderMenu() {
   const dur = `${h}h${String(m).padStart(2, "0")}`;
   // à réviser : les 3 items à la mémoire R(t) la plus basse (au moins 7 évaluations) ; titre de la fiche vidéo
   // sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
-  const weak = st.items.filter(x => x.n_eval >= 7).sort((a, b) => a.r - b.r).slice(0, 3).map(x => x.id)
+  // seulement des items à pratiquer : ni en veille, ni maîtrisés
+  const weak = st.items.filter(x => x.n_eval >= 7 && ["insuffisant", "satisfaisant"].includes(x.bin))
+    .sort((a, b) => a.r - b.r).slice(0, 3).map(x => x.id)
     // titre le plus long d'abord
     .sort((a, b) => (item(b).titre || item(b).label).length - (item(a).titre || item(a).label).length);
   const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
