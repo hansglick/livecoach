@@ -671,12 +671,12 @@ function drawMain(s) {
 // la page défile. Le livre ouvert l'ouvre et la ferme.
 // fiche d'une racine (clic sur un mot suivi d'un astérisque) : mêmes dimensions et même ouverture que la fiche vidéo
 // (pastille, puis dévoilement) ; le mot cliqué, son lemme et la racine, le sens de la racine (racine en gras, police
-// = 75 % de celle de la phrase de l'énoncé), puis les mots exemples (comme dans hebrew-app, sans l'image)
+// = 37,5 % de celle de la phrase de l'énoncé), puis les mots exemples (comme dans hebrew-app, sans l'image)
 function rootBox(anim = false) {
   const o = SE.root;
   if (!o) return "";
   const r = o.r, ref = document.querySelector("#view .exo .sent, #view .exo .frs");
-  const size = ref ? parseFloat(getComputedStyle(ref).fontSize) * 0.75 : 39;
+  const size = ref ? parseFloat(getComputedStyle(ref).fontSize) * 0.375 : 19.5;
   const k = r.sens.indexOf(r.r), sens = k < 0 ? esc(r.sens)
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
   return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
