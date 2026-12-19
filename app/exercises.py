@@ -214,8 +214,9 @@ def creation(sid, item, rng=random):
     tg = rng.choice(mine)
     chosen = [(tg, rng.choice(tg["items"]))]
     # au moins 3 contraintes quand c'est possible ; s'il en existe plus, nombre tiré au hasard entre 3 et le maximum
+    # (au plus 6)
     most = 1 + len(others)
-    n = (most if most <= 3 else rng.randint(3, most)) - 1
+    n = (most if most <= 3 else rng.randint(3, min(6, most))) - 1  # plafond : 6 contraintes
     w = lambda g: 1 / (1 + max(0, lesson_pos(s["l"]) - lesson_pos(ELEMENTS[g["el"]].get("lv") or s["l"])) / 5)
     pool = others[:]
     while len(chosen) < 1 + n and pool:

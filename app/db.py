@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS user_lessons (
   PRIMARY KEY (user_id, lesson_idx));
 CREATE TABLE IF NOT EXISTS item_state (
   user_id INTEGER NOT NULL, item_id TEXT NOT NULL, m REAL NOT NULL, s REAL NOT NULL, last_at REAL,
-  added_at REAL NOT NULL, n_eval INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, item_id));
+  added_at REAL NOT NULL, n_eval INTEGER NOT NULL DEFAULT 0, mastered INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, item_id));
 CREATE TABLE IF NOT EXISTS sessions (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, started_at REAL NOT NULL, ended_at REAL,
   status TEXT NOT NULL, duration REAL NOT NULL, lessons_added TEXT NOT NULL DEFAULT '[]',
@@ -65,9 +66,28 @@ def add_columns(conn):
     for table, col, decl in (("exercises", "retry_of", "INTEGER"),
                              ("sessions", "stopped", "TEXT NOT NULL DEFAULT '[]'"),
                              ("sessions", "begun", "INTEGER NOT NULL DEFAULT 1"),
-                             ("sessions", "intro", "TEXT NOT NULL DEFAULT '{}'")):
+                             ("sessions", "intro", "TEXT NOT NULL DEFAULT '{}'"),
+                             ("item_state", "mastered", "INTEGER NOT NULL DEFAULT 0")):
         if col not in [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+            if col == "mastered":
+                backfill_mastered(conn)
+
+
+def backfill_mastered(conn):
+    """Rejoue l'historique des évaluations : un item atteint la maîtrise à 85 % et la perd s'il passe sous 65 %."""
+    from .tracking import SEUIL_MAITRISE, SEUIL_RETOUR, recall
+    for st in conn.execute("SELECT user_id, item_id FROM item_state").fetchall():
+        flag, prev = False, None
+        for e in conn.execute("SELECT at, m, s FROM evaluations WHERE user_id = ? AND item_id = ? ORDER BY at, id",
+                              (st["user_id"], st["item_id"])).fetchall():
+            if flag and prev and recall(prev["m"], prev["s"], prev["at"], e["at"]) < SEUIL_RETOUR:
+                flag = False
+            flag = flag or e["m"] >= SEUIL_MAITRISE
+            prev = e
+        if flag:
+            conn.execute("UPDATE item_state SET mastered = 1 WHERE user_id = ? AND item_id = ?",
+                         (st["user_id"], st["item_id"]))
 
 
 def merge_interrogatifs(conn):

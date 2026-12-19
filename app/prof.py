@@ -9,7 +9,8 @@ from . import exercises
 from .course import (CREA_SIDS, FAM_SIDS, FOCUS_SIDS, ITEM_ORDER, ITEMS, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB,
                      VOCAB_BY_ID, sentence_items)
 from .db import dumps
-from .tracking import (S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_SATISFAISANT, bin_of, recall, update)
+from .tracking import (S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_RETOUR, SEUIL_SATISFAISANT, bin_of, bin_state,
+                       recall, update)
 
 MAXIP = 6
 D_SECONDS = 30 * 60
@@ -35,12 +36,21 @@ def r_of(st, t):
     return recall(st["m"], st["s"], st["last_at"], t)
 
 
+def item_bin(st, t):
+    """insuffisant, satisfaisant (ciblables), veille (déjà maîtrisé, 65-85 %) ou maitrise."""
+    return bin_state(r_of(st, t), st["mastered"])
+
+
+def to_practice(st, t):
+    return item_bin(st, t) in ("insuffisant", "satisfaisant")
+
+
 def last_lesson(conn, uid):
     return conn.execute("SELECT last_lesson FROM users WHERE id = ?", (uid,)).fetchone()[0]
 
 
 def below_count(sts, t):
-    return sum(1 for st in sts.values() if r_of(st, t) < SEUIL_MAITRISE)
+    return sum(1 for st in sts.values() if to_practice(st, t))  # items en veille non comptés
 
 
 def lessons_to_add(cur, below):
@@ -92,7 +102,7 @@ def next_lesson(ll):
 def set_base(conn, uid, intro, t):
     """Point de départ du compteur : items sous 85 % maintenant et nombre d'entre eux qui doivent passer 85 %."""
     sts = states(conn, uid)
-    base = [it for it in ITEM_ORDER if it in sts and r_of(sts[it], t) < SEUIL_MAITRISE]
+    base = [it for it in ITEM_ORDER if it in sts and to_practice(sts[it], t)]
     nl = next_lesson(last_lesson(conn, uid))
     intro["base"] = base
     intro["next"] = nl
@@ -269,9 +279,9 @@ def summary(conn, uid):
             continue
         st = sts[it]
         r = r_of(st, t)
-        items.append({"id": it, "r": r, "bin": bin_of(r), "m": st["m"], "s": st["s"], "last_at": st["last_at"],
+        items.append({"id": it, "r": r, "bin": item_bin(st, t), "m": st["m"], "s": st["s"], "last_at": st["last_at"],
                       "n_eval": st["n_eval"], "added_at": st["added_at"]})
-    bins = {"insuffisant": 0, "satisfaisant": 0, "maitrise": 0}
+    bins = {"insuffisant": 0, "satisfaisant": 0, "veille": 0, "maitrise": 0}
     for x in items:
         bins[x["bin"]] += 1
     ll = last_lesson(conn, uid)
@@ -323,7 +333,7 @@ def start(conn, uid):
     waiting = {it for g in intro["queue"] for it in g["items"]}
     sts = states(conn, uid)
     r_start = {it: r_of(st, t) for it, st in sts.items()}
-    pool = {it: bin_of(r) for it, r in r_start.items() if bin_of(r) != "maitrise" and it not in waiting}
+    pool = {it: item_bin(st, t) for it, st in sts.items() if to_practice(st, t) and it not in waiting}
     conn.execute("UPDATE sessions SET r_start = ?, pool = ?, intro = ? WHERE id = ?",
                  (dumps(r_start), dumps(pool), dumps(intro), sid))
     return sid, True
@@ -370,7 +380,7 @@ def session_view(conn, uid, sid):
             "score": sum(r[0] for r in ex) + (vq[1] or 0), "score_max": len(ex) + vq[0],
             "pool": {"insuffisant": sum(1 for b in pool.values() if b == "insuffisant"),
                      "satisfaisant": sum(1 for b in pool.values() if b == "satisfaisant"),
-                     "termine": sum(1 for b in pool.values() if b in ("stoppe", "maitrise"))}}
+                     "termine": sum(1 for b in pool.values() if b in ("stoppe", "maitrise", "veille"))}}
 
 
 def pending_exercise(conn, sid):
@@ -383,7 +393,7 @@ SEUIL_BOUCLE = 0.75
 
 def current_bin(conn, uid, it, t):
     st = conn.execute("SELECT * FROM item_state WHERE user_id = ? AND item_id = ?", (uid, it)).fetchone()
-    return bin_of(r_of(st, t)) if st else "insuffisant"
+    return item_bin(st, t) if st else "insuffisant"
 
 
 def first_pass(conn, sid, it):
@@ -403,7 +413,8 @@ def first_pass(conn, sid, it):
 def pick_exercise(conn, uid, sid, rng=random):
     """Tire un item du pool de la séance, puis le type d'exercice et une phrase d'une leçon ouverte.
 
-    Le bac d'un item est recalculé avant chaque tirage à partir de R(t) : R ≥ 85 % → l'item n'est plus pratiqué ;
+    Le bac d'un item est recalculé avant chaque tirage à partir de R(t) : R ≥ 85 % (ou en veille : déjà maîtrisé et
+    encore ≥ 65 %) → l'item n'est plus ciblé ;
     50-85 % → satisfaisant (poids 1, création 2/3 si l'item en a) ; < 50 % → insuffisant (poids 2, focus seulement).
     Quand tous les exercices possibles de l'item ont été proposés dans la séance : si son taux de réussite dans la
     séance (exercices distincts réussis, au premier passage ou en reprise / exercices distincts) atteint 75 %, l'item
@@ -414,7 +425,7 @@ def pick_exercise(conn, uid, sid, rng=random):
     pool = {}
     for it in json.loads(s["pool"]):
         b = current_bin(conn, uid, it, t)
-        if it not in stopped and b != "maitrise":
+        if it not in stopped and b not in ("maitrise", "veille"):
             pool[it] = b
     ll = last_lesson(conn, uid)
     used = {r[0] for r in conn.execute("SELECT sentence_id FROM exercises WHERE session_id = ?", (sid,))}
@@ -472,9 +483,11 @@ def evaluate(conn, uid, item, score, kind, target, sid, eid, t):
     if not st:  # item hors de la liste (ne devrait pas arriver : les phrases sont des leçons ouvertes)
         return
     m, s = update(st["m"], st["s"], st["last_at"], score, t)
-    conn.execute("UPDATE item_state SET m = ?, s = ?, last_at = ?, n_eval = n_eval + 1 "
+    # veille : l'item l'a quittée s'il est passé sous 65 % ; il y entre (ou y reste) en atteignant 85 %
+    mastered = int(m >= SEUIL_MAITRISE or (bool(st["mastered"]) and r_of(st, t) >= SEUIL_RETOUR))
+    conn.execute("UPDATE item_state SET m = ?, s = ?, last_at = ?, n_eval = n_eval + 1, mastered = ? "
                  "WHERE user_id = ? AND item_id = ?",
-                 (m, s, t, uid, item))
+                 (m, s, t, mastered, uid, item))
     conn.execute("INSERT INTO evaluations (user_id, item_id, session_id, exercise_id, at, success, kind, target, m, s) "
                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  (uid, item, sid, eid, t, score, kind, int(target), m, s))

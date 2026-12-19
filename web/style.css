@@ -69,12 +69,14 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .tile.b-insuffisant { border-left: 4px solid var(--orange); }
 .tile.b-satisfaisant { border-left: 4px solid var(--violet); }
 .tile.b-maitrise { border-left: 4px solid var(--ink); }
+.tile.b-veille { border-left: 4px solid #8a8a8a; }
 
 /* Pastilles de bac */
 .bin { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; white-space: nowrap; }
 .bin.insuffisant { background: var(--orange-bg); color: #a14a06; }
 .bin.satisfaisant { background: var(--violet-bg); color: var(--violet); }
 .bin.maitrise { background: #ececec; color: var(--ink); }
+.bin.veille { background: #f3f3f3; color: #555; }
 
 /* Séance */
 .sbar { display: flex; align-items: center; gap: 26px; background: var(--panel); border: 1px solid var(--line);
@@ -444,7 +446,7 @@ main:has(> .col) { max-width: 1540px; }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .stamp { animation-duration: 1.2s; } }
 /* ---------- mon parcours ---------- */
-.ktiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+.ktiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 20px; }
 .ktile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
 .ktile .k { font-size: 13px; color: var(--grey); }
 .ktile .v { font-size: 26px; font-weight: 600; }

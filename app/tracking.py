@@ -17,6 +17,9 @@ DAY = 86400.0
 # Bacs (seuils sur R, en fraction)
 SEUIL_SATISFAISANT = 0.50
 SEUIL_MAITRISE = 0.85
+# Un item qui a atteint 85 % ne redevient à pratiquer (ciblable) que sous 65 % : entre les deux, il est « en veille »
+# (pratiqué seulement comme item annexe). Il quitte la veille dès que R(t) passe sous 65 %.
+SEUIL_RETOUR = 0.65
 
 
 def update(m, s, last_at, score, at):
@@ -39,6 +42,13 @@ def recall(m, s, last_at, t):
         return 0.0
     elapsed = max(0.0, (t - last_at) / DAY)
     return m * RHO ** (elapsed / s)
+
+
+def bin_state(r, mastered):
+    """Bac d'un item selon R(t) et le fait qu'il ait atteint 85 % sans redescendre sous 65 % depuis."""
+    if mastered and r >= SEUIL_RETOUR:
+        return "maitrise" if r >= SEUIL_MAITRISE else "veille"
+    return bin_of(r)
 
 
 def bin_of(r):

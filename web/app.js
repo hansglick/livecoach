@@ -6,8 +6,10 @@ const heRun = /[֐-׿][֐-׿\s,.'"?!:;׳״\-־+·]*[֐-׿?]|[֐-׿]/g;
 const mixed = s => esc(s).replace(heRun, m => `<bdi dir="rtl" class="he">${m}</bdi>`);
 const pct = r => `${Math.round(r * 100)} %`;
 const DAY = 86400;
+// « en veille » : item déjà maîtrisé (≥ 85 %) redescendu entre 65 et 85 % ; il n'est plus ciblé (seulement pratiqué
+// comme item annexe) et redevient à pratiquer sous 65 %
 const BINS = [["insuffisant", "Insuffisant", "< 50 %"], ["satisfaisant", "Satisfaisant", "50 – 85 %"],
-  ["maitrise", "Maîtrise", "≥ 85 %"]];
+  ["veille", "En veille", "déjà maîtrisé, 65 – 85 %"], ["maitrise", "Maîtrise", "≥ 85 %"]];
 const BIN_NAME = Object.fromEntries(BINS.map(b => [b[0], b[1]]));
 const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: "Déclinaison", interrogatif:
   "Interrogatif"};
@@ -1050,7 +1052,7 @@ document.addEventListener("mousemove", e => {
 const TYPE_COLOR = {conjugaison: "#6b3fd4", declinaison: "#e8741c", concept: "#00a888", interrogatif: "#8a6d00"};
 const TYPE_LEGEND = [["conjugaison", "Conjugaison"], ["declinaison", "Déclinaison"], ["concept", "Concept"],
   ["interrogatif", "Mots interrogatifs"]];
-const BAC = {insuffisant: "Insuffisant", satisfaisant: "En cours", maitrise: "Maîtrise"};
+const BAC = {insuffisant: "Insuffisant", satisfaisant: "En cours", veille: "En veille", maitrise: "Maîtrise"};
 const ZOOMS = [1, 2, 3, 4, 6];
 const PV = {filter: "tous", zoom: 1, sel: null, metric: "r", pin: null, data: null};
 
@@ -1065,11 +1067,11 @@ async function renderParcours() {
 }
 
 // récipient sobre, rempli au tiers, aux deux tiers ou en entier selon le bac
-const jar = level => `<svg viewBox="0 0 36 44" width="36" height="44" aria-hidden="true">
-  <clipPath id="jc${level}"><path d="M8 10h20v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/></clipPath>
-  <rect x="6" y="${40 - 30 * level}" width="24" height="${30 * level}" fill="#d6d6d6" clip-path="url(#jc${level})"/>
+const jar = level => { const id = `jc${Math.round(level * 100)}`; return `<svg viewBox="0 0 36 44" width="36"
+  height="44" aria-hidden="true"><clipPath id="${id}"><path d="M8 10h20v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/></clipPath>
+  <rect x="6" y="${40 - 30 * level}" width="24" height="${30 * level}" fill="#d6d6d6" clip-path="url(#${id})"/>
   <path d="M8 10h20v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="none" stroke="#111" stroke-width="2"
-    stroke-linejoin="round"/><path d="M5 6h26" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>`;
+    stroke-linejoin="round"/><path d="M5 6h26" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>`; };
 
 function drawParcours() {
   const {st} = PV.data, v = st.vocab, scrollX = $("bars") ? $("bars").scrollLeft : 0, y = scrollY;
@@ -1081,7 +1083,8 @@ function drawParcours() {
       : "–"}</div><div class="small muted">dernière leçon ajoutée</div></div>
     <div class="ktile"><div class="k">Vocabulaire</div><div class="v">${v.score === null ? "–" : pct(v.score)}</div>
       <div class="small muted">${v.n ? `${nb(v.ok)} / ${v.n} réussies` : "pas encore de question"}</div></div>
-    ${[["insuffisant", 1 / 3], ["satisfaisant", 2 / 3], ["maitrise", 1]].map(([k, lv]) => `<div class="ktile bac">
+    ${[["insuffisant", 1 / 3], ["satisfaisant", 2 / 3], ["veille", 5 / 6], ["maitrise", 1]].map(([k, lv]) => `<div
+      class="ktile bac">
       ${jar(lv)}<div><div class="k">${BAC[k]}</div><div class="v">${st.bins[k]}</div></div></div>`).join("")}
   </div>
   <div class="panel"><div class="toolbar bartop"><span></span><h2>Items pédagogiques</h2>
