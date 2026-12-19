@@ -631,4 +631,25 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .homelink { display: inline-block; margin: 16px 0 0 28px; font-size: 13px; color: var(--grey); }
 .homelink:hover { color: var(--ink); }
 /* astérisque après un mot dont la racine est référencée (mot de vocabulaire ou verbe référencé) */
-.rstar { color: var(--grey); font-size: 50%; vertical-align: super; line-height: 0; }
+.rstar { color: var(--grey); display: inline-block; cursor: pointer; }
+.rword { cursor: pointer; }
+/* pop : l'astérisque grossit en tournant sur elle-même, puis se pose */
+.rstar.pop { animation: rpop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes rpop { 0% { transform: scale(0) rotate(0); opacity: 0; } 60% { transform: scale(1.35) rotate(300deg);
+  opacity: 1; } 100% { transform: scale(1) rotate(360deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rstar.pop { animation: none; } }
+/* fiche d'une racine : même cadre que la fiche vidéo */
+.rootbox { position: relative; padding: 24px 28px 28px; background: #fff; border: 1px solid #d6dfdb; border-radius: 8px;
+  box-sizing: border-box; }
+.rclose { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 26px; line-height: 1;
+  color: var(--grey); padding: 4px 8px; cursor: pointer; }
+.rclose:hover { color: var(--ink); }
+.rhead { font-size: 22px; margin: 0 36px 14px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.rhead .he { font-size: 30px; }
+.rsens { line-height: 1.45; margin: 0; color: #333; }
+.rootbox hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+.rwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rwords li { display: flex; align-items: center; gap: 14px; }
+.rwords .spk svg { width: 26px; height: 26px; }
+.rwords .he { font-size: 28px; }
+.rwords .rfr { font-size: 15px; color: var(--grey); font-style: italic; }

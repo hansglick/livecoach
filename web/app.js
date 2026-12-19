@@ -106,6 +106,7 @@ document.addEventListener("click", e => {
   if (b.dataset.inline !== undefined && SE.s && SE.s.exercise) {  // séance : fiche sous l'exercice
     // ouverture / fermeture sur place : le reste de l'écran (exercice, évaluation en cours) n'est pas redessiné
     SE.fiche = SE.fiche ? null : {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
+    SE.root = null;  // une seule fiche ouverte : la fiche racine disparaît (sans animation)
     b.classList.toggle("on", !!SE.fiche);
     const old = document.querySelector("#view .fichewrap");
     if (old) old.remove();
@@ -245,7 +246,7 @@ async function renderSeance() {
   $("view").innerHTML = `<p class="muted">Préparation de la séance…</p>`;
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
-  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
   // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
   SE.intro = SE.streamed = SE.toolsShown = null;
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
@@ -270,7 +271,7 @@ async function post(path, body) {
   SE.busy = true;
   try { SE.s = await api(`/session/${SE.s.id}${path}`, body); } finally { SE.busy = false; }
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
-  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
   drawSeanceSlide();
 }
 const endMain = () => post("/end_main", {});
@@ -357,23 +358,33 @@ function drawProgramme(s) {
 }
 
 // below : aide affichée sous le premier passage surligné (couleur du trait de surlignage)
-// astérisque grise (police −50 %) après un mot de vocabulaire ou un verbe référencé dont la racine est référencée ;
-// roots : positions (caractères) de fin de ces mots
-const RSTAR = '<span class="rstar" aria-hidden="true">*</span>';
-const starred = (he, a, b, roots) => { let o = "", p = a;
-  for (const r of roots || []) if (r > a && r <= b) { o += esc(he.slice(p, r)) + RSTAR; p = r; }
-  return o + esc(he.slice(p, b)); };
-function sentenceHtml(he, marks, below, roots) {
-  let h = "", p = 0;
-  for (const [a, b] of marks || []) {
-    if (a < p) continue;
-    const m = `<mark>${starred(he, a, b, (roots || []).filter(r => r < b))}</mark>`;
-    const star = (roots || []).includes(b) ? RSTAR : "";
-    h += starred(he, p, a, roots) + (below && !p && !h.includes("<mark") ? `<span class="mk">${m}<span class="mhint"
-      dir="ltr">${below}</span></span>${star}` : m + star);
-    p = b;
+// astérisque grise (même taille que la phrase) après un mot de vocabulaire ou un verbe référencé dont la racine est
+// référencée ; le mot (et son astérisque) est cliquable et ouvre la fiche de la racine. roots : [{s, e, w, l, r, …}]
+// (positions en caractères) ; src : « q » (énoncé) ou « a » (réponse possible) ; pop : les astérisques apparaissent en
+// tournant sur elles-mêmes (à la fin de l'écriture de la phrase)
+function sentenceHtml(he, marks, below, roots, src = "q", pop = false) {
+  const ms = [];
+  for (const m of marks || []) if (!ms.length || m[0] >= ms[ms.length - 1][1]) ms.push(m);
+  const rs = roots || [];
+  const pts = [...new Set([0, he.length, ...ms.flat(), ...rs.flatMap(r => [r.s, r.e])])].sort((a, b) => a - b);
+  let h = "", k = 0;
+  for (let n = 0; n + 1 < pts.length; n++) {
+    const x = pts[n], y = pts[n + 1];
+    const mi = ms.findIndex(m => m[0] <= x && x < m[1]), wi = rs.findIndex(r => r.s <= x && x < r.e);
+    const mk = below && mi === 0;  // première passage surligné : l'aide s'affiche dessous
+    if (mk && ms[0][0] === x) h += '<span class="mk">';
+    let t = esc(he.slice(x, y));
+    if (mi >= 0) t = `<mark>${t}</mark>`;
+    if (wi >= 0) t = `<span class="rword" data-r="${src}:${wi}">${t}</span>`;
+    h += t;
+    if (mk && ms[0][1] === y) h += `<span class="mhint" dir="ltr">${below}</span></span>`;
+    if (wi >= 0 && rs[wi].e === y) {
+      h += `<span class="rstar${pop ? " pop" : ""}" data-r="${src}:${wi}"${pop ? ` style="animation-delay:${k * 0.1}s"`
+        : ""} aria-hidden="true">*</span>`;
+      k += 1;
+    }
   }
-  return h + starred(he, p, he.length, roots);
+  return h;
 }
 
 // focus concept : aide « forme (base) » ; forme en gras, base (infinitif ou forme de base) entre parenthèses
@@ -600,7 +611,7 @@ function drawMain(s) {
       <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       ${VERDICT}${e.answer ? answerHtml(e.answer.he, e.answer.fr) : ""}</div>
-    ${ficheBox()}</div>`;
+    ${ficheBox()}${rootBox()}</div>`;
   if (SE.fiche) { wireFiche(false); if (SE.fiche.anim) revealFiche(); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
   wire();
@@ -658,6 +669,45 @@ function drawMain(s) {
 // Fiche vidéo de l'item, sous la fenêtre de l'exercice ; elle se dévoile de haut en bas à l'ouverture
 // La fiche est affichée telle quelle (sans cadre autour), à la largeur de l'exercice et à sa hauteur réelle : seule
 // la page défile. Le livre ouvert l'ouvre et la ferme.
+// fiche d'une racine (clic sur un mot suivi d'un astérisque) : mêmes dimensions et même ouverture que la fiche vidéo
+// (pastille, puis dévoilement) ; le mot cliqué, son lemme et la racine, le sens de la racine (racine en gras, police
+// = 75 % de celle de la phrase de l'énoncé), puis les mots exemples (comme dans hebrew-app, sans l'image)
+function rootBox(anim = false) {
+  const o = SE.root;
+  if (!o) return "";
+  const r = o.r, ref = document.querySelector("#view .exo .sent, #view .exo .frs");
+  const size = ref ? parseFloat(getComputedStyle(ref).fontSize) * 0.75 : 39;
+  const k = r.sens.indexOf(r.r), sens = k < 0 ? esc(r.sens)
+    : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
+  return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
+    <button class="rclose" id="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
+    <div class="rhead"><bdi dir="rtl" class="he">${esc(r.w)}</bdi>${r.w !== r.l ? ` <span class="muted">→</span>
+      <bdi dir="rtl" class="he">${esc(r.l)}</bdi>` : ""} <span class="muted">· racine</span>
+      <bdi dir="rtl" class="he"><b>${esc(r.r)}</b></bdi></div>
+    <p class="rsens" style="font-size:${size}px">${sens}</p><hr>
+    <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
+      <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>
+    <div class="fdraw" id="fdraw"></div></div>`;
+}
+function closeFiches() {
+  document.querySelector("#view .fichewrap")?.remove();
+  if (SE.fiche) { SE.fiche = null; document.querySelector("#view [data-fiche][data-inline]")?.classList.remove("on"); }
+  SE.root = null;
+}
+document.addEventListener("click", ev => {
+  if (ev.target.closest("#rclose")) { closeFiches(); return; }
+  const el = ev.target.closest("[data-r]");
+  const e = SE.s && SE.s.exercise;
+  if (!el || !e || !el.closest("#view")) return;
+  const [src, k] = el.dataset.r.split(":"), r = ((src === "a" ? (e.answer || {}).roots : e.roots) || [])[+k];
+  if (!r) return;
+  const same = SE.root && SE.root.key === el.dataset.r;
+  closeFiches();  // l'ancienne fiche (vidéo ou racine) disparaît sans animation
+  if (same) return;  // second clic sur le même mot : la fiche se referme
+  SE.root = {key: el.dataset.r, r};
+  document.querySelector("#view .evalp").insertAdjacentHTML("afterend", rootBox(true));
+  revealFiche();
+});
 function ficheBox() {
   const f = SE.fiche;
   if (!f) return "";
@@ -795,7 +845,8 @@ async function showAnswer(e, body, path = "/answer") {
     // la phrase entière est posée (reste invisible) : centrée dès le départ, les lettres écrites ne bougent pas
     const rest = e.answer.he.slice(k);
     he.innerHTML = esc(e.answer.he.slice(0, k)) + (rest ? `<span class="ghost">${esc(rest)}</span>` : "");
-    if (k >= n) { clearInterval(t); he.innerHTML = starred(e.answer.he, 0, n, e.answer.roots); res(); } },
+    if (k >= n) {
+      clearInterval(t); he.innerHTML = sentenceHtml(e.answer.he, [], null, e.answer.roots, "a", true); res(); } },
     Math.min(45, 2200 / n)); })
     .then(() => { popSpk(he.parentNode); fr.classList.add("sweep"); });
   const row = $("vrow"), slide = $("vslide"), nx = $("vnext");
@@ -813,7 +864,7 @@ async function showAnswer(e, body, path = "/answer") {
   SE.busy = false;
   if (!next) return post(path, body);
   SE.s = next; SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
-  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = null;
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
   drawSeanceSlide();
 }
 // réussite : le prof écrit la note à la main (+1, ou +0,5 si l'aide a été affichée), en rouge bordeaux, à gauche du
@@ -883,7 +934,7 @@ function streamSentence(el, e) {
     if (k < n) { el.innerHTML = esc(e.he.slice(0, k)) + '<span class="caret"></span>'; return; }
     // phrase complète : le passage à modifier se surligne
     clearInterval(SE.streamTimer);
-    el.innerHTML = (e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, SE.below, e.roots))
+    el.innerHTML = (e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, SE.below, e.roots, "q", true))
       .replaceAll("<mark>", '<mark class="appear">');
     landTools(e.id, (e.marks || []).length ? HL : 0);
     popSpk(el.parentNode);

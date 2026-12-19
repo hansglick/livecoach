@@ -98,24 +98,28 @@ ROOT_ROLE = {"mot": "forme", "verbe": "verbe", "conjugaison": "verbe"}
 
 
 def root_ends(sid):
-    """Positions (en caractères) de la fin de chaque mot de la phrase dont la racine est référencée, quand ce mot est
-    un mot de vocabulaire ou un verbe référencé (forme fléchie comprise : c'est l'annotation qui donne le lemme)."""
+    """Mots de la phrase dont la racine est référencée, quand ce mot est un mot de vocabulaire ou un verbe référencé
+    (forme fléchie comprise : c'est l'annotation qui donne le lemme), triés : [{"s": début, "e": fin (caractères),
+    "w": mot de la phrase, "l": lemme, "r": racine, "sens": …, "words": mots exemples}]."""
     s = SENTENCES.get(sid)
     if not s:
         return []
-    off, ends = offsets(s), set()
+    off, out = offsets(s), {}
     for o in s["occ"]:
         kind, _, name = o["element"].partition(":")
         if kind not in ROOT_ROLE:
             continue
         lemma = o.get("infinitif") if kind == "conjugaison" else name if kind == "mot" else name.split()[0]
-        if lemma not in ROOTS["mot" if kind == "mot" else "verbe"]:
+        root = ROOTS["mot" if kind == "mot" else "verbe"].get(lemma)
+        info = ROOTS.get("racines", {}).get(root)
+        if not info:
             continue
         for r in (o.get("roles") or {}).get(ROOT_ROLE[kind], []):
             i = r if isinstance(r, int) else r[0]
-            if i < len(off) and off[i] >= 0:
-                ends.add(off[i] + len(s["tok"][i]))
-    return sorted(ends)
+            if i < len(off) and off[i] >= 0 and off[i] not in out:
+                out[off[i]] = {"s": off[i], "e": off[i] + len(s["tok"][i]), "w": s["tok"][i], "l": lemma, "r": root,
+                               **info}
+    return [out[k] for k in sorted(out)]
 
 
 def with_prep(he):
