@@ -357,16 +357,23 @@ function drawProgramme(s) {
 }
 
 // below : aide affichée sous le premier passage surligné (couleur du trait de surlignage)
-function sentenceHtml(he, marks, below) {
+// astérisque grise (police −50 %) après un mot de vocabulaire ou un verbe référencé dont la racine est référencée ;
+// roots : positions (caractères) de fin de ces mots
+const RSTAR = '<span class="rstar" aria-hidden="true">*</span>';
+const starred = (he, a, b, roots) => { let o = "", p = a;
+  for (const r of roots || []) if (r > a && r <= b) { o += esc(he.slice(p, r)) + RSTAR; p = r; }
+  return o + esc(he.slice(p, b)); };
+function sentenceHtml(he, marks, below, roots) {
   let h = "", p = 0;
   for (const [a, b] of marks || []) {
     if (a < p) continue;
-    const m = `<mark>${esc(he.slice(a, b))}</mark>`;
-    h += esc(he.slice(p, a)) + (below && !p && !h.includes("<mark") ? `<span class="mk">${m}<span class="mhint"
-      dir="ltr">${below}</span></span>` : m);
+    const m = `<mark>${starred(he, a, b, (roots || []).filter(r => r < b))}</mark>`;
+    const star = (roots || []).includes(b) ? RSTAR : "";
+    h += starred(he, p, a, roots) + (below && !p && !h.includes("<mark") ? `<span class="mk">${m}<span class="mhint"
+      dir="ltr">${below}</span></span>${star}` : m + star);
     p = b;
   }
-  return h + esc(he.slice(p));
+  return h + starred(he, p, he.length, roots);
 }
 
 // focus concept : aide « forme (base) » ; forme en gras, base (infinitif ou forme de base) entre parenthèses
@@ -558,7 +565,7 @@ function drawMain(s) {
   SE.below = below;
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below)}</span>${speaker(e.he, stream)}</div>`
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below, e.roots)}</span>${speaker(e.he, stream)}</div>`
     : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
     : esc(e.fr)}</span></div>` : "";
@@ -636,7 +643,7 @@ function drawMain(s) {
   if (stream) {
     SE.streamed = e.id;
     const el = $("stxt");
-    reserveHeight(el, e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, below));
+    reserveHeight(el, e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, below, e.roots));
     // expression guidée : après la dernière contrainte (dévoilées à 0,4 s puis toutes les 0,5 s, en 0,5 s chacune)
     const wait = e.sub === "jdr" ? 400 + 500 * (e.constraints || []).length + 100 : animated ? 1600 : 0;
     if (wait) SE.introTimer = setTimeout(() => streamSentence(el, e), wait); else streamSentence(el, e);
@@ -788,7 +795,8 @@ async function showAnswer(e, body, path = "/answer") {
     // la phrase entière est posée (reste invisible) : centrée dès le départ, les lettres écrites ne bougent pas
     const rest = e.answer.he.slice(k);
     he.innerHTML = esc(e.answer.he.slice(0, k)) + (rest ? `<span class="ghost">${esc(rest)}</span>` : "");
-    if (k >= n) { clearInterval(t); res(); } }, Math.min(45, 2200 / n)); })
+    if (k >= n) { clearInterval(t); he.innerHTML = starred(e.answer.he, 0, n, e.answer.roots); res(); } },
+    Math.min(45, 2200 / n)); })
     .then(() => { popSpk(he.parentNode); fr.classList.add("sweep"); });
   const row = $("vrow"), slide = $("vslide"), nx = $("vnext");
   row.classList.add("line");
@@ -875,7 +883,7 @@ function streamSentence(el, e) {
     if (k < n) { el.innerHTML = esc(e.he.slice(0, k)) + '<span class="caret"></span>'; return; }
     // phrase complète : le passage à modifier se surligne
     clearInterval(SE.streamTimer);
-    el.innerHTML = (e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, SE.below))
+    el.innerHTML = (e.sub === "jdr" ? esc(e.he) : sentenceHtml(e.he, e.marks, SE.below, e.roots))
       .replaceAll("<mark>", '<mark class="appear">');
     landTools(e.id, (e.marks || []).length ? HL : 0);
     popSpk(el.parentNode);

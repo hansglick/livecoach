@@ -91,6 +91,33 @@ def ranges(s, refs):
     return sorted(out)
 
 
+# racines référencées (hebrew-app) des mots de vocabulaire et des verbes du cours : data/roots.json (scripts/roots.py)
+_ROOTS = os.path.join(ROOT, "data", "roots.json")
+ROOTS = json.load(open(_ROOTS, encoding="utf-8")) if os.path.exists(_ROOTS) else {"mot": {}, "verbe": {}}
+ROOT_ROLE = {"mot": "forme", "verbe": "verbe", "conjugaison": "verbe"}
+
+
+def root_ends(sid):
+    """Positions (en caractères) de la fin de chaque mot de la phrase dont la racine est référencée, quand ce mot est
+    un mot de vocabulaire ou un verbe référencé (forme fléchie comprise : c'est l'annotation qui donne le lemme)."""
+    s = SENTENCES.get(sid)
+    if not s:
+        return []
+    off, ends = offsets(s), set()
+    for o in s["occ"]:
+        kind, _, name = o["element"].partition(":")
+        if kind not in ROOT_ROLE:
+            continue
+        lemma = o.get("infinitif") if kind == "conjugaison" else name if kind == "mot" else name.split()[0]
+        if lemma not in ROOTS["mot" if kind == "mot" else "verbe"]:
+            continue
+        for r in (o.get("roles") or {}).get(ROOT_ROLE[kind], []):
+            i = r if isinstance(r, int) else r[0]
+            if i < len(off) and off[i] >= 0:
+                ends.add(off[i] + len(s["tok"][i]))
+    return sorted(ends)
+
+
 def with_prep(he):
     inf, *rest = he.strip().split()
     p = " ".join(rest)

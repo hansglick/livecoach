@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from . import db, prof, tracking
 from .course import CREATION, ITEMS, LESSONS, SENSES, SENTENCES, VOCAB_BY_ID
+from .exercises import root_ends
 
 ROOT = db.ROOT
 WEB = os.path.join(ROOT, "web")
@@ -161,12 +162,15 @@ def answer_of(row, p):
     if (row["kind"] != "creation" and not translation) or sid not in SENTENCES:
         return None
     fr = (CREATION.get(sid) or {}).get("fr") if p.get("sub") == "trad" else None
-    return {"he": SENTENCES[sid]["he"], "fr": fr or SENTENCES[sid]["fr"]}
+    return {"he": SENTENCES[sid]["he"], "fr": fr or SENTENCES[sid]["fr"], "roots": root_ends(sid)}
 
 
 def exercise_view(c, row, sid):
     p = json.loads(row["payload"])
-    return {"id": row["id"], **p, "answer": answer_of(row, p),  # après **p : remplace la réponse brute
+    sent = row["sentence_id"]
+    # astérisque après les mots de vocabulaire et les verbes référencés dont la racine est référencée (phrase du cours)
+    roots = root_ends(sent) if p.get("he") and p["he"] == (SENTENCES.get(sent) or {}).get("he") else []
+    return {"id": row["id"], **p, "roots": roots, "answer": answer_of(row, p),  # après **p : remplace la réponse brute
             "counts": prof.item_session_counts(c, sid, row["item_id"])}
 
 

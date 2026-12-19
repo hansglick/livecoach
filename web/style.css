@@ -630,3 +630,5 @@ html:has(.smenu.open) { overflow-x: hidden; }
 /* autres pages : petit lien de retour à l'accueil, à la place de la bande du haut */
 .homelink { display: inline-block; margin: 16px 0 0 28px; font-size: 13px; color: var(--grey); }
 .homelink:hover { color: var(--ink); }
+/* astérisque après un mot dont la racine est référencée (mot de vocabulaire ou verbe référencé) */
+.rstar { color: var(--grey); font-size: 50%; vertical-align: super; line-height: 0; }
