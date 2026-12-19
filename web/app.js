@@ -670,7 +670,7 @@ function drawMain(s) {
 // La fiche est affichée telle quelle (sans cadre autour), à la largeur de l'exercice et à sa hauteur réelle : seule
 // la page défile. Le livre ouvert l'ouvre et la ferme.
 // fiche d'une racine (clic sur un mot suivi d'un astérisque) : mêmes dimensions et même ouverture que la fiche vidéo
-// (pastille, puis dévoilement) ; titre : la racine (centrée, en gras), dessous le mot cliqué sous sa forme de base
+// (dévoilement de haut en bas) ; titre : la racine (centrée, en gras), dessous le mot cliqué sous sa forme de base
 // (gris, −33 %) ; le sens de la racine (texte justifié, racine en gras, police
 // = 37,5 % de celle de la phrase de l'énoncé), puis les mots exemples (comme dans hebrew-app, sans l'image)
 function rootBox(anim = false) {
