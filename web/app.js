@@ -670,7 +670,8 @@ function drawMain(s) {
 // La fiche est affichée telle quelle (sans cadre autour), à la largeur de l'exercice et à sa hauteur réelle : seule
 // la page défile. Le livre ouvert l'ouvre et la ferme.
 // fiche d'une racine (clic sur un mot suivi d'un astérisque) : mêmes dimensions et même ouverture que la fiche vidéo
-// (pastille, puis dévoilement) ; le mot cliqué, son lemme et la racine, le sens de la racine (racine en gras, police
+// (pastille, puis dévoilement) ; titre : la racine (centrée, en gras), dessous le mot cliqué sous sa forme de base
+// (gris, −33 %) ; le sens de la racine (texte justifié, racine en gras, police
 // = 37,5 % de celle de la phrase de l'énoncé), puis les mots exemples (comme dans hebrew-app, sans l'image)
 function rootBox(anim = false) {
   const o = SE.root;
@@ -681,9 +682,7 @@ function rootBox(anim = false) {
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
   return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
     <button class="rclose" id="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
-    <div class="rhead"><bdi dir="rtl" class="he">${esc(r.w)}</bdi>${r.w !== r.l ? ` <span class="muted">→</span>
-      <bdi dir="rtl" class="he">${esc(r.l)}</bdi>` : ""} <span class="muted">· racine</span>
-      <bdi dir="rtl" class="he"><b>${esc(r.r)}</b></bdi></div>
+    <div class="rtitle he" dir="rtl">${esc(r.r)}</div><div class="rlemma he" dir="rtl">${esc(r.l)}</div>
     <p class="rsens" style="font-size:${size}px">${sens}</p><hr>
     <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
       <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>
