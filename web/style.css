@@ -730,3 +730,4 @@ html.dark .hrev .hbul { color: var(--ink); }
 .hico .hdone { font-size: 15px; color: var(--grey-2); margin-top: -6px; }
 .hbook.on { color: var(--orange); }
 .homefiche { padding-bottom: 40px; }
+html.dark .ptile.t-concept { background: #3d3d3d; }  /* le noir se confondrait avec le fond sombre */
