@@ -711,3 +711,10 @@ html.dark .hico { color: #9a9a9a; } html.dark .hico:hover, html.dark .hico.main 
 html.dark .hico.main:hover { color: #bdbdbd; }
 html.dark .hicons { border-top-color: #333; }
 html.dark .hrev .hbul { color: var(--ink); }
+/* séance en cours : pastille rouge qui pulse, à gauche de « Votre professeur vous attend! » */
+.hico span:has(.hlive) { display: inline-flex; align-items: center; gap: 10px; }
+.hlive { width: 12px; height: 12px; border-radius: 50%; background: #d62828; flex: none;
+  animation: hlive 1.6s ease-out infinite; }
+@keyframes hlive { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .55); }
+  70% { box-shadow: 0 0 0 10px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
+@media (prefers-reduced-motion: reduce) { .hlive { animation: none; } }
