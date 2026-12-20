@@ -3,6 +3,7 @@
 Hyperparamètres : MAXIP (items sous 85 % au plus) et D (durée d'une séance)."""
 import json
 import random
+import math
 import time
 
 from . import exercises
@@ -294,13 +295,16 @@ def summary(conn, uid):
                           (uid,)):
         end = r["ended_at"] if r["status"] == "done" and r["ended_at"] else t
         secs += max(0.0, min(end, r["started_at"] + r["duration"]) - r["started_at"])
+    # moyenne par jour depuis la création du compte (jour entamé compté, au moins un jour)
+    created = conn.execute("SELECT created_at FROM users WHERE id = ?", (uid,)).fetchone()[0]
+    days = max(1, math.ceil((t - created) / 86400))
     weak = sorted((x for x in items if x["n_eval"] >= 7), key=lambda x: x["r"])[:3]
     vs = vocab_stats(conn, uid)
     hard = sorted((k for k, (n, f) in vs.items() if f and k in VOCAB_BY_ID),
                   key=lambda k: -(vs[k][1] + 1) / (vs[k][0] + 2))[:3]
     return {"now": t, "items": items, "bins": bins, "last_lesson": LESSONS[ll] if ll >= 0 else None,
             "n_lessons": ll + 1, "vocab": {"n": v[0], "ok": v[1] or 0, "score": (v[1] or 0) / v[0] if v[0] else None},
-            "seconds": secs, "weak": [{"id": x["id"], "r": x["r"]} for x in weak],
+            "seconds": secs, "per_day": secs / days, "weak": [{"id": x["id"], "r": x["r"]} for x in weak],
             "hard_vocab": [{"fr": VOCAB_BY_ID[k]["fr"], "he": VOCAB_BY_ID[k]["he"], "n": vs[k][0], "fails": vs[k][1]}
                            for k in hard]}
 

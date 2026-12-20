@@ -219,8 +219,9 @@ function progressRing(v) {
 }
 async function renderMenu() {
   const st = await api("/state");
-  const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
-  const dur = `${h}h${String(m).padStart(2, "0")}`;
+  // temps de séance moyen par jour depuis la création du compte : « 1h15 / jour », ou « 35 min / jour »
+  const pd = Math.round(st.per_day / 60), dur = pd >= 60 ? `${Math.floor(pd / 60)}h${String(pd % 60).padStart(2, "0")}`
+    + " / jour" : `${pd} min / jour`;
   // à réviser : les 3 items à la mémoire R(t) la plus basse (au moins 7 évaluations) ; titre de la fiche vidéo
   // sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
   // seulement des items à pratiquer : ni en veille, ni maîtrisés
@@ -864,7 +865,8 @@ async function showAnswer(e, body, path = "/answer") {
     if (k >= n) {
       clearInterval(t); he.innerHTML = sentenceHtml(e.answer.he, [], null, e.answer.roots, "a", true); res(); } },
     Math.min(45, 2200 / n)); })
-    .then(() => { popSpk(he.parentNode); fr.classList.add("sweep"); });
+    .then(() => { box.style.height = `${box.scrollHeight}px`;  // astérisques ajoutés : la réponse peut prendre une
+      popSpk(he.parentNode); fr.classList.add("sweep"); });      // ligne de plus, le haut-parleur reste visible
   const row = $("vrow"), slide = $("vslide"), nx = $("vnext");
   row.classList.add("line");
   await new Promise(res => setTimeout(res, 500));
@@ -996,12 +998,12 @@ const INTRO_SAY = {
   progres: "Tu as bien progressé, on va essayer quelque chose de nouveau !",
   reprise: "On reprend l'introduction commencée la dernière fois.",
 };
-// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; dès le dernier caractère,
-// la fiche se dévoile de haut en bas (2,4 s, comme une couverture qu'on retire) ; enfin le bouton « J'ai lu,
-// continuer » apparaît.
+// À la première arrivée d'une étape : le message du prof s'écrit caractère par caractère ; 3 s après le
+// dernier caractère (le temps de lire la consigne), la fiche se dévoile de haut en bas (2,4 s, comme une couverture
+// qu'on retire) ; enfin le bouton « J'ai lu, continuer » apparaît.
 function drawIntro(s, bar, general, wire) {
   const q = s.intro_q, key = `intro:${q.item}:${q.read}`, anim = SE.streamed !== key;
-  const say = q.read === 2 ? "Relis la fiche avant de construire ta propre phrase."
+  const say = q.read === 2 ? "Relis une dernière fois la fiche pédagogique avant de créer ta propre phrase."
     : `${q.announce ? `${INTRO_SAY[q.announce]} ` : ""}Lis cette fiche, puis tu feras deux exercices dessus.`;
   const les = q.announce && q.lessons.length ? `<div class="small muted ilater">Leçon${q.lessons.length > 1 ? "s"
     : ""} ajoutée${q.lessons.length > 1 ? "s" : ""} : ${esc(q.lessons.join(", "))}</div>` : "";
@@ -1028,7 +1030,9 @@ function drawIntro(s, bar, general, wire) {
     if (k < n) return;
     clearInterval(SE.streamTimer);
     $("introp").classList.add("said");
-    revealFiche(() => { const w = $("introgow"); if (w) w.classList.add("shown"); });
+    // la consigne reste seule 3 s, le temps de la lire, puis la fiche se dévoile
+    SE.introTimer = setTimeout(() => { if ($("fichebox")) revealFiche(() => {
+      const w = $("introgow"); if (w) w.classList.add("shown"); }); }, 3000);
   }, Math.min(35, 2200 / n));
 }
 
