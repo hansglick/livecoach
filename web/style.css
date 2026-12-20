@@ -233,13 +233,13 @@ main:has(> .col) { max-width: 1540px; }
 .sent .icon, .frs .icon, .instr .icon { width: 68px; height: 68px; }
 .sent .icon svg, .frs .icon svg, .instr .icon svg { width: 40px; height: 40px; }
 .sent .tools { gap: 12px; margin: 0 20px; }
-/* taille du texte des fenêtres Exercice et Évaluation : grande (1, l'actuelle), moyenne (0,85), petite (0,7),
-   choisie dans la barre latérale ; tout y est proportionnel à --fs */
+/* taille du texte de la fenêtre Exercice : grande (1, l'actuelle), moyenne (0,85), petite (0,7), choisie dans la
+   barre latérale ; tout y est proportionnel à --fs. La fenêtre Évaluation garde ses tailles, seule sa largeur suit */
 html { --fs: 1; } html.fs-m { --fs: .85; } html.fs-s { --fs: .7; }
 /* la largeur suit : petite = largeur des fiches (67 %), moyenne = à mi-chemin, grande = toute la largeur */
 html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .col > .panel.exo, .col > .panel.evalp { width: var(--pw); margin-left: auto; margin-right: auto; }
-.exo, .evalp { font-size: calc(15px * var(--fs, 1)); }
+.exo { font-size: calc(15px * var(--fs, 1)); }
 /* tailles de la fenêtre d'exercice (--k = 1) */
 .exo { --k: var(--fs, 1); }
 .exo .instr { font-size: calc(25.5px * var(--k)); }
@@ -410,8 +410,8 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .evalp .answer.open { margin-top: 16px; }
 .evalp .answer.on { visibility: visible; }
 .evalp .anssep { border: 0; border-top: 1px solid var(--line); margin: 0 0 14px; }
-.evalp .ans-he { font-family: var(--he); font-size: calc(35px * var(--fs, 1)); line-height: 1.4; text-align: center; }
-.evalp .ans-fr { font-size: calc(17px * var(--fs, 1)); font-style: italic; color: var(--grey); margin-top: 4px;
+.evalp .ans-he { font-family: var(--he); font-size: 35px; line-height: 1.4; text-align: center; }
+.evalp .ans-fr { font-size: 17px; font-style: italic; color: var(--grey); margin-top: 4px;
   text-align: center; }
 .evalp .answer.on .ans-fr { clip-path: inset(0 100% 0 0); }
 .evalp .answer.on .ans-fr.sweep { animation: hintunroll .7s ease-out forwards; }
@@ -523,7 +523,7 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
   display: grid; place-items: center; margin: 0 auto; padding: 0; cursor: pointer; transition: background .15s; }
 .evalp .nextbtn svg { width: 24px; height: 24px; }
 .evalp .nextbtn:hover { background: #333; }
-.evalp .ansnext .lab { display: block; font-size: calc(12px * var(--fs, 1)); color: #999; margin-top: 4px; }
+.evalp .ansnext .lab { display: block; font-size: 12px; color: #999; margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .evalp .ansslide, .evalp .ansline { transition: none; } }
 /* introduction : message écrit, puis fiche dévoilée de haut en bas (lentement), puis le bouton pour continuer */
 .fichebox.covered { clip-path: inset(0 0 100% 0); }
@@ -542,7 +542,7 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
   transition: transform .45s ease-out; }
 .evalp .vrow.line .vline { transform: scaleY(1); }
 .evalp .vnext { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translateY(-50%); text-align: center; }
-.evalp .vnext .lab { display: block; font-size: calc(12px * var(--fs, 1)); color: #999; margin-top: 4px; }
+.evalp .vnext .lab { display: block; font-size: 12px; color: #999; margin-top: 4px; }
 .evalp .vrow:not(.line) .vline { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .evalp .vslide, .evalp .vline { transition: none; } }
 /* note écrite à la main à gauche du smiley souriant (hors flux : les smileys restent centrés) */
