@@ -266,22 +266,19 @@ async function renderMenu() {
   // temps de séance moyen par jour depuis la création du compte : « 1h15 / jour », ou « 35 min / jour »
   const pd = Math.round(st.per_day / 60), dur = pd >= 60 ? `${Math.floor(pd / 60)}h${String(pd % 60).padStart(2, "0")}`
     + " / jour" : `${pd} min / jour`;
-  // à réviser : les 3 items à la mémoire R(t) la plus basse (au moins 7 évaluations) ; titre de la fiche vidéo
-  // sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
-  // seulement des items à pratiquer : ni en veille, ni maîtrisés
-  const weak = st.items.filter(x => x.n_eval >= 7 && ["insuffisant", "satisfaisant"].includes(x.bin))
-    .sort((a, b) => a.r - b.r).slice(0, 3).map(x => x.id)
+  // à réviser : les 4 items à la mémoire R(t) la plus basse, quel que soit le nombre d'évaluations ; titre de la
+  // fiche vidéo sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
+  // seulement des items à pratiquer : ni en veille, ni maîtrisés ; pas de vocabulaire
+  const weak = st.items.filter(x => ["insuffisant", "satisfaisant"].includes(x.bin))
+    .sort((a, b) => a.r - b.r).slice(0, 4).map(x => x.id)
     // titre le plus long d'abord
     .sort((a, b) => (item(b).titre || item(b).label).length - (item(a).titre || item(a).label).length);
   const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
     return mixed(head) + (sub ? ` <span class="hsub">– ${mixed(sub)}</span>` : ""); };
-  // puce = livre ouvert (ouvre la fiche) pour un item, ש pour un mot de vocabulaire
+  // puce = livre ouvert (ouvre la fiche)
   const todo = weak.map(id => `<li class="hitem"><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
     title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
-    <span>${ftitle(id)}</span></li>`).concat(
-    st.hard_vocab.map(v => `<li class="hvoc"><span class="hbul hshin" lang="he" aria-hidden="true">ש</span>
-    <span><span class="he" dir="rtl" lang="he">${esc(v.he)}</span> — <span class="hsub">${esc(v.fr)}</span></span>
-    </li>`));
+    <span>${ftitle(id)}</span></li>`);
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;
   const nles = S.course.lessons.length, prog = Math.min(1, (st.n_lessons || 0) / nles);
