@@ -107,12 +107,13 @@ def logout(authorization: str = Header(default=""), c=Depends(conn)):
 @app.get("/api/me")
 def me(uid=Depends(user_id), c=Depends(conn)):
     r = c.execute("SELECT pseudo, clock_offset_days FROM users WHERE id = ?", (uid,)).fetchone()
-    a = prof.active_session(c, uid)
-    return {"pseudo": r["pseudo"], "dev": DEV, "offset_days": r["clock_offset_days"], "now": prof.now(c, uid),
-            "active_session": a["id"] if a and a["begun"] else None,  # séance commencée, non arrêtée
-            # minutes de séance déjà effectuées (chronomètre arrêté pendant les pauses)
-            "active_minutes": int(min(a["duration"], prof.clock_now(a, prof.now(c, uid)) - a["started_at"]) // 60)
-            if a and a["begun"] else None}
+    a, t = prof.active_session(c, uid), prof.now(c, uid)
+    # séance commencée, non arrêtée, dont le temps n'est pas écoulé (une séance expirée n'est close qu'au retour
+    # dans la séance : l'accueil ne la propose plus) ; durée déjà effectuée, pauses exclues
+    done = prof.clock_now(a, t) - a["started_at"] if a and a["begun"] else None
+    live = done is not None and (a["status"] != "main" or done < a["duration"])
+    return {"pseudo": r["pseudo"], "dev": DEV, "offset_days": r["clock_offset_days"], "now": t,
+            "active_session": a["id"] if live else None, "active_seconds": done if live else None}
 
 
 @app.get("/api/course")

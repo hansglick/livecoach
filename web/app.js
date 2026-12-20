@@ -258,6 +258,9 @@ function progressRing(v) {
     <g class="fill">${segs}</g>${v > 0 ? `<circle cx="${hx}" cy="${hy}" r="11" class="halo"/>
     <circle cx="${hx}" cy="${hy}" r="5" class="head"/>` : ""}</svg>`;
 }
+// durée au format « 00:17 » (heures:minutes)
+const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 async function renderMenu() {
   const st = await api("/state");
   // temps de séance moyen par jour depuis la création du compte : « 1h15 / jour », ou « 35 min / jour »
@@ -295,7 +298,7 @@ async function renderMenu() {
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance">${HOME_PLAY}<span>${S.me.active_session
         ? `<i class="hlive" aria-hidden="true"></i>Reprenez la séance!</span><span class="hdone">${
-        S.me.active_minutes} min déjà effectuée${S.me.active_minutes > 1 ? "s" : ""}`
+        hhmm(S.me.active_seconds)}`
         : "Votre professeur vous attend!"}</span></a>
       <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
     <div class="hfoot"><button class="hquit" id="hquit" type="button" title="Déconnexion"
