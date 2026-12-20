@@ -951,41 +951,25 @@ async function showAnswer(e, body, path = "/answer") {
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
   drawSeanceSlide();
 }
-// réussite : le prof écrit la note à la main (+1, ou +0,5 si l'aide a été affichée), en rouge bordeaux, à gauche du
-// smiley souriant (option A, tracé au feutre : l'encre pleine suit la pointe). Elle glisse avec les smileys et reste.
-function stampScore(v) {
+// réussite (+1 ou +0,5) : le prof trace à la main un check mark noir par-dessus le smiley qui pleure, pendant que
+// les deux smileys s'estompent (même durée). Il glisse avec les smileys et reste.
+const CHECK_MS = 650;
+function stampScore() {
   const box = $("vnote");
   if (!box) return Promise.resolve();
-  const t = v === 1 ? "+1" : "+0,5", n = ++SE.noteN;
-  return document.fonts.load('700 46px "Caveat"').catch(() => {})
-    .then(() => new Promise(r => setTimeout(r, writeNote(box, t, n))));
-}
-// la note s'écrit par-dessus le smiley qui pleure ; pendant ce temps, les deux smileys s'estompent (même durée)
-function writeNote(box, t, n) {
-  const no = $("no"), dur = [...t].reduce((d, c) => d + (c === "," ? 180 : 380), 0);
+  const no = $("no"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   box.style.left = `${no.offsetLeft + no.offsetWidth / 2 - 65}px`;
-  fadeFaces(dur);
-  box.innerHTML = `<svg viewBox="0 0 130 64" width="130" height="64" aria-label="${t}"><defs><mask id="nm${n}"
-    maskUnits="userSpaceOnUse"></mask></defs><g mask="url(#nm${n})"><text x="65" y="46"
-    text-anchor="middle" class="hand"
-    font-size="46" fill="#7a1f2b" stroke="#7a1f2b" stroke-width="1.2">${t}</text></g></svg>`;
-  // un caractère après l'autre : chaque caractère a son propre trait de feutre dans le masque, tracé à son tour
-  const ink = box.querySelector("g text"), mask = box.querySelector("mask");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  [...t].forEach((ch, k) => {
-    const pen = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    Object.entries({x: ink.getStartPositionOfChar(k).x, y: 46, class: "hand", "font-size": 46, fill: "none",
-      stroke: "#fff", "stroke-width": 12, "stroke-linecap": "round", "stroke-dasharray": 400,
-      "stroke-dashoffset": still ? 0 : 400}).forEach(([a, b]) => pen.setAttribute(a, b));
-    pen.textContent = ch;
-    mask.appendChild(pen);
-    if (!still) pen.animate([{strokeDashoffset: 400}, {strokeDashoffset: 0}], {duration: ch === "," ? 180 : 380,
-      delay: [...t].slice(0, k).reduce((d, c) => d + (c === "," ? 180 : 380), 0), easing: "ease-in-out",
-      fill: "forwards"});
-  });
-  return dur;
+  fadeFaces(CHECK_MS);
+  // trait de feutre un peu irrégulier : petite descente, puis longue remontée légèrement courbe
+  box.innerHTML = `<svg viewBox="0 0 130 64" width="130" height="64" role="img" aria-label="Réussi"><path
+    class="check" d="M44 33 C47 36 52 41 57 47 C59 49 60 49 61 47 C68 33 78 20 92 9" pathLength="1"
+    stroke-dasharray="1" stroke-dashoffset="${still ? 0 : 1}"/></svg>`;
+  if (still) return Promise.resolve();
+  const a = box.querySelector(".check").animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}],
+    {duration: CHECK_MS, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "forwards"});
+  return a.finished.catch(() => {});
 }
-// les deux smileys s'estompent (réussite : pendant l'écriture de la note ; échec : même durée que « +1 »)
+// les deux smileys s'estompent (réussite : pendant le tracé du check mark ; échec : même durée)
 const FADE_FAIL = 760;
 function fadeFaces(dur) {
   const faces = [$("yes"), $("no")].filter(Boolean);
