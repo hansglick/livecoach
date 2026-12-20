@@ -127,6 +127,43 @@ function logout(silent) {
 }
 $("logout").onclick = () => logout();
 
+// réglages d'affichage, gardés dans le navigateur : taille du texte des fenêtres Exercice / Évaluation (s, m ou
+// grande par défaut) et mode sombre
+const FS = ["s", "m", ""];
+function applyLook() {
+  const fs = localStorage.getItem("prof-fs") || "", dark = !!localStorage.getItem("prof-dark");
+  document.documentElement.classList.remove("fs-s", "fs-m");
+  if (fs) document.documentElement.classList.add(`fs-${fs}`);
+  document.documentElement.classList.toggle("dark", dark);
+}
+applyLook();
+const SUN = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2
+  M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`, MOON = `<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>`;
+// taille du texte (option D : trois « Aa » empilés) et interrupteur clair / sombre (option E : la pastille blanche
+// glisse et porte le soleil ou la lune), sous un second trait
+function lookMenu() {
+  const fs = localStorage.getItem("prof-fs") || "", dark = !!localStorage.getItem("prof-dark");
+  const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return `<hr class="smsep"><div class="smfs" role="group" aria-label="Taille du texte">${FS.map((k, i) =>
+    `<button type="button" data-fs="${k}" class="${k === fs ? "on" : ""}" aria-pressed="${k === fs}"
+      aria-label="Texte ${["petit", "moyen", "grand"][i]}">Aa</button>`).join("")}</div>
+    <button class="smtheme${dark ? " dark" : ""}" id="smtheme" type="button" role="switch" aria-checked="${dark}"
+      aria-label="Mode sombre"><i class="off">${ic(SUN)}</i><i class="off r">${ic(MOON)}</i><b>${ic(dark ? MOON
+      : SUN)}</b></button>`;
+}
+function wireLook() {
+  document.querySelectorAll(".smfs button").forEach(b => b.onclick = () => {
+    localStorage.setItem("prof-fs", b.dataset.fs); applyLook();
+    document.querySelectorAll(".smfs button").forEach(x => { const on = x === b;
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
+  const t = $("smtheme");
+  if (t) t.onclick = () => { const dark = !localStorage.getItem("prof-dark");
+    localStorage.setItem("prof-dark", dark ? "1" : ""); applyLook();
+    t.classList.toggle("dark", dark); t.setAttribute("aria-checked", dark);
+    setTimeout(() => { t.querySelector("b").innerHTML = t.querySelector(dark ? ".r svg" : ".off svg").outerHTML; },
+      150); };
+}
 async function boot() {
   S.course = await api("/course");
   S.course.itemById = Object.fromEntries(S.course.items.map(x => [x.id, x]));
@@ -522,7 +559,7 @@ function sideMenu(s, r) {
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
     <button class="smico" type="button" title="Professeur (bientôt)" disabled>${smIcon("prof")}</button>
-    <div class="smfill"></div>${dev}
+    ${lookMenu()}<div class="smfill"></div>${dev}
     <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`;
 }
 
@@ -545,6 +582,7 @@ function drawMain(s) {
     $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
+    wireLook();
   };
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (s.intro_q) return drawIntro(s, bar, general, wire);
