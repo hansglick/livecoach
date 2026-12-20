@@ -67,7 +67,8 @@ def add_columns(conn):
                              ("sessions", "stopped", "TEXT NOT NULL DEFAULT '[]'"),
                              ("sessions", "begun", "INTEGER NOT NULL DEFAULT 1"),
                              ("sessions", "intro", "TEXT NOT NULL DEFAULT '{}'"),
-                             ("item_state", "mastered", "INTEGER NOT NULL DEFAULT 0")):
+                             ("item_state", "mastered", "INTEGER NOT NULL DEFAULT 0"),
+                             ("sessions", "paused_at", "REAL"), ("sessions", "last_beat", "REAL")):
         if col not in [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
             if col == "mastered":

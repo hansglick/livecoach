@@ -157,7 +157,7 @@ def maybe_open(conn, uid, sid):
     intro = get_intro(conn, sid)
     if s["status"] != "main" or intro.get("queue") or intro.get("need") is None:
         return
-    if t - s["started_at"] > s["duration"] - INTRO_MIN_LEFT:
+    if clock_now(s, t) - s["started_at"] > s["duration"] - INTRO_MIN_LEFT:
         return
     if crossed(conn, uid, intro, t) >= intro["need"]:
         open_lessons(conn, uid, sid, intro, t, "progres")
@@ -291,9 +291,8 @@ def summary(conn, uid):
     # accueil : temps de séance cumulé (durée réelle, arrêt prématuré compris), 3 items les plus faibles (mémoire
     # R(t) la plus basse, au moins 7 évaluations), 3 mots les plus durs (taux d'échec lissé, au moins un échec)
     secs = 0.0
-    for r in conn.execute("SELECT started_at, ended_at, duration, status FROM sessions WHERE user_id = ? AND begun = 1",
-                          (uid,)):
-        end = r["ended_at"] if r["status"] == "done" and r["ended_at"] else t
+    for r in conn.execute("SELECT * FROM sessions WHERE user_id = ? AND begun = 1", (uid,)):
+        end = r["ended_at"] if r["status"] == "done" and r["ended_at"] else clock_now(r, t)
         secs += max(0.0, min(end, r["started_at"] + r["duration"]) - r["started_at"])
     # moyenne par jour depuis la création du compte (jour entamé compté, au moins un jour)
     created = conn.execute("SELECT created_at FROM users WHERE id = ?", (uid,)).fetchone()[0]
@@ -310,6 +309,48 @@ def summary(conn, uid):
 
 
 # ---------- séance ----------
+# ---------- chronomètre : il ne tourne que lorsque l'élève est devant la séance ----------
+# L'app signale toutes les 30 s que l'écran de séance est affiché (last_beat) et prévient quand l'élève le quitte
+# (paused_at). Sans signal depuis plus de BEAT_GRACE secondes (navigateur fermé brutalement, ordinateur en veille),
+# la séance est considérée en pause depuis le dernier signal. À la reprise, le début de la séance est décalé de la
+# durée de la pause : le chronomètre repart où il s'était arrêté.
+BEAT_GRACE = 75
+
+
+def pause_point(s, t):
+    """Instant où le chronomètre s'est arrêté, ou None s'il tourne."""
+    if s["paused_at"] is not None:
+        return s["paused_at"]
+    if s["last_beat"] is not None and t - s["last_beat"] > BEAT_GRACE:
+        return s["last_beat"]
+    return None
+
+
+def clock_now(s, t):
+    """Heure de la séance : l'heure actuelle, figée pendant une pause."""
+    p = pause_point(s, t)
+    return t if p is None else min(t, p)
+
+
+def pause(conn, uid, sid):
+    s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
+    if not s or s["status"] != "main" or not s["begun"] or s["paused_at"] is not None:
+        return
+    conn.execute("UPDATE sessions SET paused_at = ? WHERE id = ?", (clock_now(s, now(conn, uid)), sid))
+
+
+def resume(conn, uid, sid):
+    """L'élève est (de retour) devant la séance : fin de la pause éventuelle, signal de présence."""
+    s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
+    if not s or s["status"] != "main" or not s["begun"]:
+        return
+    t = now(conn, uid)
+    p = pause_point(s, t)
+    shift = t - p if p is not None and p < t else 0.0
+    conn.execute("UPDATE sessions SET started_at = started_at + ?, paused_at = NULL, last_beat = ? WHERE id = ?",
+                 (shift, t, sid))
+
+
 def active_session(conn, uid):
     return conn.execute("SELECT * FROM sessions WHERE user_id = ? AND status != 'done' ORDER BY id DESC LIMIT 1",
                         (uid,)).fetchone()
@@ -319,7 +360,8 @@ def start(conn, uid):
     t = now(conn, uid)
     cur = active_session(conn, uid)
     if cur:
-        if cur["status"] == "main" and t - cur["started_at"] < cur["duration"]:
+        if cur["status"] == "main" and clock_now(cur, t) - cur["started_at"] < cur["duration"]:
+            resume(conn, uid, cur["id"])
             return cur["id"], False
         close(conn, uid, cur["id"], interrupted=cur["status"] == "main")
     # begun = 0 : le prof présente d'abord le programme ; le chrono part au clic sur « Commencez! » (begin)
@@ -345,8 +387,9 @@ def start(conn, uid):
 
 def begin(conn, uid, sid):
     """Clic sur « Commencez! » : le chrono de la séance part maintenant."""
-    conn.execute("UPDATE sessions SET started_at = ?, begun = 1 WHERE id = ? AND user_id = ? AND begun = 0",
-                 (now(conn, uid), sid, uid))
+    t = now(conn, uid)
+    conn.execute("UPDATE sessions SET started_at = ?, last_beat = ?, begun = 1 WHERE id = ? AND user_id = ? "
+                 "AND begun = 0", (t, t, sid, uid))
 
 
 def programme(conn, s):
@@ -374,7 +417,7 @@ def session_view(conn, uid, sid):
     vq = conn.execute("SELECT COUNT(*), SUM(success) FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL",
                       (sid,)).fetchone()
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
-            "remaining": max(0.0, s["duration"] - (t - s["started_at"])) if begun else s["duration"],
+            "remaining": max(0.0, s["duration"] - (clock_now(s, t) - s["started_at"])) if begun else s["duration"],
             "begun": begun, "programme": None if begun else programme(conn, s),
             "next_lesson": intro_info(conn, uid, sid),
             "lessons_added": json.loads(s["lessons_added"]),
@@ -640,7 +683,8 @@ def close(conn, uid, sid, interrupted=False):
     conn.execute("DELETE FROM exercises WHERE session_id = ? AND result IS NULL", (sid,))
     conn.execute("DELETE FROM vocab_questions WHERE session_id = ? AND success IS NULL", (sid,))
     conn.execute("UPDATE sessions SET status = 'done', ended_at = ?, interrupted = ? WHERE id = ?",
-                 (min(t, s["started_at"] + s["duration"]) if interrupted else t, int(interrupted), sid))
+                 (min(clock_now(s, t), s["started_at"] + s["duration"]) if interrupted else t, int(interrupted),
+                  sid))
     sts = states(conn, uid)
     rc = recap(conn, sid)
     # Devoirs : fiches des items insuffisants (R < 50 %) pratiqués dans la séance avec moins de 50 % de réussite. Un

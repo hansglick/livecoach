@@ -233,6 +233,20 @@ def session_begin(sid: int, uid=Depends(user_id), c=Depends(conn)):
     return session_payload(c, uid, sid)
 
 
+# chronomètre : l'élève quitte l'écran de séance (pause) ; il y est (signal toutes les 30 s, ou retour : reprise)
+@app.post("/api/session/{sid}/pause")
+def session_pause(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    prof.pause(c, uid, sid)
+    return {"ok": True}
+
+
+@app.post("/api/session/{sid}/beat")
+def session_beat(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    prof.resume(c, uid, sid)
+    v = prof.session_view(c, uid, sid)
+    return {"remaining": v["remaining"], "status": v["status"]}
+
+
 class Answer(BaseModel):
     exercise_id: int
     success: bool

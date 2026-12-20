@@ -189,7 +189,11 @@ document.addEventListener("click", async e => {
 });
 
 async function route() {
-  clearInterval(S.timer);
+  clearInterval(S.timer); clearInterval(S.beat);
+  // l'élève quitte l'écran de séance : le chronomètre s'arrête
+  const pg = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
+  if (S.onSeance && pg !== "seance") seancePause();
+  S.onSeance = pg === "seance";
   $("drawer").hidden = true;
   const page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
   if (!S.token) { $("top").hidden = $("homelink").hidden = true; return renderLogin(); }
@@ -311,7 +315,26 @@ async function renderSeance() {
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   drawSeance();
   S.timer = setInterval(tick, 1000);
+  S.beat = setInterval(seanceBeat, 30000);
 }
+// chronomètre arrêté hors de l'écran de séance : pause quand l'élève le quitte (autre page, onglet caché, fenêtre
+// réduite ou fermée), signal de présence toutes les 30 s et au retour (le serveur reprend là où il s'était arrêté)
+const ticking = () => SE.s && SE.s.status === "main" && SE.s.begun && S.token;
+function seancePause() {
+  if (!ticking()) return;
+  fetch(`/api/session/${SE.s.id}/pause`, {method: "POST", keepalive: true, body: "{}",
+    headers: {"Content-Type": "application/json", Authorization: "Bearer " + S.token}}).catch(() => {});
+}
+async function seanceBeat() {
+  if (!ticking() || !S.onSeance || document.hidden) return;
+  try { const r = await api(`/session/${SE.s.id}/beat`, {});
+    if (r.status === "main") { SE.t0 = Date.now(); SE.rem0 = r.remaining; } } catch (e) { /* signal suivant */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!S.onSeance) return;
+  if (document.hidden) seancePause(); else seanceBeat();
+});
+window.addEventListener("pagehide", () => { if (S.onSeance) seancePause(); });
 // séance pas encore commencée (programme affiché) : le chrono ne tourne pas
 const remaining = () => SE.s && SE.s.begun === false ? SE.s.duration
   : Math.max(0, SE.rem0 - (Date.now() - SE.t0) / 1000);
