@@ -199,6 +199,24 @@ function renderLogin() {
 const HOME_PLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
   stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l4-4 4 4"/>
   <path d="M6.5 8.5h6M6.5 11.5h9"/></svg>`;  // tableau de classe
+// anneau de progression de l'accueil (leçons débloquées / leçons du cours) : arc fin de 270° ouvert à gauche, face à
+// la leçon atteinte ; la partie atteinte passe du transparent au violet (segments d'opacité croissante) et se termine
+// par une pastille lumineuse (halo)
+function progressRing(v) {
+  const C = 60, R = 50, A0 = -45, S = 270, N = 60, end = A0 + S * v;
+  const pt = a => { const x = a * Math.PI / 180; return `${(C + R * Math.sin(x)).toFixed(2)} ${(C - R * Math.cos(x))
+    .toFixed(2)}`; };
+  const arc = (a, b) => `M ${pt(a)} A ${R} ${R} 0 ${b - a > 180 ? 1 : 0} 1 ${pt(b)}`;
+  let segs = "";
+  for (let i = 0; v > 0 && i < N; i++) {
+    const a = A0 + (end - A0) * i / N, b = Math.min(end, A0 + (end - A0) * (i + 1) / N + 0.4);
+    segs += `<path d="${arc(a, b)}" stroke-opacity="${(0.04 + 0.96 * ((i + 1) / N) ** 1.4).toFixed(3)}"/>`;
+  }
+  const [hx, hy] = pt(end).split(" ");
+  return `<svg class="hring" viewBox="-6 -6 132 132" aria-hidden="true"><path d="${arc(A0, A0 + S)}" class="track"/>
+    <g class="fill">${segs}</g>${v > 0 ? `<circle cx="${hx}" cy="${hy}" r="11" class="halo"/>
+    <circle cx="${hx}" cy="${hy}" r="5" class="head"/>` : ""}</svg>`;
+}
 async function renderMenu() {
   const st = await api("/state");
   const h = Math.floor(st.seconds / 3600), m = Math.round((st.seconds % 3600) / 60);
@@ -221,12 +239,15 @@ async function renderMenu() {
     </li>`));
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
     : `<p class="muted">rien à réviser pour l'instant</p>`;
+  const nles = S.course.lessons.length, prog = Math.min(1, (st.n_lessons || 0) / nles);
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
   $("view").innerHTML = `<div class="home">
     <div class="htop"><div class="hname"><span>${esc(name)}</span></div>
       <div class="hinfo"><div>
-        <div class="hlevel">${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
+        <div class="hlevel"><div>${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
           <div class="hdur">${dur}</div></div>
+          <div class="hprog" title="${st.n_lessons} leçons débloquées sur ${nles}">${progressRing(prog)}
+            <span class="hpct">${Math.round(prog * 100)} %</span></div></div>
         <div class="hrev"><div class="hrevt">À réviser</div>${revise}</div></div></div></div>
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>

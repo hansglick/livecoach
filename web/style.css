@@ -592,7 +592,16 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .hname span { font-size: 128px; font-weight: 600; color: var(--violet); letter-spacing: .01em; }
 .hinfo { display: flex; align-items: center; padding: 24px 48px; }
 .hinfo > ul { margin: 0; padding-left: 20px; display: grid; gap: 18px; font-size: 16px; }
-.hlevel { font-size: 48px; line-height: 1.1; margin-bottom: 48px; }
+.hlevel { font-size: 48px; line-height: 1.1; margin-bottom: 48px; display: flex; align-items: center; gap: 28px; }
+/* anneau de progression : après la leçon atteinte, % en gris */
+.hprog { display: flex; align-items: center; gap: 10px; }
+.hring { width: 104px; height: 104px; flex: none; }
+.hring path { fill: none; stroke-width: 4; }
+.hring .track { stroke: #e2e2e2; stroke-linecap: round; }
+.hring .fill path { stroke: var(--violet); }
+.hring .halo { fill: var(--violet); fill-opacity: .15; }
+.hring .head { fill: var(--violet); }
+.hpct { font-size: 32px; color: var(--grey); }
 .hrev { font-size: 16px; display: inline-block; }
 /* « À réviser » suivi d'un trait jusqu'au bout de la puce la plus longue (largeur du bloc) */
 .hrevt { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
