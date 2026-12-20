@@ -601,7 +601,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .hring .fill path { stroke: var(--violet); }
 .hring .halo { fill: var(--violet); fill-opacity: .15; }
 .hring .head { fill: var(--violet); }
-.hpct { font-size: 32px; color: var(--grey); }
+.hpct { font-size: 16px; color: var(--grey); }
 .hrev { font-size: 16px; display: inline-block; }
 /* « À réviser » suivi d'un trait jusqu'au bout de la puce la plus longue (largeur du bloc) */
 .hrevt { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
