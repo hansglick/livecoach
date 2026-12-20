@@ -116,13 +116,16 @@ document.addEventListener("click", e => {
     }
     return;
   }
-  if (b.dataset.home !== undefined) {  // accueil : fiche sous les logos, comme en séance (même largeur, dévoilement)
+  // accueil (sous les logos) et programme de la séance (sous le programme) : fiche comme en séance (même largeur,
+  // dévoilement de haut en bas, l'écran se place au début de la fiche)
+  if (b.dataset.home !== undefined) {
     const old = document.querySelector("#view .homefiche"), same = old && old.dataset.id === b.dataset.fiche;
     if (old) old.remove();
     document.querySelectorAll("#view [data-home]").forEach(x => x.classList.remove("on"));
     if (same) return;
     b.classList.add("on");
-    document.querySelector("#view .home").insertAdjacentHTML("afterend", `<div class="col homefiche"
+    document.querySelector("#view .home, #view .panel.programme").insertAdjacentHTML("afterend", `<div
+      class="col homefiche"
       data-id="${esc(b.dataset.fiche)}"><div class="fichewrap"><div class="fichebox covered" id="fichebox"><iframe
       id="ficheframe" title="Fiche vidéo" scrolling="no" src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe>
       </div></div></div>`);
@@ -443,7 +446,9 @@ function drawProgramme(s) {
     return [...byFiche.values()].map(g => {
       const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
       const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
-      return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
+      // clic : la fiche s'ouvre sous le programme, comme en séance
+      return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
+        title="Ouvrir la fiche">${mixed(head)}${n}</button>`;
     }).join("");
   };
   const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
