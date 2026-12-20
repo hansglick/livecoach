@@ -236,6 +236,9 @@ main:has(> .col) { max-width: 1540px; }
 /* taille du texte des fenêtres Exercice et Évaluation : grande (1, l'actuelle), moyenne (0,85), petite (0,7),
    choisie dans la barre latérale ; tout y est proportionnel à --fs */
 html { --fs: 1; } html.fs-m { --fs: .85; } html.fs-s { --fs: .7; }
+/* la largeur suit : petite = largeur des fiches (67 %), moyenne = à mi-chemin, grande = toute la largeur */
+html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
+.col > .panel.exo, .col > .panel.evalp { width: var(--pw); margin-left: auto; margin-right: auto; }
 .exo, .evalp { font-size: calc(15px * var(--fs, 1)); }
 /* tailles de la fenêtre d'exercice (--k = 1) */
 .exo { --k: var(--fs, 1); }
