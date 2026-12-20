@@ -336,7 +336,8 @@ def pause(conn, uid, sid):
     s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
     if not s or s["status"] != "main" or not s["begun"] or s["paused_at"] is not None:
         return
-    conn.execute("UPDATE sessions SET paused_at = ? WHERE id = ?", (clock_now(s, now(conn, uid)), sid))
+    conn.execute("UPDATE sessions SET paused_at = ? WHERE id = ? AND paused_at IS NULL",
+                 (clock_now(s, now(conn, uid)), sid))
 
 
 def resume(conn, uid, sid):
@@ -345,10 +346,11 @@ def resume(conn, uid, sid):
     if not s or s["status"] != "main" or not s["begun"]:
         return
     t = now(conn, uid)
-    p = pause_point(s, t)
-    shift = t - p if p is not None and p < t else 0.0
-    conn.execute("UPDATE sessions SET started_at = started_at + ?, paused_at = NULL, last_beat = ? WHERE id = ?",
-                 (shift, t, sid))
+    # une seule requête : deux reprises simultanées (rechargement + signal, deux onglets) ne décalent le début
+    # qu'une fois, la seconde trouve la pause déjà levée
+    conn.execute("UPDATE sessions SET started_at = started_at + MAX(0, ? - COALESCE(paused_at, CASE WHEN ? - last_beat "
+                 "> ? THEN last_beat END, ?)), paused_at = NULL, last_beat = ? WHERE id = ?",
+                 (t, t, BEAT_GRACE, t, t, sid))
 
 
 def active_session(conn, uid):
