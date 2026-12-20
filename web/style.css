@@ -421,10 +421,12 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .ptiles { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 8px 0 0; }
 .ptile { display: inline-block; font-size: 16px; line-height: 1.35; padding: 5px 14px; border-radius: 999px; }
 .ptile .nsub { font-size: 13px; opacity: .75; }
-.ptile.t-conjugaison { background: var(--violet-bg); color: var(--violet); }
-.ptile.t-declinaison { background: var(--orange-bg); color: #b4560f; }
-.ptile.t-concept { background: #ececec; color: var(--ink); }
-.ptile.t-interrogatif { background: #e4e8ee; color: #3f5068; }
+/* programme de la séance : tuiles pleines, texte blanc (le fond prend l'ancienne couleur du texte) */
+.ptile { color: #fff; }
+.ptile.t-conjugaison { background: #6b3fd4; }
+.ptile.t-declinaison { background: #b4560f; }
+.ptile.t-concept { background: #141414; }
+.ptile.t-interrogatif { background: #3f5068; }
 /* aides (hints) en séance : police +50 % */
 .exo .frs .mhint { font-size: calc(39px * var(--fs, 1)); }
 .exo .frs.withhints { line-height: 3.6; }
@@ -695,7 +697,7 @@ html.dark {
 html.dark body { background: var(--bg); color: var(--ink); }
 html.dark .btn { color: var(--bg); }
 html.dark .hint, html.dark .chip, html.dark .bin.maitrise, html.dark .bin.veille, html.dark .tchip.t-concept,
-html.dark .ptile.t-concept, html.dark .exo .exotools .icon:hover, html.dark .menu a:hover { background: #2a2a2a;
+html.dark .exo .exotools .icon:hover, html.dark .menu a:hover { background: #2a2a2a;
   color: var(--ink); }
 html.dark .seg button, html.dark .ddbtn, html.dark .ddpanel, html.dark .zoom button, html.dark .hdev button,
 html.dark .rootbox { background: var(--panel); color: var(--ink); }
