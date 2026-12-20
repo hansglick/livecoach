@@ -570,7 +570,8 @@ const smIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SM_ICON[k]}</svg>`;
 function sideMenu(s, r) {
   const max = s.score_max || 0, pct = max ? Math.round(100 * s.score / max) : null;
-  const dev = S.me && S.me.dev ? `<div class="smdev"><span><button data-adv="1">+1 j</button><button data-adv="7">+7 j</button>
+  const dev = S.me && S.me.dev ? `<div class="smdev"><span><button data-adv="1">+1 j</button>
+      <button data-adv="7">+7 j</button>
       <button data-adv="30">+30 j</button></span>
     </div>` : "";
   return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
