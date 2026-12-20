@@ -718,3 +718,4 @@ html.dark .hrev .hbul { color: var(--ink); }
 @keyframes hlive { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .55); }
   70% { box-shadow: 0 0 0 10px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
 @media (prefers-reduced-motion: reduce) { .hlive { animation: none; } }
+.hico .hdone { font-size: 15px; color: var(--grey-2); margin-top: -6px; }

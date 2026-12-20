@@ -294,7 +294,9 @@ async function renderMenu() {
     <div class="hicons">
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance">${HOME_PLAY}<span>${S.me.active_session
-        ? '<i class="hlive" aria-hidden="true"></i>Votre professeur vous attend!' : "Commencez le cours!"}</span></a>
+        ? `<i class="hlive" aria-hidden="true"></i>Reprenez la séance!</span><span class="hdone">${
+        S.me.active_minutes} min déjà effectuée${S.me.active_minutes > 1 ? "s" : ""}`
+        : "Votre professeur vous attend!"}</span></a>
       <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
     <div class="hfoot"><button class="hquit" id="hquit" type="button" title="Déconnexion"
       aria-label="Déconnexion">${smIcon("door")}</button></div></div>`;
