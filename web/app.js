@@ -116,6 +116,19 @@ document.addEventListener("click", e => {
     }
     return;
   }
+  if (b.dataset.home !== undefined) {  // accueil : fiche sous les logos, comme en séance (même largeur, dévoilement)
+    const old = document.querySelector("#view .homefiche"), same = old && old.dataset.id === b.dataset.fiche;
+    if (old) old.remove();
+    document.querySelectorAll("#view [data-home]").forEach(x => x.classList.remove("on"));
+    if (same) return;
+    b.classList.add("on");
+    document.querySelector("#view .home").insertAdjacentHTML("afterend", `<div class="col homefiche"
+      data-id="${esc(b.dataset.fiche)}"><div class="fichewrap"><div class="fichebox covered" id="fichebox"><iframe
+      id="ficheframe" title="Fiche vidéo" scrolling="no" src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe>
+      </div></div></div>`);
+    wireFiche(false); revealFiche();
+    return;
+  }
   openFiche(b.dataset.fiche, b.dataset.rang);
 });
 
@@ -276,7 +289,8 @@ async function renderMenu() {
   const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
     return mixed(head) + (sub ? ` <span class="hsub">– ${mixed(sub)}</span>` : ""); };
   // puce = livre ouvert (ouvre la fiche)
-  const todo = weak.map(id => `<li class="hitem"><button class="hbook hbul" type="button" data-fiche="${esc(id)}"
+  const todo = weak.map(id => `<li class="hitem"><button class="hbook hbul" type="button" data-home
+    data-fiche="${esc(id)}"
     title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
     <span>${ftitle(id)}</span></li>`);
   const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
