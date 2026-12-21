@@ -434,7 +434,7 @@ const ctrHe = v => v.replace(/^Utilise (?:le mot |le verbe |l['’]expression is
 // tuiles d'items pédagogiques (une par fiche vidéo, colorée selon le type, regroupées par type) : programme de la
 // séance et introduction de la lecture
 const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
-function ficheTiles(ids) {
+function ficheTiles(ids, click = true) {
   const byFiche = new Map();
   ids = [...ids].sort((a, b) => TYPE_ORDER.indexOf(item(a).type) - TYPE_ORDER.indexOf(item(b).type));
   for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
@@ -442,6 +442,7 @@ function ficheTiles(ids) {
     const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
     const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
     // clic : la fiche s'ouvre sous le programme, comme en séance
+    if (!click) return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
     return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
       title="Ouvrir la fiche">${mixed(head)}${n}</button>`;
   }).join("");
@@ -737,7 +738,7 @@ function drawMain(s) {
     : " hint-off"}${hintAnim ? " hintanim" : ""}">
       <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
-      ${VERDICT}${e.answer ? answerHtml(e.answer.he, e.answer.fr) : ""}</div>
+      ${VERDICT}${e.answer ? answerHtml(e.answer.he, e.answer.fr, e.sub === "trad" ? e.covered : null) : ""}</div>
     ${ficheBox()}${rootBox()}</div>`;
   if (SE.fiche) { wireFiche(false); if (SE.fiche.anim) revealFiche(); SE.fiche.anim = false; }
   if (fr && !streamFr) unclash(document.querySelector(".frs.withhints"));
@@ -956,9 +957,12 @@ function reserveHeight(el, html) {
 // Réponse possible : bloc (phrase + traduction) suivi d'un trait vertical ; le bouton « next » est posé derrière le
 // bloc, qui le découvre en glissant vers la gauche
 const ICON_CHEVRON = svg(`<path d="m9 6 6 6-6 6"/>`);
-const answerHtml = (he, fr) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansblock"><div
+// traduction libre : sous la traduction, les tuiles des items pédagogiques de la phrase (place réservée dès le départ,
+// elles surgissent une à une en « pop », comme les contraintes, après la traduction)
+const answerHtml = (he, fr, items) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansblock"><div
   class="ans-he" dir="rtl" lang="he"><span id="anshe">${esc(he)}</span>${speaker(he, true)}</div><div class="ans-fr"
-  id="ansfr">${esc(fr)}</div></div></div>`;
+  id="ansfr">${esc(fr)}</div>${items && items.length
+  ? `<div class="atiles" id="atiles">${ficheTiles(items, false)}</div>` : ""}</div></div>`;
 async function showAnswer(e, body, path = "/answer") {
   if (SE.busy) return;
   SE.busy = true;
@@ -982,7 +986,11 @@ async function showAnswer(e, body, path = "/answer") {
       clearInterval(t); he.innerHTML = sentenceHtml(e.answer.he, [], null, e.answer.roots, "a", true); res(); } },
     Math.min(45, 2200 / n)); })
     .then(() => { box.style.height = `${box.scrollHeight}px`;  // astérisques ajoutés : la réponse peut prendre une
-      popSpk(he.parentNode); fr.classList.add("sweep"); });      // ligne de plus, le haut-parleur reste visible
+      popSpk(he.parentNode); fr.classList.add("sweep");        // ligne de plus, le haut-parleur reste visible
+      const at = $("atiles");
+      if (at) {
+        at.querySelectorAll(".ptile").forEach((x, i) => x.style.setProperty("--i", i)); at.classList.add("go"); }
+    });
   const row = $("vrow"), slide = $("vslide"), nx = $("vnext");
   row.classList.add("line");
   await new Promise(res => setTimeout(res, 500));
