@@ -1116,17 +1116,18 @@ function drawIntro(s, bar, general, wire) {
 }
 
 // ---------- lecture d'un texte (séance et ressources) ----------
-// Titre en gras au centre, bouton lecture (audio du texte) à sa droite ; le texte entier dessous, dans un cadre qui
-// défile ; à la fin, le drapeau français affiche la traduction à la suite. Taille du texte et largeur : celles de la
-// fenêtre Exercice (réglages de la barre latérale). Passages surlignés : items à réviser (sous 85 %, hors veille), une
-// couleur par type ; un clic ouvre la fiche de l'item. Astérisque après les mots dont la racine est référencée.
+// Fenêtre « Texte » : le titre en gras au centre, bouton lecture (audio du texte) à sa droite, puis le texte, une
+// phrase par ligne ; le tout défile dans son cadre (titre compris). À la fin : un trait gris, le drapeau français et
+// le titre traduit ; le drapeau affiche la traduction dessous. Taille et largeur : réglages de la fenêtre Exercice
+// (texte = 2/3 de la phrase d'exercice, titre = texte + 33 %). Passages surlignés : items à réviser (sous 85 %, hors
+// veille), une couleur par type, un clic ouvre la fiche de l'item ; les mots dont la racine est référencée sont
+// cliquables (fiche de la racine), sans astérisque.
 let CUR_TEXT = null, TEXT_AUDIO = null;
 const ICON_PLAY = svg(`<path d="M7 4v16l13-8z" fill="currentColor"/>`);
 const ICON_PAUSE = svg(`<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>`);
 const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="true"><rect width="10" height="20"
   fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20"
   fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
-const SPEAKER_RE = /^[^:]{1,20}:\s*/;  // « איציק: » : une réplique commence une nouvelle ligne
 function phraseHtml(ph, k) {
   // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
   const P = {conjugaison: 0, declinaison: 1, concept: 2};
@@ -1142,33 +1143,27 @@ function phraseHtml(ph, k) {
     if (m) t = `<mark class="tm t-${m.t}" data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
       || item(m.it).label)}">${t}</mark>`;
     h += t;
-    if (wi >= 0 && rs[wi].e === y) h += `<span class="rstar" data-r="p${k}:${wi}" aria-hidden="true">*</span>`;
   }
   return h;
 }
-function textHtml(t) {
+// wait : séance, avant l'écriture en streaming (bouton lecture, fin du texte et légende cachés)
+function textHtml(t, wait = false) {
   CUR_TEXT = t;
-  const lines = [];
-  t.phrases.forEach((ph, k) => {
-    const html = phraseHtml(ph, k);
-    if (!lines.length || SPEAKER_RE.test(ph.he)) lines.push([html]); else lines[lines.length - 1].push(html);
-  });
-  const fr = [];
-  t.phrases.forEach(ph => { if (!fr.length || SPEAKER_RE.test(ph.he)) fr.push([ph.fr]);
-    else fr[fr.length - 1].push(ph.fr); });
-  // légende : les items surlignés dans le texte (clic : la fiche)
   const its = [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
-  const legend = its.length ? `<div class="tlegend">${its.map(id => `<button type="button" class="tlg t-${
-    item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre || item(id).label)
-    .split(" — ")[0])}</button>`).join("")}</div>` : "";
-  return `<div class="thead"><span></span><h3 class="ttitle he" dir="rtl">${esc(t.title)}</h3><button class="tplay"
-      id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte" aria-label="Écouter le texte">${
-      ICON_PLAY}</button></div>
-    <div class="tbody" id="tbody"><div class="ttext" dir="rtl" lang="he">${lines.map(l => `<p>${l.join(" ")}</p>`)
+  const legend = its.length ? `<div class="tlegend${wait ? " later" : ""}">${its.map(id => `<button type="button"
+    class="tlg t-${item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre
+    || item(id).label).split(" — ")[0])}</button>`).join("")}</div>` : "";
+  return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
+    <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
+      class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
+      aria-label="Écouter le texte">${ICON_PLAY}</button></div>
+    <div class="ttext" id="ttext" dir="rtl" lang="he">${t.phrases.map((ph, k) => `<p>${phraseHtml(ph, k)}</p>`)
       .join("")}</div>
-      <div class="tflag"><button type="button" id="tflag" title="Afficher la traduction" aria-label="Afficher la
-        traduction" aria-pressed="false">${FLAG_FR}</button></div>
-      <div class="tfr" id="tfr" hidden>${fr.map(l => `<p>${esc(l.join(" "))}</p>`).join("")}</div></div>${legend}`;
+    <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
+      id="tflag" title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
+      </button>${t.title_fr ? `<b class="tfrtitle">${esc(t.title_fr)}</b>` : ""}</div>
+      <div class="tfr" id="tfr" hidden>${t.phrases.map(ph => `<p>${esc(ph.fr)}</p>`).join("")}</div></div>
+    </div>${legend}`;
 }
 function wireText() {
   if (TEXT_AUDIO) { TEXT_AUDIO.pause(); TEXT_AUDIO = null; }
@@ -1188,15 +1183,50 @@ function wireText() {
     if (show) { const tb = $("tbody"); tb.scrollTo({top: box.offsetTop - tb.offsetTop - 8, behavior: "smooth"}); }
   };
 }
-// séance : le prof introduit la lecture (phrase écrite caractère par caractère), puis le texte apparaît ; « J'ai lu,
-// continuer » passe à la suite (la lecture n'est pas évaluée)
+// écriture du texte en streaming, comme l'énoncé d'un exercice : le titre, puis (bouton lecture qui surgit) le texte ;
+// les passages surlignés se colorent quand leur premier caractère s'écrit ; le cadre suit l'écriture. ~20 ms par
+// caractère, plusieurs caractères à la fois pour un long texte (12 s au plus)
+function streamText(onTitle, onEnd) {
+  const nodes = [];
+  for (const root of [$("ttitle"), $("ttext")]) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) nodes.push({n: w.currentNode, t: w.currentNode.data, title: root.id === "ttitle"});
+  }
+  nodes.forEach(x => { x.n.data = ""; });
+  document.querySelectorAll("#ttext mark.tm, #ttext p").forEach(m => m.classList.add("wait"));
+  const total = nodes.reduce((a, x) => a + x.t.length, 0), step = Math.max(1, Math.ceil(total / 600));
+  const caret = document.createElement("span"), tb = $("tbody");
+  caret.className = "caret";
+  let i = 0, j = 0, titled = false;
+  clearInterval(SE.streamTimer);
+  SE.streamTimer = setInterval(() => {
+    if (!tb.isConnected) return clearInterval(SE.streamTimer);
+    let left = step;
+    while (left > 0 && i < nodes.length) {
+      const x = nodes[i], take = Math.min(left, x.t.length - j);
+      j += take; left -= take; x.n.data = x.t.slice(0, j); x.n.after(caret);
+      x.n.parentElement.closest("mark.wait")?.classList.remove("wait");
+      x.n.parentElement.closest("p.wait")?.classList.remove("wait");
+      if (j >= x.t.length) { i += 1; j = 0; }
+      if (!titled && (i >= nodes.length || !nodes[i].title)) { titled = true; onTitle(); }
+    }
+    tb.scrollTop = tb.scrollHeight;
+    if (i < nodes.length) return;
+    clearInterval(SE.streamTimer);
+    caret.remove();
+    tb.scrollTop = 0;
+    onEnd();
+  }, 20);
+}
+// séance : le prof introduit la lecture (phrase écrite caractère par caractère), puis la fenêtre Texte apparaît et le
+// texte s'écrit ; « J'ai lu, continuer » passe à la suite (la lecture n'est pas évaluée)
 const READ_SAY = "On va maintenant faire un petit exercice de lecture.";
 function drawReading(s, bar, general, wire) {
   const q = s.reading_q, key = `read:${q.id}`, anim = SE.streamed !== key;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
     <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Lecture</div>
       <p class="say" id="say">${anim ? "" : esc(READ_SAY)}</p></div>
-    <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q)}</div>
+    <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q, anim)}</div>
     <div class="verdict introgo fanchor${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="readgo" type="button">J'ai lu, continuer</button></div></div>`;
   wire();
@@ -1214,7 +1244,13 @@ function drawReading(s, bar, general, wire) {
     el.innerHTML = esc(READ_SAY.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
     if (k < n) return;
     clearInterval(SE.streamTimer);
-    SE.introTimer = setTimeout(() => ["readp", "introgow"].forEach(id => $(id)?.classList.add("shown")), 600);
+    SE.introTimer = setTimeout(() => {
+      $("readp")?.classList.add("shown");
+      streamText(() => $("tplay")?.classList.replace("wait", "pop"), () => {
+        document.querySelectorAll("#readp .later").forEach(x => x.classList.add("shown"));
+        $("introgow")?.classList.add("shown");
+      });
+    }, 600);
   }, Math.min(35, 2200 / n));
 }
 

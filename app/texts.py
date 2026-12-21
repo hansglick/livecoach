@@ -10,6 +10,9 @@ from .exercises import ranges, root_ends
 
 _P = os.path.join(ROOT, "data", "texts.json")
 TEXTS = json.load(open(_P, encoding="utf-8")) if os.path.exists(_P) else {}
+# titres traduits en français (hebrew-app n'a que le titre hébreu)
+_F = os.path.join(ROOT, "data", "text_titles_fr.json")
+TITLES_FR = json.load(open(_F, encoding="utf-8")) if os.path.exists(_F) else {}
 TEXT_ORDER = sorted(TEXTS, key=lambda l: LI[l])
 TYPES = ("conjugaison", "declinaison", "concept")
 # passage surligné de chaque type : le verbe conjugué, la préposition déclinée, tous les mots du concept
@@ -83,8 +86,8 @@ def view(l, practice):
         for sid, base in ph["parts"]:
             roots += [{**r, "s": r["s"] + base, "e": r["e"] + base} for r in root_ends(sid)]
         phrases.append({"he": ph["he"], "fr": ph["fr"], "marks": marks[k], "roots": roots})
-    return {"lesson": l, "title": t["title"], "audio": f"/audio/texts/{l}.mp3", "phrases": phrases,
-            "chapter": l.split(".")[0]}
+    return {"lesson": l, "title": t["title"], "title_fr": TITLES_FR.get(l, ""), "audio": f"/audio/texts/{l}.mp3",
+            "phrases": phrases, "chapter": l.split(".")[0]}
 
 
 def listing(ll, proposed):
