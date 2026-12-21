@@ -514,7 +514,7 @@ function sentenceHtml(he, marks, below, roots, src = "q", pop = false) {
   }
   return h;
 }
-const fhintHtml = h => `<bdi dir="rtl" class="he"><b>${esc(h.f)}</b>${h.b ? ` (${esc(h.b)})` : ""}</bdi>`;
+
 // aide sous un mot de la phrase française : la forme de la phrase, puis en dessous la base ou l'infinitif entre ()
 const fhintStack = h => `<span class="hf he" dir="rtl">${esc(h.f)}</span>${h.b
   ? `<span class="hb he" dir="rtl">(${esc(h.b)})</span>` : ""}`;
