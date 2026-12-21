@@ -431,6 +431,22 @@ function ctrShort(c) {
 }
 const ctrHe = v => v.replace(/^Utilise (?:le mot |le verbe |l['’]expression israélienne |la combinaison )?/, "");
 
+// tuiles d'items pédagogiques (une par fiche vidéo, colorée selon le type, regroupées par type) : programme de la
+// séance et introduction de la lecture
+const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
+function ficheTiles(ids) {
+  const byFiche = new Map();
+  ids = [...ids].sort((a, b) => TYPE_ORDER.indexOf(item(a).type) - TYPE_ORDER.indexOf(item(b).type));
+  for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
+  return [...byFiche.values()].map(g => {
+    const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
+    const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
+    // clic : la fiche s'ouvre sous le programme, comme en séance
+    return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
+      title="Ouvrir la fiche">${mixed(head)}${n}</button>`;
+  }).join("");
+}
+
 // Programme présenté en début de séance : une rubrique par groupe (titres des fiches vidéos des items, avec la tuile
 // du type d'item), rubriques séparées par un trait, un trait aussi après la dernière
 function drawProgramme(s) {
@@ -439,19 +455,7 @@ function drawProgramme(s) {
   // Les sous-items (moules d'une conjugaison) ne sont pas listés : leur nombre dans la séance est indiqué, ex.
   // « (x5 sous-items) », s'il y en a plusieurs.
   // Dans une rubrique, items regroupés par type (conjugaison, déclinaison, concept, question), ordre du cours sinon.
-  const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
-  const lines = ids => {
-    const byFiche = new Map();
-    ids = [...ids].sort((a, b) => TYPE_ORDER.indexOf(item(a).type) - TYPE_ORDER.indexOf(item(b).type));
-    for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
-    return [...byFiche.values()].map(g => {
-      const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
-      const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
-      // clic : la fiche s'ouvre sous le programme, comme en séance
-      return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
-        title="Ouvrir la fiche">${mixed(head)}${n}</button>`;
-    }).join("");
-  };
+  const lines = ficheTiles;
   const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
     <div class="ptiles">${lines(s.programme[k])}</div></section>`);
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
@@ -1221,12 +1225,21 @@ function streamText(onTitle, onEnd) {
 }
 // séance : le prof introduit la lecture (phrase écrite caractère par caractère), puis la fenêtre Texte apparaît et le
 // texte s'écrit ; « J'ai lu, continuer » passe à la suite (la lecture n'est pas évaluée)
+// tuiles sous la phrase du prof : l'item pour lequel le texte a été choisi, puis les items annexes (autres fiches
+// dont des passages sont surlignés)
+function readTiles(q, anim) {
+  const fiche = id => item(id).fiche.id, f0 = fiche(q.item);
+  const ann = [...new Set(q.phrases.flatMap(ph => ph.marks.map(m => m.it)))].filter(id => fiche(id) !== f0);
+  const sec = (title, ids) => `<section><h3>${title}</h3><div class="ptiles">${ficheTiles(ids)}</div></section>`;
+  return `<div class="rtiles${anim ? " ilater" : ""}" id="rtiles">${sec("Item ciblé", [q.item])}${ann.length
+    ? sec(ann.length > 1 ? "Items annexes" : "Item annexe", ann) : ""}</div>`;
+}
 const READ_SAY = "On va maintenant faire un petit exercice de lecture.";
 function drawReading(s, bar, general, wire) {
   const q = s.reading_q, key = `read:${q.id}`, anim = SE.streamed !== key;
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
     <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Lecture</div>
-      <p class="say" id="say">${anim ? "" : esc(READ_SAY)}</p></div>
+      <p class="say" id="say">${anim ? "" : esc(READ_SAY)}</p>${readTiles(q, anim)}</div>
     <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q, anim)}</div>
     <div class="verdict introgo fanchor${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="readgo" type="button">J'ai lu, continuer</button></div></div>`;
@@ -1245,6 +1258,7 @@ function drawReading(s, bar, general, wire) {
     el.innerHTML = esc(READ_SAY.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
     if (k < n) return;
     clearInterval(SE.streamTimer);
+    $("rtiles")?.classList.add("shown");
     SE.introTimer = setTimeout(() => {
       $("readp")?.classList.add("shown");
       streamText(() => $("tplay")?.classList.replace("wait", "pop"), () => {

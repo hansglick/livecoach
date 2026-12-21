@@ -835,3 +835,8 @@ html.dark mark.tm.t-conjugaison { background: rgba(164, 135, 240, .22); border-b
 .trow .tf { height: 18px; background: var(--violet); border-radius: 0 4px 4px 0; }
 .trow .tn { font-size: 13px; font-variant-numeric: tabular-nums; }
 .trow.zero .tn { color: var(--grey); }
+/* lecture : item ciblé et items annexes sous la phrase du prof (tuiles du programme de la séance) */
+.rtiles { margin-top: 18px; display: grid; gap: 14px; }
+.rtiles.ilater.shown { opacity: 1; }
+.rtiles h3 { margin: 0; font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--grey); }

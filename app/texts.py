@@ -54,12 +54,13 @@ def candidates(ll):
     return [l for l in TEXT_ORDER if LI[l] <= ll]
 
 
-def draw(tiers, ll, proposed, rng=random):
+def draw(tiers, ll, proposed, rng=random, exclude=()):
     """Tire (item, texte). tiers : listes d'items, de la plus prioritaire à la moins prioritaire. Dans chaque liste,
     les items sont essayés dans un ordre tiré au hasard ; pour le premier item présent dans au moins un texte
     candidat, le texte est tiré avec un poids = nombre d'occurrences de l'item × nouveauté (3 si le texte n'a jamais
-    été proposé, sinon 1 / nombre de fois où il l'a été). Renvoie None si aucun texte ne contient aucun de ces items."""
-    cands = candidates(ll)
+    été proposé, sinon 1 / nombre de fois où il l'a été). exclude : textes interdits (déjà lus dans la séance).
+    Renvoie None si aucun texte ne contient aucun de ces items."""
+    cands = [l for l in candidates(ll) if l not in exclude]
     for tier in tiers:
         items = list(tier)
         rng.shuffle(items)

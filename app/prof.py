@@ -660,7 +660,9 @@ def draw_reading(conn, uid, sid, t, rng=random):
     sts = states(conn, uid)
     tiers = [[it for it, st in sts.items() if ITEMS[it]["type"] in texts.TYPES and item_bin(st, t) == b]
              for b in ("satisfaisant", "insuffisant", "veille", "maitrise")]
-    got = texts.draw(tiers, last_lesson(conn, uid), proposed_texts(conn, uid), rng)
+    # jamais deux fois le même texte dans une séance
+    done = {r[0] for r in conn.execute("SELECT lesson FROM readings WHERE session_id = ?", (sid,))}
+    got = texts.draw(tiers, last_lesson(conn, uid), proposed_texts(conn, uid), rng, done)
     if not got:
         return None
     it, l = got
