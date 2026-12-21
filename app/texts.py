@@ -3,6 +3,7 @@ par texte, tirage d'un texte pour l'exercice de lecture et vue d'un texte (passa
 import json
 import os
 import random
+import re
 
 from .course import ELEM_ITEM, ITEMS, LI, SENTENCES
 from .db import ROOT
@@ -13,6 +14,27 @@ TEXTS = json.load(open(_P, encoding="utf-8")) if os.path.exists(_P) else {}
 # titres traduits en français (hebrew-app n'a que le titre hébreu)
 _F = os.path.join(ROOT, "data", "text_titles_fr.json")
 TITLES_FR = json.load(open(_F, encoding="utf-8")) if os.path.exists(_F) else {}
+
+# dialogues : « Nom : réplique ». Un préfixe d'au plus deux mots suivi de « : » en début de phrase est un nom de
+# protagoniste s'il revient au moins deux fois dans le texte (écarte « il m'a répondu : », « avantages : »…) et
+# que la traduction commence aussi par « Nom : ». SPEAKER[l][k] = (longueur hébreu, longueur français), deux-points
+# compris, ou absent.
+_PFX = re.compile(r"^\s*([^:.!?,()\"]{1,25}?)\s*:")
+
+
+def _speakers(t):
+    pre = [_PFX.match(ph["he"]) for ph in t["phrases"]]
+    names = [m.group(1) if m and len(m.group(1).split()) <= 2 else None for m in pre]
+    seen = {n for n in names if n and names.count(n) >= 2}
+    out = {}
+    for k, (ph, m, n) in enumerate(zip(t["phrases"], pre, names)):
+        f = _PFX.match(ph["fr"])
+        if n in seen and f:
+            out[k] = (m.end(), f.end())
+    return out
+
+
+SPEAKER = {l: _speakers(t) for l, t in TEXTS.items()}
 TEXT_ORDER = sorted(TEXTS, key=lambda l: LI[l])
 TYPES = ("conjugaison", "declinaison", "concept")
 # passage surligné de chaque type : le verbe conjugué, la préposition déclinée, tous les mots du concept
@@ -86,7 +108,8 @@ def view(l, practice):
         roots = []
         for sid, base in ph["parts"]:
             roots += [{**r, "s": r["s"] + base, "e": r["e"] + base} for r in root_ends(sid)]
-        phrases.append({"he": ph["he"], "fr": ph["fr"], "marks": marks[k], "roots": roots})
+        sh, sf = SPEAKER[l].get(k, (0, 0))  # nom du protagoniste (dialogue), en gras
+        phrases.append({"he": ph["he"], "fr": ph["fr"], "marks": marks[k], "roots": roots, "sh": sh, "sf": sf})
     return {"lesson": l, "title": t["title"], "title_fr": TITLES_FR.get(l, ""), "audio": f"/audio/texts/{l}.mp3",
             "phrases": phrases, "chapter": l.split(".")[0]}
 

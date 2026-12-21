@@ -1219,13 +1219,15 @@ function phraseHtml(ph, k) {
   // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
   const P = {conjugaison: 0, declinaison: 1, concept: 2};
   const ms = [...ph.marks].sort((x, y) => P[x.t] - P[y.t]), rs = ph.roots || [];
-  const pts = [...new Set([0, ph.he.length, ...ms.flatMap(m => [m.s, m.e]), ...rs.flatMap(r => [r.s, r.e])])]
+  const pts = [...new Set([0, ph.he.length, ph.sh || 0, ...ms.flatMap(m => [m.s, m.e]),
+    ...rs.flatMap(r => [r.s, r.e])])]
     .filter(x => x >= 0 && x <= ph.he.length).sort((a, b) => a - b);
   let h = "";
   for (let n = 0; n + 1 < pts.length; n++) {
     const x = pts[n], y = pts[n + 1];
     const m = ms.find(q => q.s <= x && x < q.e), wi = rs.findIndex(r => r.s <= x && x < r.e);
     let t = esc(ph.he.slice(x, y));
+    if (x < (ph.sh || 0)) t = `<b class="tspk">${t}</b>`;  // dialogue : nom du protagoniste en gras
     if (wi >= 0) t = `<span class="rword" data-r="p${k}:${wi}">${t}</span>`;
     if (m) t = `<mark class="tm t-${m.t}" data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
       || item(m.it).label)}">${t}</mark>`;
@@ -1251,7 +1253,9 @@ function textHtml(t, wait = false, seance = false) {
     <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
       id="tflag" title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
       </button>${t.title_fr ? `<b class="tfrtitle">${esc(t.title_fr)}</b>` : ""}</div>
-      <div class="tfr" id="tfr" hidden>${t.phrases.map(ph => `<p>${esc(ph.fr)}</p>`).join("")}</div></div>
+      <div class="tfr" id="tfr" hidden>${t.phrases.map(ph => `<p>${ph.sf
+        ? `<b class="tspk">${esc(ph.fr.slice(0, ph.sf))}</b>` : ""}${
+        esc(ph.fr.slice(ph.sf || 0))}</p>`).join("")}</div></div>
     </div>${legend}`;
 }
 function wireText() {
