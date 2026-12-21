@@ -1401,8 +1401,9 @@ const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("pro
 async function renderRessources() {
   const st = await api("/state");
   $("homelink").hidden = true;  // le lien « ← Accueil » est dans la barre
-  const items = st.items, chap = x => (item(x.id).lesson || "0").split(".")[0];
-  const cur = items.length ? chap(items[items.length - 1]) : "0";
+  // du plus récent au plus ancien (ordre du cours inversé), dans les deux tris
+  const items = [...st.items].reverse(), chap = x => (item(x.id).lesson || "0").split(".")[0];
+  const cur = items.length ? chap(items[0]) : "0";
   if (!RV.cur && items.length) RV.cur = items[0].id;
   const row = x => `<button class="rit${x.id === RV.cur ? " on" : ""}" type="button" data-i="${esc(x.id)}"><span
     class="idx">${esc(item(x.id).index)}</span><span class="rlab">${mixed(item(x.id).label)}</span><span
