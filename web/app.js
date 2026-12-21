@@ -787,7 +787,7 @@ function rootBox(anim = false) {
   return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
     <button class="rclose" id="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
     <div class="rlemma"><b class="he" dir="rtl">${esc(r.l)}</b>${r.li ? ` <i>(${esc(r.li)})</i>` : ""}</div>
-    ${r.tr ? `<div class="rtr">${esc(r.tr)}</div>` : ""}
+    ${r.tr ? `<div class="rtr">${esc(r.tr[0].toUpperCase() + r.tr.slice(1))}</div>` : ""}
     <div class="rtitle he" dir="rtl">${esc(r.r)}</div>
     <p class="rsens" style="font-size:${size}px">${sens}</p><hr>
     <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
