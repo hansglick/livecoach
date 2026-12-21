@@ -862,3 +862,6 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 .evalp .atiles.go .ptile { animation: ctrpop .5s cubic-bezier(.3, 1.6, .5, 1) forwards;
   animation-delay: calc(.7s + var(--i) * .35s); }
 @media (prefers-reduced-motion: reduce) { .evalp .atiles .ptile { animation: none; opacity: 1; transform: none; } }
+/* lecture : « J'ai lu, continuer », fond blanc et texte noir (comme « Commencez! ») */
+#readgo { background: #fff; color: #141414; border-color: #141414; }
+#readgo:hover { background: #f2f2f2; }
