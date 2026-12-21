@@ -1129,9 +1129,9 @@ function drawIntro(s, bar, general, wire) {
     if (k < n) return;
     clearInterval(SE.streamTimer);
     $("introp").classList.add("said");
-    // la consigne reste seule 3 s, le temps de la lire, puis la fiche se dévoile
+    // la consigne reste seule 1,5 s, le temps de la lire, puis la fiche se dévoile
     SE.introTimer = setTimeout(() => { if ($("fichebox")) revealFiche(() => {
-      const w = $("introgow"); if (w) w.classList.add("shown"); }); }, 3000);
+      const w = $("introgow"); if (w) w.classList.add("shown"); }); }, 1500);
   }, Math.min(35, 2200 / n));
 }
 
