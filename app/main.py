@@ -14,8 +14,8 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, prof, tracking
-from .course import CREATION, ITEMS, LESSONS, SENSES, SENTENCES, VOCAB_BY_ID
+from . import db, prof, texts, tracking
+from .course import CREATION, ITEMS, LESSONS, LI, SENSES, SENTENCES, VOCAB_BY_ID
 from .exercises import root_ends
 
 ROOT = db.ROOT
@@ -152,7 +152,8 @@ def history(uid=Depends(user_id), c=Depends(conn)):
            "lesson": VOCAB_BY_ID[r["element_id"]]["lesson"]}
           for r in c.execute("SELECT * FROM vocab_questions WHERE user_id = ? AND success IS NOT NULL "
                              "ORDER BY answered_at, id", (uid,))]
-    return {"evaluations": ev, "sessions": ss, "vocab": vq, "state": prof.summary(c, uid)}
+    return {"evaluations": ev, "sessions": ss, "vocab": vq, "state": prof.summary(c, uid),
+            "texts": texts.listing(prof.last_lesson(c, uid), prof.proposed_texts(c, uid))}
 
 
 # ---------- séance ----------
@@ -185,13 +186,15 @@ def session_payload(c, uid, sid):
     elif v["status"] == "main":
         # exercices classiques entrelacés avec le vocabulaire (une question tous les 3 exercices)
         nq = prof.next_question(c, uid, sid)
-        v["exercise"] = v["vocab_q"] = v["intro_q"] = None
+        v["exercise"] = v["vocab_q"] = v["intro_q"] = v["reading_q"] = None
         if nq and nq[0] == "exercise":
             row = c.execute("SELECT * FROM exercises WHERE id = ?", (nq[1],)).fetchone()
             v["exercise"] = exercise_view(c, row, sid)
             v["exercise"]["intro"] = prof.intro_position(c, sid, nq[1])  # rang 1-3 dans l'introduction, sinon None
         elif nq and nq[0] == "fiche":
             v["intro_q"] = nq[1]
+        elif nq and nq[0] == "reading":
+            v["reading_q"] = prof.reading_view(c, uid, nq[1])
         elif nq:
             v["vocab_q"] = prof.vocab_view(c.execute("SELECT * FROM vocab_questions WHERE id = ?", (nq[1],)).fetchone())
     else:
@@ -280,6 +283,29 @@ def session_end_main(sid: int, a: EndMain = EndMain(), uid=Depends(user_id), c=D
 def session_intro_next(sid: int, uid=Depends(user_id), c=Depends(conn)):
     prof.intro_next(c, uid, sid)
     return session_payload(c, uid, sid)
+
+
+class ReadDone(BaseModel):
+    reading_id: int
+
+
+@app.post("/api/session/{sid}/read_done")
+def session_read_done(sid: int, a: ReadDone, uid=Depends(user_id), c=Depends(conn)):
+    prof.reading_done(c, uid, sid, a.reading_id)
+    return session_payload(c, uid, sid)
+
+
+# ---------- textes (ressources, progression) ----------
+@app.get("/api/texts")
+def text_list(uid=Depends(user_id), c=Depends(conn)):
+    return texts.listing(prof.last_lesson(c, uid), prof.proposed_texts(c, uid))
+
+
+@app.get("/api/text/{lesson}")
+def text_view(lesson: str, uid=Depends(user_id), c=Depends(conn)):
+    if lesson not in texts.TEXTS or LI[lesson] > prof.last_lesson(c, uid):
+        raise HTTPException(404, "Texte inconnu ou pas encore débloqué")
+    return texts.view(lesson, prof.practice_items(c, uid, prof.now(c, uid)))
 
 
 class VocabAnswer(BaseModel):

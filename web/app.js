@@ -124,7 +124,8 @@ document.addEventListener("click", e => {
     document.querySelectorAll("#view [data-home]").forEach(x => x.classList.remove("on"));
     if (same) return;
     b.classList.add("on");
-    document.querySelector("#view .home, #view .panel.programme").insertAdjacentHTML("afterend", `<div
+    closeRoot();
+    document.querySelector("#view .home, #view .panel.programme, #view .fanchor").insertAdjacentHTML("afterend", `<div
       class="col homefiche"
       data-id="${esc(b.dataset.fiche)}"><div class="fichewrap"><div class="fichebox covered" id="fichebox"><iframe
       id="ficheframe" title="Fiche vidéo" scrolling="no" src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe>
@@ -630,6 +631,7 @@ function drawMain(s) {
   };
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (s.intro_q) return drawIntro(s, bar, general, wire);
+  if (s.reading_q) return drawReading(s, bar, general, wire);
   if (!e) {
     $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
       <div class="panel"><p>Plus rien à proposer : tes items n'ont plus d'exercice disponible et le vocabulaire de
@@ -794,7 +796,13 @@ function rootBox(anim = false) {
       <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>
     </div>`;
 }
+function closeRoot() {
+  document.querySelector("#view .rootbox")?.closest(".fichewrap")?.remove();
+  SE.root = null;
+}
 function closeFiches() {
+  document.querySelector("#view .homefiche")?.remove();
+  document.querySelectorAll("#view [data-home].on").forEach(x => x.classList.remove("on"));
   document.querySelector("#view .fichewrap")?.remove();
   if (SE.fiche) { SE.fiche = null; document.querySelector("#view [data-fiche][data-inline]")?.classList.remove("on"); }
   SE.root = null;
@@ -802,15 +810,18 @@ function closeFiches() {
 document.addEventListener("click", ev => {
   if (ev.target.closest("#rclose")) { closeFiches(); return; }
   const el = ev.target.closest("[data-r]");
-  const e = SE.s && SE.s.exercise;
-  if (!el || !e || !el.closest("#view")) return;
-  const [src, k] = el.dataset.r.split(":"), r = ((src === "a" ? (e.answer || {}).roots : e.roots) || [])[+k];
+  if (!el || !el.closest("#view") || ev.target.closest("mark[data-fiche]")) return;
+  const [src, k] = el.dataset.r.split(":"), e = SE.s && SE.s.exercise;
+  // texte (lecture en séance ou ressources) : « p<phrase>:<mot> » ; exercice : « q » énoncé, « a » réponse
+  const r = src[0] === "p" ? ((CUR_TEXT && CUR_TEXT.phrases[+src.slice(1)]) || {roots: []}).roots[+k]
+    : e ? ((src === "a" ? (e.answer || {}).roots : e.roots) || [])[+k] : null;
   if (!r) return;
   const same = SE.root && SE.root.key === el.dataset.r;
   closeFiches();  // l'ancienne fiche (vidéo ou racine) disparaît sans animation
   if (same) return;  // second clic sur le même mot : la fiche se referme
   SE.root = {key: el.dataset.r, r};
-  document.querySelector("#view .evalp").insertAdjacentHTML("afterend", rootBox(true));
+  document.querySelector(src[0] === "p" ? "#view .fanchor" : "#view .evalp").insertAdjacentHTML("afterend",
+    rootBox(true));
   revealFiche();
 });
 function ficheBox() {
@@ -1104,6 +1115,109 @@ function drawIntro(s, bar, general, wire) {
   }, Math.min(35, 2200 / n));
 }
 
+// ---------- lecture d'un texte (séance et ressources) ----------
+// Titre en gras au centre, bouton lecture (audio du texte) à sa droite ; le texte entier dessous, dans un cadre qui
+// défile ; à la fin, le drapeau français affiche la traduction à la suite. Taille du texte et largeur : celles de la
+// fenêtre Exercice (réglages de la barre latérale). Passages surlignés : items à réviser (sous 85 %, hors veille), une
+// couleur par type ; un clic ouvre la fiche de l'item. Astérisque après les mots dont la racine est référencée.
+let CUR_TEXT = null, TEXT_AUDIO = null;
+const ICON_PLAY = svg(`<path d="M7 4v16l13-8z" fill="currentColor"/>`);
+const ICON_PAUSE = svg(`<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>`);
+const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="true"><rect width="10" height="20"
+  fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20"
+  fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
+const SPEAKER_RE = /^[^:]{1,20}:\s*/;  // « איציק: » : une réplique commence une nouvelle ligne
+function phraseHtml(ph, k) {
+  // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
+  const P = {conjugaison: 0, declinaison: 1, concept: 2};
+  const ms = [...ph.marks].sort((x, y) => P[x.t] - P[y.t]), rs = ph.roots || [];
+  const pts = [...new Set([0, ph.he.length, ...ms.flatMap(m => [m.s, m.e]), ...rs.flatMap(r => [r.s, r.e])])]
+    .filter(x => x >= 0 && x <= ph.he.length).sort((a, b) => a - b);
+  let h = "";
+  for (let n = 0; n + 1 < pts.length; n++) {
+    const x = pts[n], y = pts[n + 1];
+    const m = ms.find(q => q.s <= x && x < q.e), wi = rs.findIndex(r => r.s <= x && x < r.e);
+    let t = esc(ph.he.slice(x, y));
+    if (wi >= 0) t = `<span class="rword" data-r="p${k}:${wi}">${t}</span>`;
+    if (m) t = `<mark class="tm t-${m.t}" data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
+      || item(m.it).label)}">${t}</mark>`;
+    h += t;
+    if (wi >= 0 && rs[wi].e === y) h += `<span class="rstar" data-r="p${k}:${wi}" aria-hidden="true">*</span>`;
+  }
+  return h;
+}
+function textHtml(t) {
+  CUR_TEXT = t;
+  const lines = [];
+  t.phrases.forEach((ph, k) => {
+    const html = phraseHtml(ph, k);
+    if (!lines.length || SPEAKER_RE.test(ph.he)) lines.push([html]); else lines[lines.length - 1].push(html);
+  });
+  const fr = [];
+  t.phrases.forEach(ph => { if (!fr.length || SPEAKER_RE.test(ph.he)) fr.push([ph.fr]);
+    else fr[fr.length - 1].push(ph.fr); });
+  // légende : les items surlignés dans le texte (clic : la fiche)
+  const its = [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
+  const legend = its.length ? `<div class="tlegend">${its.map(id => `<button type="button" class="tlg t-${
+    item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre || item(id).label)
+    .split(" — ")[0])}</button>`).join("")}</div>` : "";
+  return `<div class="thead"><span></span><h3 class="ttitle he" dir="rtl">${esc(t.title)}</h3><button class="tplay"
+      id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte" aria-label="Écouter le texte">${
+      ICON_PLAY}</button></div>
+    <div class="tbody" id="tbody"><div class="ttext" dir="rtl" lang="he">${lines.map(l => `<p>${l.join(" ")}</p>`)
+      .join("")}</div>
+      <div class="tflag"><button type="button" id="tflag" title="Afficher la traduction" aria-label="Afficher la
+        traduction" aria-pressed="false">${FLAG_FR}</button></div>
+      <div class="tfr" id="tfr" hidden>${fr.map(l => `<p>${esc(l.join(" "))}</p>`).join("")}</div></div>${legend}`;
+}
+function wireText() {
+  if (TEXT_AUDIO) { TEXT_AUDIO.pause(); TEXT_AUDIO = null; }
+  const b = $("tplay");
+  if (b) b.onclick = () => {
+    if (!TEXT_AUDIO) {
+      TEXT_AUDIO = new Audio(b.dataset.audio);
+      TEXT_AUDIO.onended = () => { b.innerHTML = ICON_PLAY; b.classList.remove("on"); };
+    }
+    if (TEXT_AUDIO.paused) { TEXT_AUDIO.play().catch(() => {}); b.innerHTML = ICON_PAUSE; b.classList.add("on"); }
+    else { TEXT_AUDIO.pause(); b.innerHTML = ICON_PLAY; b.classList.remove("on"); }
+  };
+  const f = $("tflag");
+  if (f) f.onclick = () => {
+    const box = $("tfr"), show = box.hidden;
+    box.hidden = !show; f.setAttribute("aria-pressed", show); f.classList.toggle("on", show);
+    if (show) { const tb = $("tbody"); tb.scrollTo({top: box.offsetTop - tb.offsetTop - 8, behavior: "smooth"}); }
+  };
+}
+// séance : le prof introduit la lecture (phrase écrite caractère par caractère), puis le texte apparaît ; « J'ai lu,
+// continuer » passe à la suite (la lecture n'est pas évaluée)
+const READ_SAY = "On va maintenant faire un petit exercice de lecture.";
+function drawReading(s, bar, general, wire) {
+  const q = s.reading_q, key = `read:${q.id}`, anim = SE.streamed !== key;
+  $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
+    <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Lecture</div>
+      <p class="say" id="say">${anim ? "" : esc(READ_SAY)}</p></div>
+    <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q)}</div>
+    <div class="verdict introgo fanchor${anim ? " ilater" : ""}" id="introgow">
+      <button class="btn" id="readgo" type="button">J'ai lu, continuer</button></div></div>`;
+  wire();
+  wireText();
+  $("readgo").onclick = () => { if (TEXT_AUDIO) TEXT_AUDIO.pause(); scrollTo(0, 0);
+    post("/read_done", {reading_id: q.id}); };
+  if (!anim) return;
+  SE.streamed = key;
+  clearInterval(SE.streamTimer); clearTimeout(SE.introTimer);
+  const el = $("say"), n = READ_SAY.length;
+  let k = 0;
+  SE.streamTimer = setInterval(() => {
+    k += 1;
+    if (!el.isConnected) return clearInterval(SE.streamTimer);
+    el.innerHTML = esc(READ_SAY.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
+    if (k < n) return;
+    clearInterval(SE.streamTimer);
+    SE.introTimer = setTimeout(() => ["readp", "introgow"].forEach(id => $(id)?.classList.add("shown")), 600);
+  }, Math.min(35, 2200 / n));
+}
+
 // question de vocabulaire, entrelacée avec les exercices (une tous les 3 exercices classiques) : même présentation
 // (fenêtre Exercice, mot français écrit caractère par caractère ; fenêtre Évaluation avec les smileys, tampon +1,
 // puis la réponse qui s'écrit dessous)
@@ -1187,12 +1301,25 @@ const BAC = {insuffisant: "Insuffisant", satisfaisant: "En cours", veille: "En v
 const ZOOMS = [1, 2, 3, 4, 6];
 const PV = {filter: "tous", zoom: 1, sel: null, metric: "r", pin: null, data: null};
 
+// textes que le prof peut proposer (leçons ouvertes) : nombre de fois où chacun a été proposé en lecture, du plus
+// souvent proposé au moins souvent (puis du plus récent au plus ancien)
+function textsPanel() {
+  const ts = [...PV.data.texts].reverse().sort((a, b) => b.n - a.n);
+  if (!ts.length) return "";
+  const max = Math.max(1, ...ts.map(x => x.n)), tot = ts.reduce((a, x) => a + x.n, 0);
+  return `<div class="panel" style="margin-top:18px"><div class="toolbar bartop"><span></span><h2>Textes proposés en
+    lecture</h2><span></span></div><p class="small muted" style="text-align:center;margin:0">${ts.length} texte${
+    ts.length > 1 ? "s" : ""} disponible${ts.length > 1 ? "s" : ""} · ${tot} lecture${tot > 1 ? "s" : ""}
+    proposée${tot > 1 ? "s" : ""}</p><div class="trows">${ts.map(x => `<div class="trow${x.n ? "" : " zero"}"><div
+    class="tl"><span class="idx">${esc(x.lesson)}</span>${mixed(x.title)}</div><div class="tb"><div class="tf"
+    style="width:${x.n / max * 88}%"></div><span class="tn">${x.n}</span></div></div>`).join("")}</div></div>`;
+}
 async function renderParcours() {
   const h = await api("/history");
   const evBy = {};
   h.evaluations.forEach(e => (evBy[e.item_id] = evBy[e.item_id] || []).push(e));
   const sess = Object.fromEntries(h.sessions.map((s, k) => [s.id, {...s, n: k + 1}]));
-  PV.data = {st: h.state, evBy, sess, C: S.course.constants};
+  PV.data = {st: h.state, evBy, sess, C: S.course.constants, texts: h.texts || []};
   if (PV.sel && !h.state.items.some(x => x.id === PV.sel)) PV.sel = null;
   drawParcours();
 }
@@ -1228,7 +1355,7 @@ function drawParcours() {
       : `<p class="muted">Aucun item dans ton parcours pour l'instant : lance une séance.</p>`}
     <div class="rads centered" id="filt">${radio("tous", "Tous")}${Object.entries(BAC).map(([k, n]) => radio(k, n))
       .join("")}</div></div>
-  <div id="detailp"></div>`;
+  <div id="detailp"></div>${textsPanel()}`;
   if (st.items.length) { drawBars(); $("bars").scrollLeft = scrollX; }
   drawDetail();
   scrollTo(0, y);
@@ -1398,9 +1525,31 @@ function niceTicks(max) {
 // cours est déplié, les chapitres précédents sont repliés derrière un « + ». La fiche choisie s'affiche comme en
 // séance (même largeur, rubriques pédagogiques seules). Tri « Par bac » : groupes par bac, sans repli.
 const CHAPTERS = {0: "Faux Débutants", 1: "Intermédiaires", 2: "Intermédiaires Avancés", 3: "Avancés", 4: "Avancés +"};
-const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("prof-rmenu") !== "0"};
+// Sélecteur « Fiches | Textes » en haut de la barre : les textes des leçons ouvertes, du plus récent au plus ancien,
+// repliés par chapitre comme les fiches ; le texte s'affiche à la largeur des fiches, passages à réviser surlignés.
+const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("prof-rmenu") !== "0",
+  mode: localStorage.getItem("prof-rmode") || "fiches", text: null, topen: {}};
 async function renderRessources() {
-  const st = await api("/state");
+  const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
+  const tlist = [...tl].reverse(), tchap = x => x.lesson.split(".")[0];
+  if (!RV.text && tlist.length) RV.text = tlist[0].lesson;
+  const tcur = tlist.length ? tchap(tlist[0]) : "0";
+  const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
+    data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
+    </button>`;
+  const tlistHtml = () => {
+    const by = {};
+    for (const x of tlist) (by[tchap(x)] ||= []).push(x);
+    let h = `<div class="rcap">Chapitre ${tcur} · ${esc(CHAPTERS[tcur] || "")}</div>${(by[tcur] || []).map(trow)
+      .join("")}`;
+    for (const c of Object.keys(by).filter(c => c !== tcur).sort().reverse()) {
+      const o = RV.topen[c], n = by[c].length;
+      h += `<button class="rchap" type="button" data-tc="${c}"><span class="rpm">${o ? "−" : "+"}</span><span>Chapitre
+        ${c} · ${esc(CHAPTERS[c] || "")}</span><span class="rn">${n} texte${n > 1 ? "s" : ""}</span></button>${o
+        ? by[c].map(trow).join("") : ""}`;
+    }
+    return h;
+  };
   $("homelink").hidden = true;  // le lien « ← Accueil » est dans la barre
   // du plus récent au plus ancien (ordre du cours inversé), dans les deux tris
   const items = [...st.items].reverse(), chap = x => (item(x.id).lesson || "0").split(".")[0];
@@ -1424,31 +1573,42 @@ async function renderRessources() {
     }
     return h;
   };
-  const draw = () => {
-    const sc = document.querySelector("#rlist")?.scrollTop || 0;
+  const draw = async () => {
+    const sc = document.querySelector("#rlist")?.scrollTop || 0, texts = RV.mode === "textes";
+    const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
+    const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
+    const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
+      type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
+    const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t)}</div></div>
+      <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
+        id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
-      aria-label="Fiches vidéo"><button class="smtab" id="rtab" type="button"
-      aria-label="Afficher ou masquer la liste des fiches">${ICON_CHEVRON}</button>
-      <div class="rtop"><a class="rhome" href="#/">← Accueil</a><div class="smcap">Ressources · ${items.length}
-        fiche${items.length > 1 ? "s" : ""}</div>
-      <div class="rseg" id="sort"><button data-v="chrono" type="button"
-        class="${RV.sort === "chrono" ? "on" : ""}">Ordre
-        du cours</button><button data-v="bac" class="${RV.sort === "bac" ? "on" : ""}" type="button">Par bac</button>
-      </div></div><div class="rlist" id="rlist">${items.length ? list()
-        : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>
-      ${RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe id="ficheframe" scrolling="no"
-        title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : ""}</div>`;
+      aria-label="Ressources"><button class="smtab" id="rtab" type="button"
+      aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
+      <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
+      ${seg("mode", [["fiches", "Fiches"], ["textes", "Textes"]], RV.mode)}
+      <div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>
+      ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
+      </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
+        : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>${content}</div>`;
     $("rlist").scrollTop = sc;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
       $("rmenu").classList.toggle("open", RV.menu); };
-    $("sort").onclick = e => { const b = e.target.closest("button"); if (b) { RV.sort = b.dataset.v; draw(); } };
+    $("mode").onclick = e => { const b = e.target.closest("button");
+      if (b && b.dataset.v !== RV.mode) {
+        RV.mode = b.dataset.v; localStorage.setItem("prof-rmode", RV.mode); draw(); } };
+    if ($("sort")) $("sort").onclick = e => { const b = e.target.closest("button");
+      if (b) { RV.sort = b.dataset.v; draw(); } };
     $("rlist").onclick = e => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.c) { RV.open[b.dataset.c] = !RV.open[b.dataset.c]; draw(); return; }
+      if (b.dataset.tc) { RV.topen[b.dataset.tc] = !RV.topen[b.dataset.tc]; draw(); return; }
+      if (b.dataset.t) { RV.text = b.dataset.t; SE.root = null; draw(); scrollTo({top: 0}); return; }
       RV.cur = b.dataset.i; draw(); scrollTo({top: 0});
     };
-    wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
+    if (texts) wireText();
+    else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
   };
   draw();
 }

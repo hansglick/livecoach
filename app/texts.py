@@ -1,0 +1,92 @@
+"""Textes de lecture (data/texts.json, produit par scripts/export_texts.py) : distribution des items pédagogiques
+par texte, tirage d'un texte pour l'exercice de lecture et vue d'un texte (passages surlignés, mots à racine)."""
+import json
+import os
+import random
+
+from .course import ELEM_ITEM, ITEMS, LI, SENTENCES
+from .db import ROOT
+from .exercises import ranges, root_ends
+
+_P = os.path.join(ROOT, "data", "texts.json")
+TEXTS = json.load(open(_P, encoding="utf-8")) if os.path.exists(_P) else {}
+TEXT_ORDER = sorted(TEXTS, key=lambda l: LI[l])
+TYPES = ("conjugaison", "declinaison", "concept")
+# passage surligné de chaque type : le verbe conjugué, la préposition déclinée, tous les mots du concept
+ROLE = {"conjugaison": ("verbe",), "declinaison": ("forme",), "concept": None}
+NOVELTY_NEW = 3  # poids d'un texte jamais proposé ; sinon 1 / nombre de fois où il a été proposé
+
+
+def occurrences(l):
+    """Occurrences des items (conjugaison, déclinaison, concept) dans le texte : (phrase, item, [début, fin])."""
+    out = []
+    for k, ph in enumerate(TEXTS[l]["phrases"]):
+        for sid, base in ph["parts"]:
+            s = SENTENCES[sid]
+            for o in s["occ"]:
+                it = ELEM_ITEM.get(o["element"])
+                if not it or ITEMS[it]["type"] not in TYPES:
+                    continue
+                roles = o.get("roles") or {}
+                keep = ROLE[ITEMS[it]["type"]]
+                refs = [r for name, v in roles.items() if keep is None or name in keep for r in v]
+                rs = [[a + base, b + base] for a, b in ranges(s, refs)]
+                if rs:
+                    out.append((k, it, rs))
+    return out
+
+
+# distribution : nombre d'occurrences de chaque item dans chaque texte (une occurrence = un verbe conjugué, une
+# préposition déclinée, un emploi du concept)
+COUNTS = {}
+for _l in TEXT_ORDER:
+    c = {}
+    for _k, _it, _rs in occurrences(_l):
+        c[_it] = c.get(_it, 0) + 1
+    COUNTS[_l] = c
+
+
+def candidates(ll):
+    """Textes que l'élève peut lire : ceux des leçons déjà ouvertes (index <= dernière leçon ajoutée)."""
+    return [l for l in TEXT_ORDER if LI[l] <= ll]
+
+
+def draw(tiers, ll, proposed, rng=random):
+    """Tire (item, texte). tiers : listes d'items, de la plus prioritaire à la moins prioritaire. Dans chaque liste,
+    les items sont essayés dans un ordre tiré au hasard ; pour le premier item présent dans au moins un texte
+    candidat, le texte est tiré avec un poids = nombre d'occurrences de l'item × nouveauté (3 si le texte n'a jamais
+    été proposé, sinon 1 / nombre de fois où il l'a été). Renvoie None si aucun texte ne contient aucun de ces items."""
+    cands = candidates(ll)
+    for tier in tiers:
+        items = list(tier)
+        rng.shuffle(items)
+        for it in items:
+            ts = [l for l in cands if COUNTS[l].get(it)]
+            if not ts:
+                continue
+            w = [COUNTS[l][it] * (NOVELTY_NEW if not proposed.get(l) else 1 / proposed[l]) for l in ts]
+            return it, rng.choices(ts, weights=w)[0]
+    return None
+
+
+def view(l, practice):
+    """Texte à afficher : titre, audio, phrases (hébreu, traduction), passages surlignés des items à réviser
+    (practice : items sous 85 % hors veille) et mots dont la racine est référencée (astérisque)."""
+    t = TEXTS[l]
+    marks = [[] for _ in t["phrases"]]
+    for k, it, rs in occurrences(l):
+        if it in practice:
+            marks[k].extend({"s": a, "e": b, "t": ITEMS[it]["type"], "it": it} for a, b in rs)
+    phrases = []
+    for k, ph in enumerate(t["phrases"]):
+        roots = []
+        for sid, base in ph["parts"]:
+            roots += [{**r, "s": r["s"] + base, "e": r["e"] + base} for r in root_ends(sid)]
+        phrases.append({"he": ph["he"], "fr": ph["fr"], "marks": marks[k], "roots": roots})
+    return {"lesson": l, "title": t["title"], "audio": f"/audio/texts/{l}.mp3", "phrases": phrases,
+            "chapter": l.split(".")[0]}
+
+
+def listing(ll, proposed):
+    """Textes candidats (leçons ouvertes), dans l'ordre du cours, avec le nombre de fois où chacun a été proposé."""
+    return [{"lesson": l, "title": TEXTS[l]["title"], "n": proposed.get(l, 0)} for l in candidates(ll)]

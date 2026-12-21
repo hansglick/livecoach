@@ -6,7 +6,7 @@ import random
 import math
 import time
 
-from . import exercises
+from . import exercises, texts
 from .course import (CREA_SIDS, FAM_SIDS, FOCUS_SIDS, ITEM_ORDER, ITEMS, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB,
                      VOCAB_BY_ID, sentence_items)
 from .db import dumps
@@ -617,9 +617,73 @@ def vocab_due(conn, sid):
     return n >= VOCAB_EVERY
 
 
+# ---------- lecture ----------
+# Le prof suit les items en cours (50-85 %, hors veille). Dès qu'il y en a au moins deux, il peut faire lire un texte
+# (deux lectures au plus par séance, jamais pendant l'introduction d'une fiche, au moins READ_EVERY exercices classiques
+# répondus depuis le début de la séance ou la lecture précédente). Il tire un item en cours, puis un texte d'une leçon
+# ouverte qui le contient (poids : occurrences de l'item × nouveauté du texte, voir texts.draw). Si aucun texte ne
+# contient d'item en cours : items insuffisants, puis en veille, puis maîtrisés. La lecture n'est pas évaluée.
+READ_MAX = 2
+READ_EVERY = 6
+
+
+def pending_reading(conn, sid):
+    return conn.execute("SELECT * FROM readings WHERE session_id = ? AND done_at IS NULL ORDER BY id DESC LIMIT 1",
+                        (sid,)).fetchone()
+
+
+def proposed_texts(conn, uid):
+    """Nombre de fois où chaque texte a été proposé à l'élève : {leçon: n}."""
+    return {r[0]: r[1] for r in conn.execute("SELECT lesson, COUNT(*) FROM readings WHERE user_id = ? GROUP BY lesson",
+                                             (uid,))}
+
+
+def practice_items(conn, uid, t):
+    """Items à réviser (sous 85 %, hors veille) : ceux que la lecture surligne."""
+    return {it for it, st in states(conn, uid).items() if to_practice(st, t)}
+
+
+def reading_due(conn, uid, sid, t):
+    rs = conn.execute("SELECT COUNT(*), MAX(done_at) FROM readings WHERE session_id = ?", (sid,)).fetchone()
+    if rs[0] >= READ_MAX:
+        return False
+    n = conn.execute("SELECT COUNT(*) FROM exercises WHERE session_id = ? AND result IS NOT NULL AND answered_at > ?",
+                     (sid, rs[1] or 0)).fetchone()[0]
+    if n < READ_EVERY:
+        return False
+    sts = states(conn, uid)
+    return sum(1 for it, st in sts.items() if ITEMS[it]["type"] in texts.TYPES
+               and item_bin(st, t) == "satisfaisant") >= 2
+
+
+def draw_reading(conn, uid, sid, t, rng=random):
+    sts = states(conn, uid)
+    tiers = [[it for it, st in sts.items() if ITEMS[it]["type"] in texts.TYPES and item_bin(st, t) == b]
+             for b in ("satisfaisant", "insuffisant", "veille", "maitrise")]
+    got = texts.draw(tiers, last_lesson(conn, uid), proposed_texts(conn, uid), rng)
+    if not got:
+        return None
+    it, l = got
+    return conn.execute("INSERT INTO readings (user_id, session_id, lesson, item_id, created_at) "
+                        "VALUES (?, ?, ?, ?, ?)", (uid, sid, l, it, t)).lastrowid
+
+
+def reading_view(conn, uid, rid):
+    r = conn.execute("SELECT * FROM readings WHERE id = ?", (rid,)).fetchone()
+    return {"id": r["id"], "item": r["item_id"],
+            **texts.view(r["lesson"], practice_items(conn, uid, now(conn, uid)))}
+
+
+def reading_done(conn, uid, sid, rid):
+    """« J'ai lu, continuer » : la lecture est terminée."""
+    conn.execute("UPDATE readings SET done_at = ? WHERE id = ? AND session_id = ? AND user_id = ? AND done_at IS NULL",
+                 (now(conn, uid), rid, sid, uid))
+
+
 def next_question(conn, uid, sid):
-    """Question suivante de la séance : ('exercise', id), ('vocab', id) ou None. Une question de vocabulaire tous les
-    3 exercices classiques ; quand il n'y a plus d'exercice classique, le vocabulaire s'enchaîne."""
+    """Question suivante de la séance : ('exercise', id), ('vocab', id), ('reading', id) ou None. Une question de
+    vocabulaire tous les 3 exercices classiques ; quand il n'y a plus d'exercice classique, le vocabulaire
+    s'enchaîne. Une lecture quand elle est due (voir reading_due), hors introduction."""
     q = pending_vocab(conn, sid)
     if q:
         return "vocab", q["id"]
@@ -629,6 +693,13 @@ def next_question(conn, uid, sid):
     ex = pending_exercise(conn, sid)
     if ex:
         return "exercise", ex["id"]
+    rd = pending_reading(conn, sid)
+    if rd:
+        return "reading", rd["id"]
+    if reading_due(conn, uid, sid, now(conn, uid)):
+        rid = draw_reading(conn, uid, sid, now(conn, uid))
+        if rid:
+            return "reading", rid
     if vocab_due(conn, sid):
         qid = draw_vocab(conn, uid, sid)
         if qid:

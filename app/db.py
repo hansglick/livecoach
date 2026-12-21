@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS vocab_questions (
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, session_id INTEGER, at REAL NOT NULL, kind TEXT NOT NULL,
   title TEXT NOT NULL, body TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS readings (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, session_id INTEGER NOT NULL, lesson TEXT NOT NULL,
+  item_id TEXT NOT NULL, created_at REAL NOT NULL, done_at REAL);
 CREATE INDEX IF NOT EXISTS idx_eval_user ON evaluations(user_id, item_id, at);
 CREATE INDEX IF NOT EXISTS idx_ex_session ON exercises(session_id);
 """
