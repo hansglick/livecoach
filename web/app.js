@@ -1180,6 +1180,7 @@ function wireText() {
   if (f) f.onclick = () => {
     const box = $("tfr"), show = box.hidden;
     box.hidden = !show; f.setAttribute("aria-pressed", show); f.classList.toggle("on", show);
+    f.parentNode.classList.toggle("open", show);  // drapeau seul à gauche ; ouvert : drapeau + titre au milieu
     if (show) { const tb = $("tbody"); tb.scrollTo({top: box.offsetTop - tb.offsetTop - 8, behavior: "smooth"}); }
   };
 }
