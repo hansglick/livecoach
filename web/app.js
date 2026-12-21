@@ -527,10 +527,55 @@ function frenchHtml(fr, fh) {
   return {html: out + esc(fr.slice(p)), rest};
 }
 
-// aides de deux mots voisins qui se chevauchent : la seconde descend d'un cran (et d'un autre si besoin)
+// aides de mots voisins qui se chevauchent : sur une même ligne, elles s'écartent horizontalement le moins possible
+// (paquets d'aides côte à côte, chacun centré au mieux sous ses mots, dans les limites du cadre) ; si la ligne n'a
+// pas la place, retour à l'ancien rangement : l'aide gênante descend d'un cran (et d'un autre si besoin)
 function unclash(box) {
   if (!box) return;
-  const hs = [...box.querySelectorAll(".mhint")], done = [];
+  const GAP = 8, hs = [...box.querySelectorAll(".mhint")];
+  hs.forEach(h => { h.style.marginTop = ""; h.style.transform = ""; });
+  const B = box.getBoundingClientRect(), lines = new Map();
+  for (const h of hs) {
+    const k = Math.round(h.parentNode.getBoundingClientRect().top);
+    lines.set(k, [...lines.get(k) || [], h]);
+  }
+  for (const line of lines.values()) {
+    const it = line.map(h => { const r = h.getBoundingClientRect(); return {h, x: r.left, w: r.width}; })
+      .sort((a, b) => a.x - b.x);
+    const need = it.reduce((n, q) => n + q.w, 0) + GAP * (it.length - 1);
+    if (need > B.width) { stackDown(line); continue; }
+    // paquets : chacun posé à la moyenne des positions idéales de ses aides, fusionnés tant qu'ils se chevauchent
+    const cl = [];
+    for (const q of it) {
+      let c = {items: [q], w: q.w, sum: q.x, n: 1};
+      c.x = c.sum / c.n;
+      while (cl.length) {
+        const p = cl[cl.length - 1];
+        if (p.x + p.w + GAP <= c.x) break;
+        cl.pop();
+        const m = {items: [...p.items, ...c.items], w: p.w + GAP + c.w, n: p.n + c.n,
+          sum: p.sum + c.sum - c.n * (p.w + GAP)};
+        m.x = m.sum / m.n; c = m;
+      }
+      cl.push(c);
+    }
+    // dans le cadre : poussée depuis la gauche, puis depuis la droite
+    let edge = B.left;
+    for (const c of cl) { c.x = Math.max(c.x, edge); edge = c.x + c.w + GAP; }
+    edge = B.right;
+    for (const c of [...cl].reverse()) { c.x = Math.min(c.x, edge - c.w); edge = c.x - GAP; }
+    for (const c of cl) {
+      let x = c.x;
+      for (const q of c.items) {
+        const dx = Math.round(x - q.x);
+        if (dx) q.h.style.transform = `translateX(calc(-50% + ${dx}px))`;
+        x += q.w + GAP;
+      }
+    }
+  }
+}
+function stackDown(hs) {
+  const done = [];
   for (const h of hs) {
     for (let lvl = 0; lvl < 3; lvl++) {
       h.style.marginTop = lvl ? `${lvl * (h.offsetHeight + 4)}px` : "";
