@@ -409,6 +409,23 @@ def programme(conn, s):
     return groups
 
 
+def basket(conn, uid, s, t):
+    """Corbeille : les items que le prof cherche encore à faire réviser dans la séance, à l'instant t. Nouveaux = en
+    file d'introduction (leçon ajoutée, fiche pas encore présentée) ; puis les items du pool selon leur bac actuel
+    (insuffisant < 50 %, satisfaisant 50-85 %), hors items arrêtés pour la séance ou passés en maîtrise / veille."""
+    pool, stopped = json.loads(s["pool"]), set(json.loads(s["stopped"] or "[]"))
+    new = {it for g in json.loads(s["intro"] or "{}").get("queue", []) for it in g["items"]}
+    groups = {"nouveau": [], "insuffisant": [], "satisfaisant": []}
+    for it in ITEM_ORDER:
+        if it in new:
+            groups["nouveau"].append(it)
+        elif it in pool and it not in stopped:
+            b = current_bin(conn, uid, it, t)
+            if b in groups:
+                groups[b].append(it)
+    return groups
+
+
 def session_view(conn, uid, sid):
     s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
     t = now(conn, uid)
@@ -420,7 +437,7 @@ def session_view(conn, uid, sid):
                       (sid,)).fetchone()
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
             "remaining": max(0.0, s["duration"] - (clock_now(s, t) - s["started_at"])) if begun else s["duration"],
-            "begun": begun, "programme": None if begun else programme(conn, s),
+            "begun": begun, "programme": None if begun else programme(conn, s), "basket": basket(conn, uid, s, t),
             "next_lesson": intro_info(conn, uid, sid),
             "lessons_added": json.loads(s["lessons_added"]),
             "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 for r in ex if not r[0]),

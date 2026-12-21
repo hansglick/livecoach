@@ -447,20 +447,28 @@ function ficheTiles(ids) {
   }).join("");
 }
 
+// corbeille (barre latérale) : les items que le prof cherche encore à faire réviser, construits comme le programme
+const PROG_GROUPS = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
+function progGroups(g) {
+  const groups = PROG_GROUPS.filter(([k]) => g[k].length).map(([k, title]) => `<section><h3>${title}</h3>
+    <div class="ptiles">${ficheTiles(g[k])}</div></section>`);
+  return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
+    : `<p class="muted">Aucun item à travailler.</p>`;
+}
+function drawBasket(s, bar, wire) {
+  $("view").innerHTML = `<div class="col">${bar}<div class="panel programme"><h2>Items à réviser</h2>
+    ${progGroups(s.basket)}
+    <div class="verdict"><button class="btn" id="unbasket" type="button">Retour à la séance</button></div></div></div>`;
+  wire();
+  $("unbasket").onclick = () => { SE.basket = false; drawMain(s); };
+}
+
 // Programme présenté en début de séance : une rubrique par groupe (titres des fiches vidéos des items, avec la tuile
-// du type d'item), rubriques séparées par un trait, un trait aussi après la dernière
+// du type d'item), rubriques séparées par un trait, un trait aussi après la dernière ; une tuile par fiche vidéo,
+// les sous-items (moules d'une conjugaison) comptés « (x5 sous-items) » ; items regroupés par type
 function drawProgramme(s) {
-  const G = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
-  // une tuile par item pédagogique (fiche vidéo), colorée selon son type ; tuiles en lignes qui passent à la ligne.
-  // Les sous-items (moules d'une conjugaison) ne sont pas listés : leur nombre dans la séance est indiqué, ex.
-  // « (x5 sous-items) », s'il y en a plusieurs.
-  // Dans une rubrique, items regroupés par type (conjugaison, déclinaison, concept, question), ordre du cours sinon.
-  const lines = ficheTiles;
-  const groups = G.filter(([k]) => s.programme[k].length).map(([k, title]) => `<section><h3>${title}</h3>
-    <div class="ptiles">${lines(s.programme[k])}</div></section>`);
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
-    ${groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
-      : `<p class="muted">Aucun item à travailler.</p>`}
+    ${progGroups(s.programme)}
     <div class="verdict"><button class="btn" id="begin" type="button">Commencez!</button></div></div></div>`;
   $("begin").onclick = () => post("/begin", {});
 }
@@ -581,6 +589,7 @@ const instrHtml = (t, pron) => {
 // barre latérale de la séance (remplace la barre du haut) : fond noir, fixée à gauche, affichée ou masquée par la
 // languette en demi-lune. Séance (chrono, arrêt, score) | fiches, progression, professeur | déconnexion.
 const SM_ICON = {
+  basket: `<path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/><path d="M9 13v4M12 13v4M15 13v4"/>`,
   book: `<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>`,
   prog: `<path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/>`,
   prof: `<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M2 9l10-5 10 5"/>`,
@@ -589,6 +598,9 @@ const SM_ICON = {
 };
 const smIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SM_ICON[k]}</svg>`;
+// nombre d'items de la corbeille : une tuile par fiche vidéo (sous-items d'une conjugaison comptés une fois)
+const basketN = s => s.basket ? Object.values(s.basket).reduce((n, xs) => n
+  + new Set(xs.map(id => item(id).fiche.id)).size, 0) : 0;
 function sideMenu(s, r) {
   const max = s.score_max || 0, pct = max ? Math.round(100 * s.score / max) : null;
   const dev = S.me && S.me.dev ? `<div class="smdev"><span><button data-adv="1">+1 j</button>
@@ -604,6 +616,8 @@ function sideMenu(s, r) {
       </i></button>
     <div class="smscore" title="Score de la séance"><b>${nb(s.score || 0)} / ${max}</b>
       <span>${pct === null ? "–" : `${pct} %`}</span></div>
+    <button class="smico smbasket${SE.basket ? " on" : ""}" id="smbasket" type="button"
+      title="Items à réviser dans la séance">${smIcon("basket")}<b class="smbadge">${basketN(s)}</b></button>
     <hr class="smsep">
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
@@ -631,8 +645,10 @@ function drawMain(s) {
     $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
+    $("smbasket").onclick = () => { SE.basket = !SE.basket; scrollTo(0, 0); drawMain(s); };
     wireLook();
   };
+  if (SE.basket) return drawBasket(s, bar, wire);
   if (s.vocab_q) return drawVocabQ(s, bar, general, wire);
   if (s.intro_q) return drawIntro(s, bar, general, wire);
   if (s.reading_q) return drawReading(s, bar, general, wire);
