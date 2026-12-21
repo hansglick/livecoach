@@ -801,7 +801,7 @@ mark.tm.wait, .ttext p.wait { display: none; }
    comme Progression) */
 mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; border-bottom: 3px solid; }
 mark.tm:hover { filter: brightness(.93); }
-.tlegend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; padding-top: 12px;
+.tlegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 16px; padding-top: 12px;
   border-top: 1px solid var(--line); font-size: calc(17px * var(--k)); }
 .tlg { border: 0; background: none; color: var(--ink); display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 2px; text-align: left; }
