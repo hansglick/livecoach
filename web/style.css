@@ -791,8 +791,8 @@ html.dark .ptile.t-concept { background: #3d3d3d; }  /* le noir se confondrait a
 .tbar { width: 50%; margin: 22px auto 14px; border: 0; border-top: 1px solid #cfcfcf; }
 .tflag { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
 .tfrtitle { color: var(--ink); font-size: calc(25.5px * var(--k)); }
-.later { opacity: 0; transition: opacity .5s ease; }
-.later.shown { opacity: 1; }
+.reading .later { opacity: 0; transition: opacity .5s ease; }
+.reading .later.shown { opacity: 1; }
 .tplay.wait { opacity: 0; transform: scale(0); }
 .tplay.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 @media (prefers-reduced-motion: reduce) { .tplay.pop { animation: none; } }
