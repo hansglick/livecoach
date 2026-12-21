@@ -797,7 +797,7 @@ mark.tm.wait, .ttext p.wait { display: none; }
 .tfr { font-size: calc(25.5px * var(--k)); line-height: 1.6; margin-top: 18px; padding-top: 14px;
   border-top: 1px solid var(--line); }
 .tfr p { margin: 0 0 .5em; }
-/* passages surlignés : une couleur par type d'item (conjugaison violet, déclinaison orange, concept gris foncé) */
+/* passages surlignés : une couleur par type d'item (conjugaison violet, déclinaison orange, concept vert, comme Progression) */
 mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; border-bottom: 3px solid; }
 mark.tm:hover { filter: brightness(.93); }
 .tlegend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; padding-top: 12px;
