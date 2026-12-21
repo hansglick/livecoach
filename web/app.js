@@ -1234,10 +1234,12 @@ function phraseHtml(ph, k) {
   return h;
 }
 // wait : séance, avant l'écriture en streaming (bouton lecture, fin du texte et légende cachés)
-function textHtml(t, wait = false) {
+// seance : texte de l'exercice de lecture, sans légende (les tuiles de l'énoncé donnent déjà les items) ;
+// la légende reste dans Ressources
+function textHtml(t, wait = false, seance = false) {
   CUR_TEXT = t;
   const its = [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
-  const legend = its.length ? `<div class="tlegend${wait ? " later" : ""}">${its.map(id => `<button type="button"
+  const legend = its.length && !seance ? `<div class="tlegend${wait ? " later" : ""}">${its.map(id => `<button type="button"
     class="tlg t-${item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre
     || item(id).label).split(" — ")[0])}</button>`).join("")}</div>` : "";
   return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
@@ -1323,7 +1325,7 @@ function drawReading(s, bar, general, wire) {
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
     <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Lecture</div>
       <p class="say" id="say">${anim ? "" : esc(READ_SAY)}</p>${readTiles(q, anim)}</div>
-    <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q, anim)}</div>
+    <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q, anim, true)}</div>
     <div class="verdict introgo fanchor${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="readgo" type="button">J'ai lu, continuer</button></div></div>`;
   wire();
