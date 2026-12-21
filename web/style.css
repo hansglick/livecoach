@@ -316,10 +316,6 @@ html.dark .programme #begin { background: var(--bg); color: var(--ink); }
 @keyframes ctrpop { 0% { opacity: 0; transform: scale(.2); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ctr.intro li { animation: none; opacity: 1; transform: none; } }
 /* tuile du type d'item : une couleur par type (palette noir, gris, violet, orange) */
-.tchip.t-conjugaison { background: var(--violet-bg); color: var(--violet); }
-.tchip.t-declinaison { background: var(--orange-bg); color: #b4560f; }
-.tchip.t-concept { background: #ececec; color: var(--ink); }
-.tchip.t-interrogatif { background: #e4e8ee; color: #3f5068; }  /* ardoise claire, translucide comme les autres */
 .tchip.t-vocabulaire { background: var(--ink); color: #fff; }
 /* programme centré : titres centrés, listes centrées dans la fenêtre (lignes alignées à gauche) */
 .programme h2, .programme h3 { text-align: center; }
@@ -431,10 +427,6 @@ button.ptile:hover { filter: brightness(1.15); } button.ptile.on { box-shadow: 0
 .ptile .nsub { font-size: 13px; opacity: .75; }
 /* programme de la séance : tuiles pleines, texte blanc (le fond prend l'ancienne couleur du texte) */
 .ptile { color: #fff; }
-.ptile.t-conjugaison { background: #6b3fd4; }
-.ptile.t-declinaison { background: #b4560f; }
-.ptile.t-concept { background: #141414; }
-.ptile.t-interrogatif { background: #3f5068; }
 /* aides (hints) en séance : police +50 % */
 .exo .frs .mhint { font-size: calc(39px * var(--fs, 1)); }
 .exo .frs.withhints { line-height: 3.6; }
@@ -707,7 +699,7 @@ html.dark {
 }
 html.dark body { background: var(--bg); color: var(--ink); }
 html.dark .btn { color: var(--bg); }
-html.dark .hint, html.dark .chip, html.dark .bin.maitrise, html.dark .bin.veille, html.dark .tchip.t-concept,
+html.dark .hint, html.dark .chip, html.dark .bin.maitrise, html.dark .bin.veille,
 html.dark .exo .exotools .icon:hover, html.dark .menu a:hover { background: #2a2a2a;
   color: var(--ink); }
 html.dark .seg button, html.dark .ddbtn, html.dark .ddpanel, html.dark .zoom button, html.dark .hdev button,
@@ -741,7 +733,6 @@ html.dark .hrev .hbul { color: var(--ink); }
 .hico .hdone { font-size: 15px; color: var(--grey-2); margin-top: -6px; }
 .hbook.on { color: var(--orange); }
 .homefiche { padding-bottom: 40px; }
-html.dark .ptile.t-concept { background: #3d3d3d; }  /* le noir se confondrait avec le fond sombre */
 /* ressources : barre latérale noire (même design que la séance, plus large : la liste des fiches), languette */
 .rmenu { width: min(400px, 92vw); align-items: stretch; padding: 0; }
 /* la barre, en s'ouvrant, pousse la fiche vers la droite (de sa largeur) */
@@ -807,21 +798,14 @@ mark.tm.wait, .ttext p.wait { display: none; }
   border-top: 1px solid var(--line); }
 .tfr p { margin: 0 0 .5em; }
 /* passages surlignés : une couleur par type d'item (conjugaison violet, déclinaison orange, concept gris foncé) */
-mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; }
-mark.tm.t-conjugaison { background: rgba(107, 63, 212, .16); border-bottom: 3px solid #6b3fd4; }
-mark.tm.t-declinaison { background: rgba(232, 116, 28, .17); border-bottom: 3px solid #e8741c; }
-mark.tm.t-concept { background: rgba(20, 20, 20, .10); border-bottom: 3px solid #141414; }
+mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; border-bottom: 3px solid; }
 mark.tm:hover { filter: brightness(.93); }
-html.dark mark.tm.t-concept { background: rgba(255, 255, 255, .14); border-bottom-color: #d6d6d6; }
-html.dark mark.tm.t-conjugaison { background: rgba(164, 135, 240, .22); border-bottom-color: #a487f0; }
 .tlegend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; padding-top: 12px;
   border-top: 1px solid var(--line); font-size: calc(17px * var(--k)); }
 .tlg { border: 0; background: none; color: var(--ink); display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 2px; text-align: left; }
 .tlg:hover { text-decoration: underline; }
 .tlg i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
-.tlg.t-conjugaison i { background: #6b3fd4; } .tlg.t-declinaison i { background: #e8741c; }
-.tlg.t-concept i { background: #141414; } html.dark .tlg.t-concept i { background: #d6d6d6; }
 .tlg.on { text-decoration: underline; }
 /* ressources : le texte, à la largeur des fiches */
 .rtextw { position: relative; width: 67%; margin: 18px auto 0; }
@@ -840,3 +824,21 @@ html.dark mark.tm.t-conjugaison { background: rgba(164, 135, 240, .22); border-b
 .rtiles.ilater.shown { opacity: 1; }
 .rtiles h3 { margin: 0; font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase;
   color: var(--grey); }
+/* couleurs des types d'items : partout celles du graphique de Progression (TYPE_COLOR dans app.js) */
+:root { --c-conj: #6b3fd4; --c-decl: #e8741c; --c-concept: #00a888; --c-interr: #8a6d00; }
+.ptile.t-conjugaison, html.dark .ptile.t-conjugaison { background: var(--c-conj); }
+.ptile.t-declinaison, html.dark .ptile.t-declinaison { background: var(--c-decl); }
+.ptile.t-concept, html.dark .ptile.t-concept { background: var(--c-concept); }
+.ptile.t-interrogatif, html.dark .ptile.t-interrogatif { background: var(--c-interr); }
+.tchip.t-conjugaison, html.dark .tchip.t-conjugaison { background: rgba(107, 63, 212, .12); color: var(--c-conj); }
+.tchip.t-declinaison, html.dark .tchip.t-declinaison { background: rgba(232, 116, 28, .13); color: var(--c-decl); }
+.tchip.t-concept, html.dark .tchip.t-concept { background: rgba(0, 168, 136, .12); color: var(--c-concept); }
+.tchip.t-interrogatif, html.dark .tchip.t-interrogatif { background: rgba(138, 109, 0, .12); color: var(--c-interr); }
+mark.tm.t-conjugaison, html.dark mark.tm.t-conjugaison { background: rgba(107, 63, 212, .16);
+  border-bottom-color: var(--c-conj); }
+mark.tm.t-declinaison, html.dark mark.tm.t-declinaison { background: rgba(232, 116, 28, .17);
+  border-bottom-color: var(--c-decl); }
+mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .15);
+  border-bottom-color: var(--c-concept); }
+.tlg.t-conjugaison i { background: var(--c-conj); } .tlg.t-declinaison i { background: var(--c-decl); }
+.tlg.t-concept i, html.dark .tlg.t-concept i { background: var(--c-concept); }
