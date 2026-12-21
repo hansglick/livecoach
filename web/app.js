@@ -1239,8 +1239,8 @@ function phraseHtml(ph, k) {
 function textHtml(t, wait = false, seance = false) {
   CUR_TEXT = t;
   const its = [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
-  const legend = its.length && !seance ? `<div class="tlegend${wait ? " later" : ""}">${its.map(id => `<button type="button"
-    class="tlg t-${item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre
+  const legend = its.length && !seance ? `<div class="tlegend${wait ? " later" : ""}">${its.map(id => `<button
+    type="button" class="tlg t-${item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre
     || item(id).label).split(" — ")[0])}</button>`).join("")}</div>` : "";
   return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
