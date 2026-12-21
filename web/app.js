@@ -781,7 +781,7 @@ function rootBox(anim = false) {
   const o = SE.root;
   if (!o) return "";
   const r = o.r, ref = document.querySelector("#view .exo .sent, #view .exo .frs");
-  const size = ref ? parseFloat(getComputedStyle(ref).fontSize) * 0.375 : 19.5;
+  const size = ref ? parseFloat(getComputedStyle(ref).fontSize) * 0.5 : 26;  // description : +33 %
   const k = r.sens.indexOf(r.r), sens = k < 0 ? esc(r.sens)
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
   return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
