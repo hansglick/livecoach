@@ -138,6 +138,7 @@ document.addEventListener("click", e => {
 
 // ---------- navigation ----------
 function logout(silent) {
+  if (S.onSeance) seancePause();  // séance en cours : mise en pause avant que le jeton ne disparaisse
   if (!silent && S.token) api("/logout", {}).catch(() => {});
   S.token = null; S.me = null; localStorage.removeItem("prof-token");
   location.hash = "#/";
@@ -209,7 +210,7 @@ async function route() {
   clearInterval(S.timer); clearInterval(S.beat);
   // l'élève quitte l'écran de séance : le chronomètre s'arrête
   const pg = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
-  if (S.onSeance && pg !== "seance") seancePause();
+  if (S.onSeance && pg !== "seance") { seancePause(); SE.basket = false; SE.frozen = null; }
   S.onSeance = pg === "seance";
   $("drawer").hidden = true;
   const page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
@@ -276,6 +277,9 @@ function progressRing(v) {
     <circle cx="${hx}" cy="${hy}" r="5" class="head"/>` : ""}</svg>`;
 }
 // durée au format « 00:17 » (heures:minutes)
+// compte à rebours (temps restant de la séance en pause) : mm:ss, comme le minuteur de la séance
+const mmss = sec => `${String(Math.floor((sec || 0) / 60)).padStart(2, "0")}:${
+  String(Math.floor((sec || 0) % 60)).padStart(2, "0")}`;
 const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 async function renderMenu() {
@@ -313,7 +317,7 @@ async function renderMenu() {
       <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
       <a class="hico main" href="#/seance">${HOME_PLAY}<span>${S.me.active_session
         ? `<i class="hlive" aria-hidden="true"></i>Reprenez la séance!</span><span class="hdone">${
-        hhmm(S.me.active_seconds)}`
+        mmss(S.me.active_remaining)}`
         : "Votre professeur vous attend!"}</span></a>
       <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
     <div class="hfoot"><button class="hquit" id="hquit" type="button" title="Déconnexion"
@@ -346,7 +350,7 @@ function seancePause() {
     headers: {"Content-Type": "application/json", Authorization: "Bearer " + S.token}}).catch(() => {});
 }
 async function seanceBeat() {
-  if (!ticking() || !S.onSeance || document.hidden) return;
+  if (!ticking() || !S.onSeance || document.hidden || SE.basket) return;  // programme affiché : séance en pause
   try { const r = await api(`/session/${SE.s.id}/beat`, {});
     if (r.status === "main") { SE.t0 = Date.now(); SE.rem0 = r.remaining; } } catch (e) { /* signal suivant */ }
 }
@@ -356,10 +360,11 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => { if (S.onSeance) seancePause(); });
 // séance pas encore commencée (programme affiché) : le chrono ne tourne pas
-const remaining = () => SE.s && SE.s.begun === false ? SE.s.duration
+// programme des items affiché (SE.basket) : chrono en pause, figé à la valeur du moment de l'ouverture
+const remaining = () => SE.s && SE.s.begun === false ? SE.s.duration : SE.basket && SE.frozen != null ? SE.frozen
   : Math.max(0, SE.rem0 - (Date.now() - SE.t0) / 1000);
 function tick() {
-  if (!SE.s || SE.s.status !== "main" || !SE.s.begun) return;
+  if (!SE.s || SE.s.status !== "main" || !SE.s.begun || SE.basket) return;
   const r = remaining(), el = $("clock");
   if (el) { el.textContent = `${String(Math.floor(r / 60)).padStart(2, "0")}:${String(Math.floor(r % 60)).padStart(2,
     "0")}`;
@@ -456,12 +461,18 @@ function progGroups(g) {
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
     : `<p class="muted">Aucun item à travailler.</p>`;
 }
+// ouvrir le programme met la séance en pause (chrono figé) ; le refermer la reprend là où elle s'était arrêtée
+function basketToggle(s) {
+  if (!SE.basket) { SE.frozen = remaining(); SE.basket = true; seancePause(); }
+  else { SE.basket = false; SE.t0 = Date.now(); SE.rem0 = SE.frozen; SE.frozen = null; seanceBeat(); }
+  scrollTo(0, 0); drawMain(s);
+}
 function drawBasket(s, bar, wire) {
   $("view").innerHTML = `<div class="col">${bar}<div class="panel programme"><h2>Items à réviser</h2>
     ${progGroups(s.basket)}
     <div class="verdict"><button class="btn" id="unbasket" type="button">Retour à la séance</button></div></div></div>`;
   wire();
-  $("unbasket").onclick = () => { SE.basket = false; drawMain(s); };
+  $("unbasket").onclick = () => basketToggle(s);
 }
 
 // Programme présenté en début de séance : une rubrique par groupe (titres des fiches vidéos des items, avec la tuile
@@ -635,7 +646,9 @@ const instrHtml = (t, pron) => {
 // barre latérale de la séance (remplace la barre du haut) : fond noir, fixée à gauche, affichée ou masquée par la
 // languette en demi-lune. Séance (chrono, arrêt, score) | fiches, progression, professeur | déconnexion.
 const SM_ICON = {
-  basket: `<path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/><path d="M9 13v4M12 13v4M15 13v4"/>`,
+  // programme de la séance : presse-papiers (planchette à pince et lignes)
+  basket: `<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/>
+    <path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/>`,
   book: `<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>`,
   prog: `<path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/>`,
   prof: `<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M2 9l10-5 10 5"/>`,
@@ -658,12 +671,13 @@ function sideMenu(s, r) {
     <div class="smcap smtitle">Séance</div>
     <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
       String(Math.floor(r % 60)).padStart(2, "0")}</div>
-    <button class="smstop" id="stop" type="button" aria-label="Arrêter la séance" title="Arrêter la séance"><i>
-      </i></button>
+    <button class="smstop" id="stop" type="button" aria-label="Mettre la séance en pause"
+      title="Mettre la séance en pause"><i></i><i></i></button>
     <div class="smscore" title="Score de la séance"><b>${nb(s.score || 0)} / ${max}</b>
       <span>${pct === null ? "–" : `${pct} %`}</span></div>
     <button class="smico smbasket${SE.basket ? " on" : ""}" id="smbasket" type="button"
-      title="Items à réviser dans la séance">${smIcon("basket")}<b class="smbadge">${basketN(s)}</b></button>
+      title="Programme : items à réviser dans la séance">${smIcon("basket")}<b class="smbadge">${basketN(s)}</b>
+    </button>
     <hr class="smsep">
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
@@ -687,11 +701,12 @@ function drawMain(s) {
       s.pool.termine} terminé${s.pool.termine > 1 ? "s" : ""}` : ""}</section>${added}`;
   const wire = () => {
     // arrêt prématuré : la séance se clôt directement
-    $("stop").onclick = () => post("/end_main", {early: true});
+    // pause (la séance ne s'abandonne pas) : retour à l'accueil, qui propose de la reprendre
+    $("stop").onclick = () => { location.hash = "#/"; };
     $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
-    $("smbasket").onclick = () => { SE.basket = !SE.basket; scrollTo(0, 0); drawMain(s); };
+    $("smbasket").onclick = () => basketToggle(s);
     wireLook();
   };
   if (SE.basket) return drawBasket(s, bar, wire);

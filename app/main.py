@@ -113,7 +113,8 @@ def me(uid=Depends(user_id), c=Depends(conn)):
     done = max(0.0, prof.clock_now(a, t) - a["started_at"]) if a and a["begun"] else None
     live = done is not None and (a["status"] != "main" or done < a["duration"])
     return {"pseudo": r["pseudo"], "dev": DEV, "offset_days": r["clock_offset_days"], "now": t,
-            "active_session": a["id"] if live else None, "active_seconds": done if live else None}
+            "active_session": a["id"] if live else None, "active_seconds": done if live else None,
+            "active_remaining": max(0.0, a["duration"] - done) if live else None}
 
 
 @app.get("/api/course")
