@@ -8,7 +8,7 @@ import json
 import os
 import random
 
-from .course import CREATION, ELEM_ITEM, ELEMENTS, LI, ROOT, SENTENCES, sentence_items
+from .course import CREATION, ELEM_ITEM, ELEMENTS, ITEMS, LI, ROOT, SENTENCES, sentence_items
 
 PERS = [
     {"k": "je", "fr": "je", "he": "אני", "p": "je"}, {"k": "tu-m", "fr": "tu (masc.)", "he": "אתה", "p": "tu"},
@@ -284,8 +284,10 @@ def creation(sid, item, rng=random):
     # pas d'aide sous la contrainte de l'item pratiqué (elle en donnerait la réponse) ;
     # les items annexes gardent la leur.
     # Exception : une conjugaison pratiquée garde son aide, qui n'est que l'infinitif (la forme reste à trouver).
+    # t : type de la contrainte, pour la couleur de sa tuile (type de l'item pédagogique, sinon vocabulaire)
     ctr = [{"c": x["c"], "v": None if ELEM_ITEM.get(g["el"]) == item and etype(g["el"]) != "conjugaison"
-            else x.get("v")} for g, x in chosen]
+            else x.get("v"), "t": ITEMS[ELEM_ITEM[g["el"]]]["type"] if ELEM_ITEM.get(g["el"]) else "vocabulaire"}
+           for g, x in chosen]
     if sub == "jdr":
         return {**base, "title": "Expression libre guidée", "he": c["q"], "qfr": c["qfr"], "marks": [],
                 "instruction": "Réponds à la question en utilisant les mots ou concepts suivants :", "constraints": ctr,

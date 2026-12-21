@@ -723,7 +723,8 @@ function drawMain(s) {
   const hintAnim = SE.hintAnim === e.id;
   SE.hintAnim = null;
   const ctr = e.constraints ? `<ul class="ctr${intro ? " intro" : ""}${hintAnim ? " hintanim" : ""}">${
-    e.constraints.map((c, k) => `<li style="--i:${k}"><span class="ctile">${mixed(ctrShort(c.c))}</span>${c.v
+    e.constraints.map((c, k) => `<li style="--i:${k}"><span class="ctile${c.t ? ` t-${c.t}` : ""}">${
+      mixed(ctrShort(c.c))}</span>${c.v
     ? `<span class="var"><span class="vt">${mixed(ctrHe(c.v))}</span></span>` : ""}</li>`).join("")}</ul>` : "";
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
   // livre et ampoule en bas de la fenêtre, dans l'angle opposé au début de la phrase (hébreu : à gauche ; français ou

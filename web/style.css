@@ -826,7 +826,13 @@ mark.tm:hover { filter: brightness(.93); }
 .rtiles h3 { margin: 0; font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase;
   color: var(--grey); }
 /* couleurs des types d'items : partout celles du graphique de Progression (TYPE_COLOR dans app.js) */
-:root { --c-conj: #6b3fd4; --c-decl: #e8741c; --c-concept: #00a888; --c-interr: #8a6d00; }
+:root { --c-conj: #6b3fd4; --c-decl: #e8741c; --c-concept: #00a888; --c-interr: #8a6d00; --c-vocab: #2f7fd8; }
+/* contraintes des exercices de création : tuile colorée selon le type (vocabulaire en bleu) */
+.ctile.t-conjugaison { background: var(--c-conj); border-color: var(--c-conj); color: #fff; }
+.ctile.t-declinaison { background: var(--c-decl); border-color: var(--c-decl); color: #fff; }
+.ctile.t-concept { background: var(--c-concept); border-color: var(--c-concept); color: #fff; }
+.ctile.t-interrogatif { background: var(--c-interr); border-color: var(--c-interr); color: #fff; }
+.ctile.t-vocabulaire { background: var(--c-vocab); border-color: var(--c-vocab); color: #fff; }
 .ptile.t-conjugaison, html.dark .ptile.t-conjugaison { background: var(--c-conj); }
 .ptile.t-declinaison, html.dark .ptile.t-declinaison { background: var(--c-decl); }
 .ptile.t-concept, html.dark .ptile.t-concept { background: var(--c-concept); }
