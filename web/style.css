@@ -666,7 +666,9 @@ html:has(.smenu.open) { overflow-x: hidden; }
   color: var(--grey); padding: 4px 8px; cursor: pointer; }
 .rclose:hover { color: var(--ink); }
 .rtitle { text-align: center; font-weight: 700; font-size: 36px; line-height: 1.2; margin: 0 36px; }
-.rlemma { text-align: center; color: var(--grey); font-size: 24px; margin: 4px 36px 18px; }
+.rlemma { text-align: left; font-size: 24px; margin: 0 36px 14px 0; }  /* mot de base, en haut à gauche */
+.rlemma b { color: var(--ink); } .rlemma i { color: var(--grey); font-size: 17px; }
+.rtitle + .rsens { margin-top: 18px; }
 .rsens { line-height: 1.45; margin: 0; color: #333; text-align: justify; hyphens: auto; }
 .rootbox hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 .rwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }

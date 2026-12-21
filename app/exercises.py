@@ -94,6 +94,20 @@ def ranges(s, refs):
 # racines référencées (hebrew-app) des mots de vocabulaire et des verbes du cours : data/roots.json (scripts/roots.py)
 _ROOTS = os.path.join(ROOT, "data", "roots.json")
 ROOTS = json.load(open(_ROOTS, encoding="utf-8")) if os.path.exists(_ROOTS) else {"mot": {}, "verbe": {}}
+# nature, genre et observation des mots du vocabulaire rattachés à une racine (scripts/word_gender*.py)
+_GENDER = os.path.join(ROOT, "data", "word_gender.json")
+GENDER = json.load(open(_GENDER, encoding="utf-8")) if os.path.exists(_GENDER) else {}
+GENRE_TXT = {"masculin": "masculin", "féminin": "féminin", "les deux": "masculin et féminin"}
+
+
+def lemma_info(kind, lemma):
+    """Parenthèse affichée après le mot de base dans la fiche racine : « nom, masculin, féminin : … »."""
+    if kind != "mot":
+        return "verbe"
+    g = GENDER.get(lemma)
+    if not g:
+        return ""
+    return ", ".join(x for x in (g["nature"], GENRE_TXT.get(g["genre"], ""), g["observation"]) if x)
 ROOT_ROLE = {"mot": "forme", "verbe": "verbe", "conjugaison": "verbe"}
 
 
@@ -118,7 +132,7 @@ def root_ends(sid):
             i = r if isinstance(r, int) else r[0]
             if i < len(off) and off[i] >= 0 and off[i] not in out:
                 out[off[i]] = {"s": off[i], "e": off[i] + len(s["tok"][i]), "w": s["tok"][i], "l": lemma, "r": root,
-                               **info}
+                               "li": lemma_info(kind, lemma), **info}
     return [out[k] for k in sorted(out)]
 
 

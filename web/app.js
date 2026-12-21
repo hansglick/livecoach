@@ -786,7 +786,8 @@ function rootBox(anim = false) {
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
   return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
     <button class="rclose" id="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
-    <div class="rtitle he" dir="rtl">${esc(r.r)}</div><div class="rlemma he" dir="rtl">${esc(r.l)}</div>
+    <div class="rlemma"><b class="he" dir="rtl">${esc(r.l)}</b>${r.li ? ` <i>(${esc(r.li)})</i>` : ""}</div>
+    <div class="rtitle he" dir="rtl">${esc(r.r)}</div>
     <p class="rsens" style="font-size:${size}px">${sens}</p><hr>
     <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
       <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>

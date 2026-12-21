@@ -1,0 +1,5872 @@
+{
+ "עברית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom de la langue est féminin en hébreu.",
+  "sur": true
+ },
+ "תלמיד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תלמידים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תלמידה",
+  "remarque": "",
+  "sur": true
+ },
+ "כיתה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כיתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מכתב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מכתבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ספר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ספרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עיתון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עיתונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בית": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בתים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est irrégulier.",
+  "sur": true
+ },
+ "גדול": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "גדולים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "גדולה",
+  "remarque": "",
+  "sur": true
+ },
+ "יפה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "יפים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "יפה",
+  "remarque": "Sans voyelles, le masculin et le féminin s'écrivent de la même façon, mais se prononcent différemment.",
+  "sur": true
+ },
+ "מטוס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מטוסים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עיר": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ערים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom est féminin malgré son pluriel en ים et l'absence de terminaison féminine au singulier.",
+  "sur": true
+ },
+ "רכבת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רכבות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שלום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « paix », c'est un nom masculin ; dans l'exemple, il sert de salutation.",
+  "sur": true
+ },
+ "אוטובוס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אוטובוסים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אולפן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אולפנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "גינה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "גינות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "דירה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דירות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חלון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חלונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "טלוויזיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "טלוויזיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel s'emploie notamment pour désigner plusieurs téléviseurs.",
+  "sur": true
+ },
+ "כיסא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כיסאות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "מוסיקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מוסיקות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel, peu courant, désigne différents types de musique ; la graphie moderne recommandée est מוזיקה.",
+  "sur": true
+ },
+ "מיטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מיטות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מכונית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מכוניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קטן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קטנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קטנה",
+  "remarque": "",
+  "sur": true
+ },
+ "שבת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שבתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom est féminin dans l'usage courant de l'hébreu moderne.",
+  "sur": true
+ },
+ "שולחן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שולחנות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "בוקר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בקרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חבר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חברים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חברה",
+  "remarque": "",
+  "sur": true
+ },
+ "טוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "טובים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "טובה",
+  "remarque": "Comme adverbe au sens de « bien », il est invariable.",
+  "sur": true
+ },
+ "מסעדה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מסעדות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סרט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סרטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עוגה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עוגות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ערב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ערבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פרי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פירות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "צהריים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צהריים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Forme de duel employée uniquement au masculin pluriel.",
+  "sur": true
+ },
+ "קולנוע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בתי קולנוע",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Pour désigner plusieurs salles de cinéma, on emploie couramment בתי קולנוע.",
+  "sur": true
+ },
+ "קפה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le café en tant que boisson est généralement indénombrable.",
+  "sur": true
+ },
+ "דבר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דברים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "זמן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "זמנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חנות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חנויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מורה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מורה",
+  "remarque": "Sans voyelles, le masculin et le féminin s’écrivent de la même façon, mais se prononcent respectivement moré et mora.",
+  "sur": true
+ },
+ "סבלנות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רעש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רעשים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שיעור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שיעורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חודש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חודשים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "טעים": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "טעימים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "טעימה",
+  "remarque": "",
+  "sur": true
+ },
+ "יום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ימים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est irrégulier.",
+  "sur": true
+ },
+ "עייף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עייפים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עייפה",
+  "remarque": "",
+  "sur": true
+ },
+ "צמא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צמאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צמאה",
+  "remarque": "",
+  "sur": true
+ },
+ "רעב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רעבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רעבה",
+  "remarque": "",
+  "sur": true
+ },
+ "חדר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חדרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חדש": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חדשים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חדשה",
+  "remarque": "",
+  "sur": true
+ },
+ "חופשה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חופשות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le singulier hébreu peut se traduire par « les vacances » en français.",
+  "sur": true
+ },
+ "חמוד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חמודים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חמודה",
+  "remarque": "",
+  "sur": true
+ },
+ "ילד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ילדים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ילדה",
+  "remarque": "",
+  "sur": true
+ },
+ "מיוחד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מיוחדים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מיוחדת",
+  "remarque": "",
+  "sur": true
+ },
+ "מעניין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעניינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מעניינת",
+  "remarque": "",
+  "sur": true
+ },
+ "משפחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "משפחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נשוי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נשואים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נשואה",
+  "remarque": "Le féminin et le pluriel présentent une modification du radical.",
+  "sur": true
+ },
+ "עבודה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עבודות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רווק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רווקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רווקה",
+  "remarque": "Peut aussi s’employer comme adjectif.",
+  "sur": true
+ },
+ "רופא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רופאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רופאה",
+  "remarque": "",
+  "sur": true
+ },
+ "רחוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רחוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רחוקה",
+  "remarque": "Malgré la traduction française « loin », il s’agit ici d’un adjectif.",
+  "sur": true
+ },
+ "רכב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רכבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel רכבים est courant ; la langue soignée privilégie כלי רכב.",
+  "sur": true
+ },
+ "ארוחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ארוחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בשר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בשרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne notamment différentes sortes de viande.",
+  "sur": true
+ },
+ "דג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דגים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "דגה",
+  "remarque": "Le féminin désigne un poisson femelle ; דגה peut aussi désigner collectivement les poissons.",
+  "sur": true
+ },
+ "חם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חמים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חמה",
+  "remarque": "",
+  "sur": true
+ },
+ "ירק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ירקות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "משקה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משקאות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "קר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קרה",
+  "remarque": "",
+  "sur": true
+ },
+ "בן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "בת",
+  "remarque": "Le féminin est irrégulier ; dans cet exemple, בן signifie « fils ».",
+  "sur": true
+ },
+ "בת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בנות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est irrégulier.",
+  "sur": true
+ },
+ "חולה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חולים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חולה",
+  "remarque": "Sans voyelles, le masculin et le féminin s’écrivent de la même façon, mais se prononcent respectivement « holé » et « hola ».",
+  "sur": true
+ },
+ "אדמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אדמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne notamment des terres ou des terrains.",
+  "sur": true
+ },
+ "מוכר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מוכרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מוכרת",
+  "remarque": "",
+  "sur": true
+ },
+ "מזומן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזומנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans l’expression במזומן (« en espèces »), le nom est au singulier ; מזומנים désigne l’argent liquide.",
+  "sur": true
+ },
+ "מלפפון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מלפפונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סבא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "סבתא",
+  "remarque": "Le pluriel usuel סבים peut aussi désigner les grands-parents.",
+  "sur": true
+ },
+ "סבתא": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "סבתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עגבניה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עגבניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קנייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au pluriel, קניות signifie notamment « les courses ».",
+  "sur": true
+ },
+ "שוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שווקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שיח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שיחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "L’exemple ne contient pas le mot שיח (« buisson »), mais l’abréviation ש״ח (« nouveau shekel »).",
+  "sur": true
+ },
+ "שקל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שקלים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מספר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מספרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שתיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שתיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est peu courant et peut désigner plusieurs consommations ; pour « boissons », on emploie généralement משקאות.",
+  "sur": false
+ },
+ "ישראלי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ישראלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ישראלית",
+  "remarque": "Peut également s’employer comme nom de nationalité.",
+  "sur": true
+ },
+ "מדינה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מדינות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ארץ": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ארצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Féminin malgré l’absence de terminaison féminine au singulier.",
+  "sur": true
+ },
+ "ביקור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ביקורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "דוד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דודים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "דודה",
+  "remarque": "Le pluriel masculin peut désigner ensemble les oncles et les tantes.",
+  "sur": true
+ },
+ "דודה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דודות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "הורה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "הורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "הורה",
+  "remarque": "Le féminin se prononce « hora » au lieu de « horé », mais s'écrit de la même façon sans voyelles. Il est peu courant.",
+  "sur": false
+ },
+ "חום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce mot signifie aussi bien « chaleur » que « fièvre » ; dans l'exemple, il désigne la chaleur.",
+  "sur": true
+ },
+ "חוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חופים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ימים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel se prononce « yamim », comme celui du mot « jour ».",
+  "sur": true
+ },
+ "לחות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מקום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מקומות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Masculin malgré son pluriel en ‎־ות.",
+  "sur": true
+ },
+ "פעם": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פעמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Féminin malgré son pluriel en ‎־ים. Pour « deux fois », on emploie le duel פעמיים.",
+  "sur": true
+ },
+ "קיץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קיצים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קשה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קשים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קשה",
+  "remarque": "Le masculin se prononce « kaché » et le féminin « kacha » ; ils s'écrivent de la même façon sans voyelles.",
+  "sur": true
+ },
+ "רגיל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רגילים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רגילה",
+  "remarque": "",
+  "sur": true
+ },
+ "שנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Féminin malgré son pluriel en ‎־ים. La forme שנות s'emploie à l'état construit.",
+  "sur": true
+ },
+ "ברכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ברכות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "גן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "יד": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ידיים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom féminin dont le pluriel usuel a la forme du duel.",
+  "sur": true
+ },
+ "כנסת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כנסות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le mot signifie « assemblée » dans בית הכנסת. Comme nom propre, il désigne le Parlement israélien ; le pluriel peut désigner ses législatures successives.",
+  "sur": true
+ },
+ "מזון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Masculin malgré son pluriel en ‎־ות. Le pluriel peut aussi désigner une pension alimentaire.",
+  "sur": true
+ },
+ "עצמאות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ריבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ריבות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne notamment des doctrines ou des théories. Dans l'exemple, le mot désigne la Torah.",
+  "sur": true
+ },
+ "חביתה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חביתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "לחם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "לחמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel s'emploie notamment pour différentes sortes de pain.",
+  "sur": true
+ },
+ "מיץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מיצים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מנהל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מנהלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מנהלת",
+  "remarque": "",
+  "sur": true
+ },
+ "משרד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משרדים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נהג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "נהגים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נהגת",
+  "remarque": "",
+  "sur": true
+ },
+ "פגישה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פגישות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פרוסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פרוסות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שזיף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שזיפים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שיר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שירים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תפוז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תפוזים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אחרון": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אחרונים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אחרונה",
+  "remarque": "",
+  "sur": true
+ },
+ "שינוי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שינויים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le mot ne figure pas dans la phrase d’exemple.",
+  "sur": true
+ },
+ "אתר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אתרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בניין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בניינים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "גבוה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "גבוהים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "גבוהה",
+  "remarque": "",
+  "sur": true
+ },
+ "מלון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מלונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en -ot.",
+  "sur": true
+ },
+ "קומה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קומות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שבוע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שבועות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en -ot.",
+  "sur": true
+ },
+ "שעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שעות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אורז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom de matière, normalement employé au singulier.",
+  "sur": true
+ },
+ "אינטרנט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בגד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בגדים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חיים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חיים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « vie », ce nom est toujours au masculin pluriel.",
+  "sur": true
+ },
+ "חלצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חולצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חצאית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חצאיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מידה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מידות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מכנסיים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מכנסיים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom de forme duelle commande un accord au masculin pluriel, même pour un seul pantalon.",
+  "sur": true
+ },
+ "נעל": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נעליים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom féminin sans terminaison féminine caractéristique, avec un pluriel de forme duelle.",
+  "sur": true
+ },
+ "עוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עופות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne des volailles ou des oiseaux ; la viande se dit généralement au singulier.",
+  "sur": true
+ },
+ "צבע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צבעים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קניון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קניונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שירותים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שירותים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « toilettes », ce nom s’emploie uniquement au pluriel ; le singulier signifie « service ».",
+  "sur": true
+ },
+ "שמחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שמחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne notamment des réjouissances ou des événements heureux.",
+  "sur": true
+ },
+ "שמלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שמלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תיאבון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans son sens alimentaire courant, ce nom s’emploie au singulier.",
+  "sur": true
+ },
+ "אח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אחות",
+  "remarque": "Le pluriel masculin peut désigner des frères ou une fratrie mixte.",
+  "sur": true
+ },
+ "אחות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אחיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est irrégulier.",
+  "sur": true
+ },
+ "אנגלי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אנגלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אנגלית",
+  "remarque": "Pour désigner une femme anglaise, on emploie aussi le nom אנגלייה.",
+  "sur": true
+ },
+ "חברה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חברות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "La forme vocalisée signifie « société », mais dans l’exemple, חברה signifie « amie » et se prononce autrement.",
+  "sur": true
+ },
+ "צהרים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צוהריים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom de forme duelle s’accorde au masculin pluriel.",
+  "sur": true
+ },
+ "ורוד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ורודים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ורודה",
+  "remarque": "",
+  "sur": true
+ },
+ "ירוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ירוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ירוקה",
+  "remarque": "",
+  "sur": true
+ },
+ "כחול": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כחולים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "כחולה",
+  "remarque": "",
+  "sur": true
+ },
+ "כתום": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כתומים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "כתומה",
+  "remarque": "",
+  "sur": true
+ },
+ "מצין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מצוינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מצוינת",
+  "remarque": "Dans l’exemple, l’adjectif est employé comme exclamation.",
+  "sur": true
+ },
+ "מרוצה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מרוצים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מרוצה",
+  "remarque": "Sans voyelles, le masculin et le féminin singuliers s’écrivent de la même façon, mais se prononcent différemment.",
+  "sur": true
+ },
+ "מתנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מתנות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נורא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נוראים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נוראה",
+  "remarque": "",
+  "sur": true
+ },
+ "סגול": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "סגולים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "סגולה",
+  "remarque": "",
+  "sur": true
+ },
+ "פנים": {
+  "nature": "nom",
+  "genre": "les deux",
+  "pluriel": "פנים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Même pour un seul visage, ce nom s’emploie au pluriel et admet les deux genres.",
+  "sur": true
+ },
+ "צהוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צהובים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צהובה",
+  "remarque": "",
+  "sur": true
+ },
+ "קופה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קופות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שחור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שחורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שחורה",
+  "remarque": "",
+  "sur": true
+ },
+ "אדום": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אדומים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אדומה",
+  "remarque": "",
+  "sur": true
+ },
+ "נחמד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נחמדים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נחמדה",
+  "remarque": "",
+  "sur": true
+ },
+ "הפסקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הפסקות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סיפור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיפורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שמח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שמחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שמחה",
+  "remarque": "",
+  "sur": true
+ },
+ "עולם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עולמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel se termine en ות, mais le nom reste masculin.",
+  "sur": true
+ },
+ "קרוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קרובים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קרובה",
+  "remarque": "",
+  "sur": true
+ },
+ "תושב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תושבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תושבת",
+  "remarque": "",
+  "sur": true
+ },
+ "מים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מים",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Contrairement au français, ce nom s’accorde toujours au masculin pluriel.",
+  "sur": true
+ },
+ "אוכל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « nourriture », ce nom est normalement indénombrable.",
+  "sur": true
+ },
+ "איטלקי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "איטלקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "איטלקית",
+  "remarque": "",
+  "sur": true
+ },
+ "איש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אנשים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אישה",
+  "remarque": "Le pluriel irrégulier אנשים signifie « hommes » ou « personnes » selon le contexte.",
+  "sur": true
+ },
+ "בקבוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בקבוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "דקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דקות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "יין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "יינות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en -ות.",
+  "sur": true
+ },
+ "מלצר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מלצרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מלצרית",
+  "remarque": "",
+  "sur": true
+ },
+ "מלצרית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מלצריות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מנות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מרק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עיקרי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עיקריים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עיקרית",
+  "remarque": "",
+  "sur": true
+ },
+ "קישוא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קישואים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קציצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קציצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תפריט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תפריטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ארוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ארוכים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ארוכה",
+  "remarque": "",
+  "sur": true
+ },
+ "חיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom grammaticalement féminin, même lorsqu’il désigne un animal mâle.",
+  "sur": true
+ },
+ "חתול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חתולים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חתולה",
+  "remarque": "",
+  "sur": true
+ },
+ "טיסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "טיסות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כדאי": {
+  "nature": "autre",
+  "genre": "aucun",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans cette construction impersonnelle, כדאי est invariable.",
+  "sur": true
+ },
+ "כוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כוחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en -ות.",
+  "sur": true
+ },
+ "כלב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כלבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "כלבה",
+  "remarque": "",
+  "sur": true
+ },
+ "מלוכלך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מלוכלכים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מלוכלכת",
+  "remarque": "",
+  "sur": true
+ },
+ "נקי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נקיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נקייה",
+  "remarque": "",
+  "sur": true
+ },
+ "קפוצ'ינו": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom de boisson s’emploie généralement sans marque de pluriel.",
+  "sur": false
+ },
+ "תה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Pour désigner plusieurs thés, on parle généralement de tasses ou de variétés de thé.",
+  "sur": true
+ },
+ "תיאטרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תיאטראות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel תיאטרונים est également employé.",
+  "sur": true
+ },
+ "מבחן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מבחנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נוח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נוחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נוחה",
+  "remarque": "",
+  "sur": true
+ },
+ "מחברת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מחברות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ספגטי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "En hébreu, ספגטי est généralement traité comme un nom collectif masculin singulier.",
+  "sur": true
+ },
+ "פיצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פיצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רוטב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רטבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מונית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מוניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נסיעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נסיעות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עסוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עסוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עסוקה",
+  "remarque": "",
+  "sur": true
+ },
+ "אורח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אורחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אורחת",
+  "remarque": "",
+  "sur": true
+ },
+ "אחר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אחרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אחרת",
+  "remarque": "",
+  "sur": true
+ },
+ "הזמנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הזמנות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מלא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מלאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מלאה",
+  "remarque": "",
+  "sur": true
+ },
+ "מפתח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מפתחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "פנוי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פנויים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "פנויה",
+  "remarque": "",
+  "sur": true
+ },
+ "פקיד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פקידים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "פקידה",
+  "remarque": "",
+  "sur": true
+ },
+ "קבלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קבלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est rare au sens de réception d'hôtel et désigne le plus souvent des reçus.",
+  "sur": true
+ },
+ "שם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "תפוס": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "תפוסים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תפוסה",
+  "remarque": "",
+  "sur": true
+ },
+ "הזדמנות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הזדמנויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חשוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חשובים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חשובה",
+  "remarque": "",
+  "sur": true
+ },
+ "כתוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כתובים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "כתובה",
+  "remarque": "",
+  "sur": true
+ },
+ "סגור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "סגורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "סגורה",
+  "remarque": "",
+  "sur": true
+ },
+ "פתוח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פתוחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "פתוחה",
+  "remarque": "",
+  "sur": true
+ },
+ "שכור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שכורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שכורה",
+  "remarque": "",
+  "sur": true
+ },
+ "דלת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דלתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כולם": {
+  "nature": "autre",
+  "genre": "masculin",
+  "pluriel": "כולם",
+  "only_pluriel": true,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Pronom masculin pluriel dont la forme féminine plurielle est כולן.",
+  "sur": true
+ },
+ "תינוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תינוקות",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תינוקת",
+  "remarque": "Le pluriel תינוקות est commun au masculin et au féminin.",
+  "sur": true
+ },
+ "זיכרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "זיכרונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "טיול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "טיולים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מזכרת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מזכרות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נעים": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נעימים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נעימה",
+  "remarque": "",
+  "sur": true
+ },
+ "ריח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ריחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "ארון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ארונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "וילון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "וילונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "ישן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ישנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ישנה",
+  "remarque": "",
+  "sur": true
+ },
+ "כוס": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כוסות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom féminin malgré l'absence de terminaison féminine au singulier.",
+  "sur": true
+ },
+ "כיף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom familier généralement indénombrable au sens de plaisir.",
+  "sur": true
+ },
+ "כף": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כפות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom féminin malgré l'absence de terminaison féminine au singulier.",
+  "sur": true
+ },
+ "כפית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כפיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מזלג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזלגות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "מחבת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מחבתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מטבח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מטבחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סיר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סירים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סלון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סלונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ספה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ספות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "צלחת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "צלחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קלה",
+  "remarque": "",
+  "sur": true
+ },
+ "רהיט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רהיטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שטיח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שטיחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "התחלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התחלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כלי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כלים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au pluriel, ce mot désigne notamment la vaisselle.",
+  "sur": true
+ },
+ "נמוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נמוכים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נמוכה",
+  "remarque": "",
+  "sur": true
+ },
+ "גשם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גשמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כסף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כספים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne notamment des fonds ou des sommes d’argent.",
+  "sur": true
+ },
+ "מדהים": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מדהימים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מדהימה",
+  "remarque": "",
+  "sur": true
+ },
+ "מועדון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מועדונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ענן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עננים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קצר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קצרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קצרה",
+  "remarque": "",
+  "sur": true
+ },
+ "יקר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "יקרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "יקרה",
+  "remarque": "",
+  "sur": true
+ },
+ "מודעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מודעות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מחיר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מחירים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מעוניין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעוניינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מעוניינת",
+  "remarque": "",
+  "sur": true
+ },
+ "חלום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חלומות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "היסטוריה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "היסטוריות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel s’emploie notamment pour désigner les histoires respectives de plusieurs peuples ou sociétés.",
+  "sur": true
+ },
+ "יהודי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "יהודים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "יהודייה",
+  "remarque": "Adjectif dans cet exemple, ce mot peut aussi être un nom ; le féminin adjectival est יהודית.",
+  "sur": false
+ },
+ "עלייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עליות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "צבר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צברים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צברית",
+  "remarque": "Le féminin désigne une femme née en Israël.",
+  "sur": true
+ },
+ "חשבון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חשבונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "לקוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "לקוחות",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "לקוחה",
+  "remarque": "Le pluriel לקוחות est commun au masculin et au féminin.",
+  "sur": true
+ },
+ "מבושל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מבושלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מבושלת",
+  "remarque": "",
+  "sur": true
+ },
+ "סלט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סלטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פסטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פסטות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Contrairement au français, le nom s’emploie généralement au singulier ; le pluriel désigne notamment différentes sortes de pâtes.",
+  "sur": true
+ },
+ "שיער": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom collectif singulier masculin ; pour compter les cheveux individuellement, on emploie שערה, au pluriel שערות.",
+  "sur": true
+ },
+ "גוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גופים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מזכירה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מזכירות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans l’exemple, le mot signifie « secrétaire » ; un répondeur téléphonique se dit מזכירה אלקטרונית.",
+  "sur": true
+ },
+ "מעולה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעולים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מעולה",
+  "remarque": "Le masculin et le féminin ont la même graphie sans voyelles, mais leur prononciation diffère.",
+  "sur": true
+ },
+ "מרשם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרשמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שפעת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom de maladie s’emploie normalement au singulier.",
+  "sur": true
+ },
+ "תור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תרופה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תרופות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רעיון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רעיונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "זהיר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "זהירים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "זהירה",
+  "remarque": "",
+  "sur": true
+ },
+ "חניון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חניונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חנייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כביש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כבישים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נהיגה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נהיגות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens général de la conduite automobile, le singulier est habituel ; le pluriel désigne des épisodes de conduite distincts.",
+  "sur": true
+ },
+ "עצמאי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עצמאיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עצמאית",
+  "remarque": "Le pluriel de l’adjectif est עצמאיים ; le nom désignant des travailleurs indépendants a pour pluriel עצמאים.",
+  "sur": true
+ },
+ "פקק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פקקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פשוט": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פשוטים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "פשוטה",
+  "remarque": "",
+  "sur": true
+ },
+ "חשק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חשקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עיקר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עיקרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans l’expression העיקר ש, le nom signifie « l’essentiel » ; au pluriel, il désigne notamment des principes fondamentaux.",
+  "sur": true
+ },
+ "עירייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עיריות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קליטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קליטות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de réception du réseau téléphonique, le singulier est habituel ; le pluriel est surtout employé dans d’autres sens.",
+  "sur": true
+ },
+ "שירות": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שירותים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom est masculin malgré sa terminaison en ות ; son pluriel signifie aussi « toilettes » selon le contexte.",
+  "sur": true
+ },
+ "תשובה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תשובות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בדיקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בדיקות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בעיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בעיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "לחוץ": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "לחוצים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "לחוצה",
+  "remarque": "",
+  "sur": true
+ },
+ "מוכן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוכנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מוכנה",
+  "remarque": "",
+  "sur": true
+ },
+ "מזל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Masculin malgré son pluriel en ות, qui désigne notamment les signes du zodiaque.",
+  "sur": true
+ },
+ "מנעולן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מנעולנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מנעולנית",
+  "remarque": "",
+  "sur": true
+ },
+ "נוסף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נוספים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נוספת",
+  "remarque": "",
+  "sur": true
+ },
+ "פתרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פתרונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "רגוע": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רגועים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רגועה",
+  "remarque": "",
+  "sur": true
+ },
+ "שכן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שכנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שכנה",
+  "remarque": "",
+  "sur": true
+ },
+ "תיק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תיקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מקרר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מקררים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עזרה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens d’aide ou d’assistance, ce nom s’emploie normalement au singulier.",
+  "sur": true
+ },
+ "ריק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ריקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ריקה",
+  "remarque": "",
+  "sur": true
+ },
+ "שטות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שטויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מצרך": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מצרכים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "צפוף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צפופים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צפופה",
+  "remarque": "",
+  "sur": true
+ },
+ "רצפה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רצפות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תיקון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תיקונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "הר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "הרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בנקאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בנקאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "בנקאית",
+  "remarque": "",
+  "sur": true
+ },
+ "דלפק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דלפקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מבולבל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מבולבלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מבולבלת",
+  "remarque": "",
+  "sur": true
+ },
+ "גודל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גדלים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "דרכון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דרכונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "הלוואה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הלוואות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "טבע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de milieu naturel, ce nom s’emploie au singulier.",
+  "sur": true
+ },
+ "יתרה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "יתרות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כספומט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כספומטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עמלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עמלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ריבית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ריביות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תלוי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "תלויים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תלויה",
+  "remarque": "L’adjectif s’accorde avec le sujet et se construit avec la préposition ב.",
+  "sur": true
+ },
+ "תנועה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תנועות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "הנחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הנחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "זוג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "זוגות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom est masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "מבצע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מבצעים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מעיל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מעילים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עניבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עניבות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קונה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קונים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קונה",
+  "remarque": "Sans voyelles, les deux genres s’écrivent de la même façon, mais se prononcent différemment : koné au masculin et kona au féminin.",
+  "sur": true
+ },
+ "מראה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מראות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « miroir », le nom est féminin ; au sens d’« aspect », son homographe est masculin.",
+  "sur": true
+ },
+ "בחור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בחורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "בחורה",
+  "remarque": "",
+  "sur": true
+ },
+ "בלונדיני": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "בלונדיניים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "בלונדינית",
+  "remarque": "",
+  "sur": true
+ },
+ "חלק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חלקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חלקה",
+  "remarque": "",
+  "sur": true
+ },
+ "מסיבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מסיבות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "משקל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משקלים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מתולתל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מתולתלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מתולתלת",
+  "remarque": "",
+  "sur": true
+ },
+ "עניין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עניינים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רזה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רזים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רזה",
+  "remarque": "Sans voyelles, les deux genres s’écrivent de la même façon, mais se prononcent différemment : razé au masculin et raza au féminin.",
+  "sur": true
+ },
+ "תזונאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תזונאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תזונאית",
+  "remarque": "",
+  "sur": true
+ },
+ "צד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צדדים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel présente un redoublement de la dernière consonne.",
+  "sur": true
+ },
+ "אור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom est masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "דרך": {
+  "nature": "nom",
+  "genre": "les deux",
+  "pluriel": "דרכים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Les deux genres sont admis, mais le féminin est nettement plus courant en hébreu moderne.",
+  "sur": true
+ },
+ "יציאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "יציאות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כניסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כניסות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כתובת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כתובות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מדויק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מדויקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מדויקת",
+  "remarque": "",
+  "sur": true
+ },
+ "מפה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מפות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פנייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רמזור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רמזורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שלט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שלטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שקט": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שקטים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שקטה",
+  "remarque": "",
+  "sur": true
+ },
+ "תמרור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תמרורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קו": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קווים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כיוון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כיוונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אחיין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אחיינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אחיינית",
+  "remarque": "",
+  "sur": true
+ },
+ "אחיינית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אחייניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "גיסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "גיסות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חמות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חמיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Malgré sa terminaison en ות, חמות est un singulier féminin dont le pluriel est irrégulier.",
+  "sur": false
+ },
+ "חתונה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חתונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce mot signifie aussi « mariée ».",
+  "sur": true
+ },
+ "נפלא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נפלאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נפלאה",
+  "remarque": "",
+  "sur": true
+ },
+ "הנאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הנאות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מעייף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעייפים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מעייפת",
+  "remarque": "",
+  "sur": true
+ },
+ "מקלחת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מקלחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סחוט": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "סחוטים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "סחוטה",
+  "remarque": "",
+  "sur": true
+ },
+ "הודעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הודעות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בלגן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בלגנים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est employé dans le registre familier.",
+  "sur": true
+ },
+ "חסר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חסרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חסרה",
+  "remarque": "",
+  "sur": true
+ },
+ "מושג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מושגים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קולגה": {
+  "nature": "nom",
+  "genre": "les deux",
+  "pluriel": "קולגות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "La même forme désigne un homme ou une femme, au singulier comme au pluriel.",
+  "sur": true
+ },
+ "כבאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כבאים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "כבאית",
+  "remarque": "Le féminin כבאית désigne aussi un camion de pompiers.",
+  "sur": true
+ },
+ "כבאית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כבאיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans cet exemple, le mot désigne le véhicule et non une femme pompier.",
+  "sur": true
+ },
+ "שריפה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שרפות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "On rencontre également la graphie שריפות.",
+  "sur": true
+ },
+ "הרשמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הרשמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חוג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חוגים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כלי נגינה": {
+  "nature": "autre",
+  "genre": "masculin",
+  "pluriel": "כלי נגינה",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce groupe nominal masculin s'écrit de la même façon au singulier et au pluriel sans voyelles, mais la prononciation du premier mot change.",
+  "sur": true
+ },
+ "מטורף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מטורפים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מטורפת",
+  "remarque": "",
+  "sur": true
+ },
+ "נהדר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נהדרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נהדרת",
+  "remarque": "",
+  "sur": true
+ },
+ "עמוס": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עמוסים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עמוסה",
+  "remarque": "",
+  "sur": true
+ },
+ "עצב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עצבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פסנתר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פסנתרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תופים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au pluriel, ce mot peut désigner la batterie comme instrument de musique.",
+  "sur": true
+ },
+ "בלתי אפשרי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "בלתי אפשריים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "בלתי אפשרית",
+  "remarque": "Seul le second élément de cette locution adjectivale s’accorde.",
+  "sur": true
+ },
+ "קיצי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קיציים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קיצית",
+  "remarque": "",
+  "sur": true
+ },
+ "ארנק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ארנקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ביטחוני": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ביטחוניים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ביטחונית",
+  "remarque": "",
+  "sur": true
+ },
+ "יעד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "יעדים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מושב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מושבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עיכוב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עיכובים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שער": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שערים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עקשן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עקשנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עקשנית",
+  "remarque": "",
+  "sur": true
+ },
+ "תרבות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תרבויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חומר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חומרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans l’exemple, le singulier désigne la matière à réviser.",
+  "sur": true
+ },
+ "מרכז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרכזים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "L’exemple emploie l’adjectif dérivé au féminin, et non le nom lui-même.",
+  "sur": true
+ },
+ "בית מרקחת": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בתי מרקחת",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Dans ce nom composé, seul le premier élément prend la marque du pluriel et détermine le genre.",
+  "sur": true
+ },
+ "כאב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כאבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מרפאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מרפאות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רפואה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רפואות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne surtout des remèdes ; dans l’exemple, le singulier signifie « guérison ».",
+  "sur": true
+ },
+ "שלם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שלמים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שלמה",
+  "remarque": "",
+  "sur": true
+ },
+ "טעות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "טעויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "לחץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "לחצים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בשורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בשורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ייצוגי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ייצוגיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ייצוגית",
+  "remarque": "",
+  "sur": true
+ },
+ "משכורת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "משכורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סגנון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סגנונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom reste masculin malgré sa terminaison au pluriel habituellement féminine.",
+  "sur": true
+ },
+ "פרט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פרטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au pluriel, ce mot peut notamment désigner les coordonnées d’une personne.",
+  "sur": true
+ },
+ "קשר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קשרים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au pluriel, ce mot peut désigner des relations ou des contacts personnels.",
+  "sur": true
+ },
+ "ריאיון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ראיונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom reste masculin malgré sa terminaison au pluriel habituellement féminine.",
+  "sur": true
+ },
+ "אוויר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens d’air que l’on respire, ce nom est indénombrable.",
+  "sur": true
+ },
+ "החלטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "החלטות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "זקוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "זקוקים ל-",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "זקוקה ל-",
+  "remarque": "L’adjectif s’accorde avec le sujet et se construit avec la préposition indiquée.",
+  "sur": true
+ },
+ "נשימה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נשימות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אופה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אופים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אופה",
+  "remarque": "Le masculin et le féminin s'écrivent de la même façon sans voyelles, mais se prononcent respectivement ofé et ofa.",
+  "sur": true
+ },
+ "בשלן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בשלנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "בשלנית",
+  "remarque": "",
+  "sur": true
+ },
+ "מאכל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מאכלים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מאפה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מאפים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Malgré sa terminaison en ה, ce nom est masculin.",
+  "sur": true
+ },
+ "מוצלח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוצלחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מוצלחת",
+  "remarque": "",
+  "sur": true
+ },
+ "מסובך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מסובכים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מסובכת",
+  "remarque": "",
+  "sur": true
+ },
+ "מצטיין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מצטיינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מצטיינת",
+  "remarque": "",
+  "sur": true
+ },
+ "מתכון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מתכונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קינוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קינוחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רוב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « la plupart de », ce nom s'emploie au singulier, mais l'accord peut se faire avec son complément.",
+  "sur": true
+ },
+ "חולשה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חולשות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מובטל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מובטלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מובטלת",
+  "remarque": "Peut également s'employer comme nom au sens de « chômeur ».",
+  "sur": true
+ },
+ "מכור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מכורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מכורה",
+  "remarque": "Dans l'exemple, cet adjectif signifie « accro à » et non « vendu ».",
+  "sur": true
+ },
+ "ספק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ספקות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom masculin a un pluriel en ות.",
+  "sur": true
+ },
+ "אוהד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אוהדים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אוהדת",
+  "remarque": "",
+  "sur": true
+ },
+ "הנהלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הנהלות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חוזה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חוזים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Malgré sa terminaison en ה, ce nom est masculin.",
+  "sur": true
+ },
+ "ישיבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ישיבות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מוזמן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוזמנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מוזמנת",
+  "remarque": "Peut également s'employer comme nom pour désigner un invité.",
+  "sur": true
+ },
+ "משחק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משחקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ניסיון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ניסיונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom masculin a un pluriel en ות, qui désigne généralement des tentatives ou des épreuves ; l'expérience acquise s'exprime au singulier.",
+  "sur": true
+ },
+ "פיצוי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פיצויים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est particulièrement courant pour désigner les indemnités de licenciement.",
+  "sur": true
+ },
+ "קבוצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קבוצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קיצוץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קיצוצים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שאר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de « le reste de », ce nom s'emploie au singulier devant un complément.",
+  "sur": true
+ },
+ "תחום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תחומים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "הבטחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הבטחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "הליכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הליכות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "המלצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "המלצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "השתפרות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "השתפרויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est rare.",
+  "sur": true
+ },
+ "התלהבות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התלהבויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est peu fréquent.",
+  "sur": true
+ },
+ "התרגשות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התרגשויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חימום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חימומים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "משמעותי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "משמעותיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "משמעותית",
+  "remarque": "",
+  "sur": true
+ },
+ "נבון": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נבונים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נבונה",
+  "remarque": "",
+  "sur": true
+ },
+ "פרטי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פרטיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "פרטית",
+  "remarque": "",
+  "sur": true
+ },
+ "קודם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קודמים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קודמת",
+  "remarque": "",
+  "sur": true
+ },
+ "שיפור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שיפורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בזבוז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בזבוזים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מובן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מובנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מובנת",
+  "remarque": "",
+  "sur": true
+ },
+ "מאמץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מאמצים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סיכוי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיכויים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תנאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תנאים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מספרה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מספרות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מעצבן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעצבנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מעצבנת",
+  "remarque": "",
+  "sur": true
+ },
+ "מרתק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מרתקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מרתקת",
+  "remarque": "",
+  "sur": true
+ },
+ "משעמם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "משעממים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "משעממת",
+  "remarque": "",
+  "sur": true
+ },
+ "אשם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אשמים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אשמה",
+  "remarque": "",
+  "sur": true
+ },
+ "מוצדק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוצדקים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מוצדקת",
+  "remarque": "",
+  "sur": true
+ },
+ "מקולקל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מקולקלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מקולקלת",
+  "remarque": "",
+  "sur": true
+ },
+ "סיבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "סיבות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שובב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שובבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "שובבה",
+  "remarque": "Également adjectif, il est employé ici comme nom au sens de « petit coquin ».",
+  "sur": true
+ },
+ "אצבע": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אצבעות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom est féminin malgré l'absence de terminaison féminine au singulier.",
+  "sur": true
+ },
+ "דם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens courant de « sang », ce nom est indénombrable ; son pluriel a des emplois particuliers, notamment pour évoquer le sang versé.",
+  "sur": true
+ },
+ "פצע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פצעים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קטנטן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קטנטנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "קטנטנה",
+  "remarque": "",
+  "sur": true
+ },
+ "חבורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חבורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "יוזמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "יוזמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מפגש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מפגשים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סוד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סודות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "מתח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מתחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel s’emploie surtout au sens de tensions.",
+  "sur": true
+ },
+ "נבוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נבוכים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נבוכה",
+  "remarque": "",
+  "sur": true
+ },
+ "טעם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "טעמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רווחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom abstrait sans pluriel courant ; dans l’expression de l’exemple, il évoque le soulagement.",
+  "sur": true
+ },
+ "אפשרות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אפשרויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כלכלי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כלכליים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "כלכלית",
+  "remarque": "",
+  "sur": true
+ },
+ "מנכ\"ל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מנכ\"לים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מנכ\"לית",
+  "remarque": "Ce sigle se fléchit comme un nom de personne.",
+  "sur": true
+ },
+ "מצב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מצבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נואש": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נואשים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נואשת",
+  "remarque": "",
+  "sur": true
+ },
+ "צוות": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צוותים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom collectif est masculin singulier.",
+  "sur": true
+ },
+ "קושי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קשיים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel présente une modification du radical.",
+  "sur": true
+ },
+ "צבוע": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צבועים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צבועה",
+  "remarque": "Peut aussi s’employer comme nom pour désigner une personne hypocrite.",
+  "sur": true
+ },
+ "גבול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גבולות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "התמכרות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התמכרויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חברתי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חברתיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חברתית",
+  "remarque": "",
+  "sur": true
+ },
+ "חמור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חמורים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חמורה",
+  "remarque": "",
+  "sur": true
+ },
+ "חרדה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חרדות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ידע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom désigne le savoir de manière globale et s’emploie au singulier.",
+  "sur": true
+ },
+ "יתרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "יתרונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ות.",
+  "sur": true
+ },
+ "קנאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קנאות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel, peu courant, désigne différentes manifestations de jalousie.",
+  "sur": true
+ },
+ "רשת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רשתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מלחמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מלחמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מסוגל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מסוגלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מסוגלת",
+  "remarque": "",
+  "sur": true
+ },
+ "מתוסכל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מתוסכלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מתוסכלת",
+  "remarque": "",
+  "sur": true
+ },
+ "סיפוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיפוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel peut désigner des satisfactions ou des gratifications.",
+  "sur": true
+ },
+ "עסק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עסקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עצום": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עצומים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עצומה",
+  "remarque": "",
+  "sur": true
+ },
+ "פעולה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פעולות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רצון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רצונות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Nom masculin malgré son pluriel en ות, qui désigne notamment des désirs ou des volontés.",
+  "sur": true
+ },
+ "אויב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אויבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אויבת",
+  "remarque": "",
+  "sur": true
+ },
+ "בירה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בירות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce mot signifie aussi « bière ».",
+  "sur": true
+ },
+ "גבורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "גבורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne notamment des exploits ou des actes héroïques.",
+  "sur": true
+ },
+ "הכרזה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הכרזות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "ירדני": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ירדנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "ירדנית",
+  "remarque": "Employé ici comme nom de nationalité, ce mot peut aussi être adjectif.",
+  "sur": true
+ },
+ "מאוחד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מאוחדים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מאוחדת",
+  "remarque": "",
+  "sur": true
+ },
+ "מוקף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוקפים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מוקפת",
+  "remarque": "La préposition ב introduit le complément et ne fait pas partie de la forme fléchie.",
+  "sur": true
+ },
+ "נס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ניסים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "נצחי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נצחיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נצחית",
+  "remarque": "",
+  "sur": true
+ },
+ "צעיר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צעירים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צעירה",
+  "remarque": "",
+  "sur": true
+ },
+ "אזרח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אזרחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אזרחית",
+  "remarque": "",
+  "sur": true
+ },
+ "הגנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הגנות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מגוון": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מגוונים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מגוונת",
+  "remarque": "",
+  "sur": true
+ },
+ "מיעוט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מיעוטים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom est masculin malgré sa terminaison en ות.",
+  "sur": true
+ },
+ "רמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רמות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "רפואי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רפואיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רפואית",
+  "remarque": "",
+  "sur": true
+ },
+ "תעשייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תעשיות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "משמעות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "משמעויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פרס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פרסים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Il s'agit d'un prix au sens de récompense, et non d'un prix de vente.",
+  "sur": true
+ },
+ "תקופה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תקופות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מגדל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מגדלים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מדרגה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מדרגות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel désigne aussi un escalier.",
+  "sur": true
+ },
+ "מעלית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מעליות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "צר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צרים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "צרה",
+  "remarque": "",
+  "sur": true
+ },
+ "רחב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רחבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "רחבה",
+  "remarque": "",
+  "sur": true
+ },
+ "שיחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שיחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תקוע": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "תקועים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "תקועה",
+  "remarque": "",
+  "sur": true
+ },
+ "מומחה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מומחים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מומחית",
+  "remarque": "Ce mot qualifie ici le médecin et peut aussi s'employer comme nom.",
+  "sur": true
+ },
+ "מנוחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מנוחות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel peut désigner plusieurs périodes de repos.",
+  "sur": true
+ },
+ "בטון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בטונים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom de matière s'emploie généralement au singulier ; le pluriel désigne notamment différents types de béton.",
+  "sur": true
+ },
+ "ביטוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ביטוחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "גבס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens de matériau, ce nom s’emploie généralement au singulier.",
+  "sur": true
+ },
+ "עמוד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עמודים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ce nom reste masculin même lorsqu’il signifie « page ».",
+  "sur": true
+ },
+ "חשוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חשוכים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "חשוכה",
+  "remarque": "",
+  "sur": true
+ },
+ "מורכב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מורכבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מורכבת",
+  "remarque": "",
+  "sur": true
+ },
+ "מחיצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מחיצות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מציאות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מציאויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "La terminaison du singulier peut faire penser à un pluriel, mais il s’agit d’un nom féminin singulier.",
+  "sur": true
+ },
+ "מרכיב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרכיבים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "מרכיבה",
+  "remarque": "",
+  "sur": true
+ },
+ "שטח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שטחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תשלום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תשלומים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בריכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בריכות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "כוכבית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כוכביות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אריזה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אריזות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "המחשה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "המחשות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מיחזור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מיחזורים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est rare dans le sens de recyclage des déchets.",
+  "sur": false
+ },
+ "נין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "נינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נינה",
+  "remarque": "",
+  "sur": true
+ },
+ "נכד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "נכדים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נכדה",
+  "remarque": "",
+  "sur": true
+ },
+ "פח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פחים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קפיץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קפיצים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "קרע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קרעים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שיננית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שינניות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "La forme donnée est déjà féminine.",
+  "sur": true
+ },
+ "אחוז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אחוזים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "אמין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אמינים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "אמינה",
+  "remarque": "",
+  "sur": true
+ },
+ "השבתה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "השבתות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "חשמול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Au sens d’électrification d’un réseau, ce nom s’emploie généralement au singulier.",
+  "sur": false
+ },
+ "מזהם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזהמים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Ici, le participe est employé comme nom désignant une substance polluante.",
+  "sur": true
+ },
+ "מסילה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מסילות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מקטע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מקטעים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "פליטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פליטות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שלב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שלבים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תהליך": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תהליכים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "תוואי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תוואים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "דירוג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דירוגים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "התלמדות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התלמדויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le pluriel est peu fréquent et désigne plusieurs périodes de formation.",
+  "sur": true
+ },
+ "חתיכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חתיכות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סיום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיומים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "עסיסי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עסיסיים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "עסיסית",
+  "remarque": "",
+  "sur": true
+ },
+ "פינוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פינוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "שלוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שלוקים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "גמל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גמלים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "נאקה",
+  "remarque": "La chamelle se désigne par un mot distinct.",
+  "sur": true
+ },
+ "התחייבות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התחייבויות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מוסך": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מוסכים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "מר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "גברת",
+  "remarque": "Le titre féminin courant est גברת ; מרת existe également dans un registre traditionnel.",
+  "sur": false
+ },
+ "בולען": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בולענים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "בור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בורות",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "Le nom reste masculin malgré son pluriel en ־ות.",
+  "sur": true
+ },
+ "מוקד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מוקדים",
+  "only_pluriel": false,
+  "declinaison_feminin": false,
+  "feminin": "",
+  "remarque": "",
+  "sur": true
+ },
+ "סוכן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סוכנים",
+  "only_pluriel": false,
+  "declinaison_feminin": true,
+  "feminin": "סוכנת",
+  "remarque": "",
+  "sur": true
+ }
+}

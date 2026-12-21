@@ -1,0 +1,4698 @@
+{
+ "עברית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תלמיד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תלמידים",
+  "only_pluriel": false,
+  "feminin": "תלמידה",
+  "observation": "féminin : תלמידה"
+ },
+ "כיתה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כיתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מכתב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מכתבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ספר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ספרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עיתון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עיתונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בית": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בתים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גדול": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "גדולים",
+  "only_pluriel": false,
+  "feminin": "גדולה",
+  "observation": "féminin : גדולה"
+ },
+ "יפה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "יפים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מטוס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מטוסים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עיר": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ערים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רכבת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רכבות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שלום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אוטובוס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אוטובוסים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אולפן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אולפנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גינה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "גינות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דירה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דירות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חלון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חלונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "טלוויזיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "טלוויזיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כיסא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כיסאות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מוסיקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מיטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מיטות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מכונית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מכוניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קטן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קטנים",
+  "only_pluriel": false,
+  "feminin": "קטנה",
+  "observation": "féminin : קטנה"
+ },
+ "שבת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שבתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שולחן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שולחנות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בוקר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בקרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חבר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חברים",
+  "only_pluriel": false,
+  "feminin": "חברה",
+  "observation": "féminin : חברה"
+ },
+ "טוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "טובים",
+  "only_pluriel": false,
+  "feminin": "טובה",
+  "observation": "féminin : טובה"
+ },
+ "מסעדה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מסעדות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סרט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סרטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עוגה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עוגות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ערב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ערבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פרי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פירות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צהריים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צהריים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "קולנוע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קפה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דבר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דברים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "זמן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "זמנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חנות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חנויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מורה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סבלנות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רעש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רעשים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שיעור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שיעורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חודש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חודשים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "טעים": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "טעימים",
+  "only_pluriel": false,
+  "feminin": "טעימה",
+  "observation": "féminin : טעימה"
+ },
+ "יום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ימים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עייף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עייפים",
+  "only_pluriel": false,
+  "feminin": "עייפה",
+  "observation": "féminin : עייפה"
+ },
+ "צמא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צמאים",
+  "only_pluriel": false,
+  "feminin": "צמאה",
+  "observation": "féminin : צמאה"
+ },
+ "רעב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רעבים",
+  "only_pluriel": false,
+  "feminin": "רעבה",
+  "observation": "féminin : רעבה"
+ },
+ "חדר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חדרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חדש": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חדשים",
+  "only_pluriel": false,
+  "feminin": "חדשה",
+  "observation": "féminin : חדשה"
+ },
+ "חופשה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חופשות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חמוד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חמודים",
+  "only_pluriel": false,
+  "feminin": "חמודה",
+  "observation": "féminin : חמודה"
+ },
+ "ילד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ילדים",
+  "only_pluriel": false,
+  "feminin": "ילדה",
+  "observation": "féminin : ילדה"
+ },
+ "מיוחד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מיוחדים",
+  "only_pluriel": false,
+  "feminin": "מיוחדת",
+  "observation": "féminin : מיוחדת"
+ },
+ "מעניין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעניינים",
+  "only_pluriel": false,
+  "feminin": "מעניינת",
+  "observation": "féminin : מעניינת"
+ },
+ "משפחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "משפחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נשוי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נשואים",
+  "only_pluriel": false,
+  "feminin": "נשואה",
+  "observation": "féminin : נשואה"
+ },
+ "עבודה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עבודות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רווק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רווקים",
+  "only_pluriel": false,
+  "feminin": "רווקה",
+  "observation": "féminin : רווקה"
+ },
+ "רופא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רופאים",
+  "only_pluriel": false,
+  "feminin": "רופאה",
+  "observation": "féminin : רופאה"
+ },
+ "רחוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רחוקים",
+  "only_pluriel": false,
+  "feminin": "רחוקה",
+  "observation": "féminin : רחוקה"
+ },
+ "רכב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רכבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ארוחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ארוחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בשר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בשרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דגים",
+  "only_pluriel": false,
+  "feminin": "דגה",
+  "observation": "féminin : דגה"
+ },
+ "חם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חמים",
+  "only_pluriel": false,
+  "feminin": "חמה",
+  "observation": "féminin : חמה"
+ },
+ "ירק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ירקות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "משקה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משקאות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קרים",
+  "only_pluriel": false,
+  "feminin": "קרה",
+  "observation": "féminin : קרה"
+ },
+ "בן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בנים",
+  "only_pluriel": false,
+  "feminin": "בת",
+  "observation": "féminin : בת"
+ },
+ "בת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בנות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חולה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חולים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אדמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אדמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מוכר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מוכרים",
+  "only_pluriel": false,
+  "feminin": "מוכרת",
+  "observation": "féminin : מוכרת"
+ },
+ "מזומן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזומנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מלפפון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מלפפונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סבא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סבים",
+  "only_pluriel": false,
+  "feminin": "סבתא",
+  "observation": "féminin : סבתא"
+ },
+ "סבתא": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "סבתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עגבניה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עגבניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קנייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שווקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שיח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שיחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שקל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שקלים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מספר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מספרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שתיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שתיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ישראלי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ישראלים",
+  "only_pluriel": false,
+  "feminin": "ישראלית",
+  "observation": "féminin : ישראלית"
+ },
+ "מדינה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מדינות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ארץ": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ארצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ביקור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ביקורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דוד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דודים",
+  "only_pluriel": false,
+  "feminin": "דודה",
+  "observation": "féminin : דודה"
+ },
+ "דודה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דודות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הורה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "הורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חופים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ימים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "לחות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מקום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מקומות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פעם": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פעמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קיץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קיצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קשה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קשים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רגיל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רגילים",
+  "only_pluriel": false,
+  "feminin": "רגילה",
+  "observation": "féminin : רגילה"
+ },
+ "שנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ברכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ברכות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יד": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ידיים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כנסת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כנסות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מזון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עצמאות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ריבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ריבות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חביתה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חביתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "לחם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "לחמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מיץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מיצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מנהל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מנהלים",
+  "only_pluriel": false,
+  "feminin": "מנהלת",
+  "observation": "féminin : מנהלת"
+ },
+ "משרד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משרדים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נהג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "נהגים",
+  "only_pluriel": false,
+  "feminin": "נהגת",
+  "observation": "féminin : נהגת"
+ },
+ "פגישה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פגישות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פרוסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פרוסות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שזיף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שזיפים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שיר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שירים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תפוז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תפוזים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אחרון": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אחרונים",
+  "only_pluriel": false,
+  "feminin": "אחרונה",
+  "observation": "féminin : אחרונה"
+ },
+ "שינוי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שינויים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אתר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אתרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בניין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בניינים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גבוה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "גבוהים",
+  "only_pluriel": false,
+  "feminin": "גבוהה",
+  "observation": "féminin : גבוהה"
+ },
+ "מלון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מלונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קומה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קומות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שבוע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שבועות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שעות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אורז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אינטרנט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בגד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בגדים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חיים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חיים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "חלצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חולצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חצאית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חצאיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מידה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מידות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מכנסיים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מכנסיים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "נעל": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נעליים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עופות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צבע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צבעים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קניון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קניונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שירותים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שירותים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "שמחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שמחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שמלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שמלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תיאבון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אחים",
+  "only_pluriel": false,
+  "feminin": "אחות",
+  "observation": "féminin : אחות"
+ },
+ "אחות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אחיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אנגלי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אנגלים",
+  "only_pluriel": false,
+  "feminin": "אנגלית",
+  "observation": "féminin : אנגלית"
+ },
+ "חברה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חברות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צהרים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צוהריים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "ורוד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ורודים",
+  "only_pluriel": false,
+  "feminin": "ורודה",
+  "observation": "féminin : ורודה"
+ },
+ "ירוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ירוקים",
+  "only_pluriel": false,
+  "feminin": "ירוקה",
+  "observation": "féminin : ירוקה"
+ },
+ "כחול": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כחולים",
+  "only_pluriel": false,
+  "feminin": "כחולה",
+  "observation": "féminin : כחולה"
+ },
+ "כתום": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כתומים",
+  "only_pluriel": false,
+  "feminin": "כתומה",
+  "observation": "féminin : כתומה"
+ },
+ "מצין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מצוינים",
+  "only_pluriel": false,
+  "feminin": "מצוינת",
+  "observation": "féminin : מצוינת"
+ },
+ "מרוצה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מרוצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מתנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מתנות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נורא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נוראים",
+  "only_pluriel": false,
+  "feminin": "נוראה",
+  "observation": "féminin : נוראה"
+ },
+ "סגול": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "סגולים",
+  "only_pluriel": false,
+  "feminin": "סגולה",
+  "observation": "féminin : סגולה"
+ },
+ "פנים": {
+  "nature": "nom",
+  "genre": "les deux",
+  "pluriel": "פנים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "צהוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צהובים",
+  "only_pluriel": false,
+  "feminin": "צהובה",
+  "observation": "féminin : צהובה"
+ },
+ "קופה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קופות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שחור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שחורים",
+  "only_pluriel": false,
+  "feminin": "שחורה",
+  "observation": "féminin : שחורה"
+ },
+ "אדום": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אדומים",
+  "only_pluriel": false,
+  "feminin": "אדומה",
+  "observation": "féminin : אדומה"
+ },
+ "נחמד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נחמדים",
+  "only_pluriel": false,
+  "feminin": "נחמדה",
+  "observation": "féminin : נחמדה"
+ },
+ "הפסקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הפסקות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סיפור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיפורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שמח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שמחים",
+  "only_pluriel": false,
+  "feminin": "שמחה",
+  "observation": "féminin : שמחה"
+ },
+ "עולם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עולמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קרוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קרובים",
+  "only_pluriel": false,
+  "feminin": "קרובה",
+  "observation": "féminin : קרובה"
+ },
+ "תושב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תושבים",
+  "only_pluriel": false,
+  "feminin": "תושבת",
+  "observation": "féminin : תושבת"
+ },
+ "מים": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מים",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "אוכל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "איטלקי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "איטלקיים",
+  "only_pluriel": false,
+  "feminin": "איטלקית",
+  "observation": "féminin : איטלקית"
+ },
+ "איש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אנשים",
+  "only_pluriel": false,
+  "feminin": "אישה",
+  "observation": "féminin : אישה"
+ },
+ "בקבוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בקבוקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דקות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "יינות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מלצר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מלצרים",
+  "only_pluriel": false,
+  "feminin": "מלצרית",
+  "observation": "féminin : מלצרית"
+ },
+ "מלצרית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מלצריות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מנות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מרק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עיקרי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עיקריים",
+  "only_pluriel": false,
+  "feminin": "עיקרית",
+  "observation": "féminin : עיקרית"
+ },
+ "קישוא": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קישואים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קציצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קציצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תפריט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תפריטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ארוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ארוכים",
+  "only_pluriel": false,
+  "feminin": "ארוכה",
+  "observation": "féminin : ארוכה"
+ },
+ "חיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חתול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חתולים",
+  "only_pluriel": false,
+  "feminin": "חתולה",
+  "observation": "féminin : חתולה"
+ },
+ "טיסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "טיסות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כדאי": {
+  "nature": "adverbe",
+  "genre": "aucun",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כוחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כלב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כלבים",
+  "only_pluriel": false,
+  "feminin": "כלבה",
+  "observation": "féminin : כלבה"
+ },
+ "מלוכלך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מלוכלכים",
+  "only_pluriel": false,
+  "feminin": "מלוכלכת",
+  "observation": "féminin : מלוכלכת"
+ },
+ "נקי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נקיים",
+  "only_pluriel": false,
+  "feminin": "נקייה",
+  "observation": "féminin : נקייה"
+ },
+ "קפוצ'ינו": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תיאטרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תיאטראות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מבחן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מבחנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נוח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נוחים",
+  "only_pluriel": false,
+  "feminin": "נוחה",
+  "observation": "féminin : נוחה"
+ },
+ "מחברת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מחברות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ספגטי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פיצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פיצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רוטב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רטבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מונית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מוניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נסיעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נסיעות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עסוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עסוקים",
+  "only_pluriel": false,
+  "feminin": "עסוקה",
+  "observation": "féminin : עסוקה"
+ },
+ "אורח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אורחים",
+  "only_pluriel": false,
+  "feminin": "אורחת",
+  "observation": "féminin : אורחת"
+ },
+ "אחר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אחרים",
+  "only_pluriel": false,
+  "feminin": "אחרת",
+  "observation": "féminin : אחרת"
+ },
+ "הזמנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הזמנות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מלא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מלאים",
+  "only_pluriel": false,
+  "feminin": "מלאה",
+  "observation": "féminin : מלאה"
+ },
+ "מפתח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מפתחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פנוי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פנויים",
+  "only_pluriel": false,
+  "feminin": "פנויה",
+  "observation": "féminin : פנויה"
+ },
+ "פקיד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פקידים",
+  "only_pluriel": false,
+  "feminin": "פקידה",
+  "observation": "féminin : פקידה"
+ },
+ "קבלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קבלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תפוס": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "תפוסים",
+  "only_pluriel": false,
+  "feminin": "תפוסה",
+  "observation": "féminin : תפוסה"
+ },
+ "הזדמנות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הזדמנויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חשוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חשובים",
+  "only_pluriel": false,
+  "feminin": "חשובה",
+  "observation": "féminin : חשובה"
+ },
+ "כתוב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כתובים",
+  "only_pluriel": false,
+  "feminin": "כתובה",
+  "observation": "féminin : כתובה"
+ },
+ "סגור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "סגורים",
+  "only_pluriel": false,
+  "feminin": "סגורה",
+  "observation": "féminin : סגורה"
+ },
+ "פתוח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פתוחים",
+  "only_pluriel": false,
+  "feminin": "פתוחה",
+  "observation": "féminin : פתוחה"
+ },
+ "שכור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שכורים",
+  "only_pluriel": false,
+  "feminin": "שכורה",
+  "observation": "féminin : שכורה"
+ },
+ "דלת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "דלתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כולם": {
+  "nature": "pronom",
+  "genre": "masculin",
+  "pluriel": "כולם",
+  "only_pluriel": true,
+  "feminin": "",
+  "observation": "uniquement pluriel"
+ },
+ "תינוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תינוקות",
+  "only_pluriel": false,
+  "feminin": "תינוקת",
+  "observation": "féminin : תינוקת"
+ },
+ "זיכרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "זיכרונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "טיול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "טיולים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מזכרת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מזכרות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נעים": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נעימים",
+  "only_pluriel": false,
+  "feminin": "נעימה",
+  "observation": "féminin : נעימה"
+ },
+ "ריח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ריחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ארון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ארונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "וילון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "וילונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ישן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ישנים",
+  "only_pluriel": false,
+  "feminin": "ישנה",
+  "observation": "féminin : ישנה"
+ },
+ "כוס": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כוסות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כיף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כף": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כפות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כפית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כפיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מזלג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזלגות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מחבת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מחבתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מטבח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מטבחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סיר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סירים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סלון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סלונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ספה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ספות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צלחת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "צלחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קלים",
+  "only_pluriel": false,
+  "feminin": "קלה",
+  "observation": "féminin : קלה"
+ },
+ "רהיט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רהיטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שטיח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שטיחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "התחלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התחלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כלי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כלים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נמוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נמוכים",
+  "only_pluriel": false,
+  "feminin": "נמוכה",
+  "observation": "féminin : נמוכה"
+ },
+ "גשם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גשמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כסף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כספים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מדהים": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מדהימים",
+  "only_pluriel": false,
+  "feminin": "מדהימה",
+  "observation": "féminin : מדהימה"
+ },
+ "מועדון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מועדונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ענן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עננים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קצר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קצרים",
+  "only_pluriel": false,
+  "feminin": "קצרה",
+  "observation": "féminin : קצרה"
+ },
+ "יקר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "יקרים",
+  "only_pluriel": false,
+  "feminin": "יקרה",
+  "observation": "féminin : יקרה"
+ },
+ "מודעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מודעות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מחיר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מחירים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מעוניין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעוניינים",
+  "only_pluriel": false,
+  "feminin": "מעוניינת",
+  "observation": "féminin : מעוניינת"
+ },
+ "חלום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חלומות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "היסטוריה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "היסטוריות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יהודי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "יהודים",
+  "only_pluriel": false,
+  "feminin": "יהודייה",
+  "observation": "féminin : יהודייה"
+ },
+ "עלייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עליות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צבר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צברים",
+  "only_pluriel": false,
+  "feminin": "צברית",
+  "observation": "féminin : צברית"
+ },
+ "חשבון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חשבונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "לקוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "לקוחות",
+  "only_pluriel": false,
+  "feminin": "לקוחה",
+  "observation": "féminin : לקוחה"
+ },
+ "מבושל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מבושלים",
+  "only_pluriel": false,
+  "feminin": "מבושלת",
+  "observation": "féminin : מבושלת"
+ },
+ "סלט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סלטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פסטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פסטות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שיער": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גופים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מזכירה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מזכירות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מעולה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעולים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מרשם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרשמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שפעת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תרופה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תרופות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רעיון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רעיונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "זהיר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "זהירים",
+  "only_pluriel": false,
+  "feminin": "זהירה",
+  "observation": "féminin : זהירה"
+ },
+ "חניון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חניונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חנייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כביש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כבישים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נהיגה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עצמאי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עצמאיים",
+  "only_pluriel": false,
+  "feminin": "עצמאית",
+  "observation": "féminin : עצמאית"
+ },
+ "פקק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פקקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פשוט": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פשוטים",
+  "only_pluriel": false,
+  "feminin": "פשוטה",
+  "observation": "féminin : פשוטה"
+ },
+ "חשק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חשקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עיקר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עיקרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עירייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עיריות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קליטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שירות": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שירותים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תשובה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תשובות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בדיקה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בדיקות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בעיה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בעיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "לחוץ": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "לחוצים",
+  "only_pluriel": false,
+  "feminin": "לחוצה",
+  "observation": "féminin : לחוצה"
+ },
+ "מוכן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוכנים",
+  "only_pluriel": false,
+  "feminin": "מוכנה",
+  "observation": "féminin : מוכנה"
+ },
+ "מזל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מנעולן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מנעולנים",
+  "only_pluriel": false,
+  "feminin": "מנעולנית",
+  "observation": "féminin : מנעולנית"
+ },
+ "נוסף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נוספים",
+  "only_pluriel": false,
+  "feminin": "נוספת",
+  "observation": "féminin : נוספת"
+ },
+ "פתרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פתרונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רגוע": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רגועים",
+  "only_pluriel": false,
+  "feminin": "רגועה",
+  "observation": "féminin : רגועה"
+ },
+ "שכן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שכנים",
+  "only_pluriel": false,
+  "feminin": "שכנה",
+  "observation": "féminin : שכנה"
+ },
+ "תיק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תיקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מקרר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מקררים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עזרה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ריק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ריקים",
+  "only_pluriel": false,
+  "feminin": "ריקה",
+  "observation": "féminin : ריקה"
+ },
+ "שטות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שטויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מצרך": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מצרכים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צפוף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צפופים",
+  "only_pluriel": false,
+  "feminin": "צפופה",
+  "observation": "féminin : צפופה"
+ },
+ "רצפה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רצפות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תיקון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תיקונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "הרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בנקאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בנקאים",
+  "only_pluriel": false,
+  "feminin": "בנקאית",
+  "observation": "féminin : בנקאית"
+ },
+ "דלפק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דלפקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מבולבל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מבולבלים",
+  "only_pluriel": false,
+  "feminin": "מבולבלת",
+  "observation": "féminin : מבולבלת"
+ },
+ "גודל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גדלים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דרכון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דרכונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הלוואה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הלוואות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "טבע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יתרה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "יתרות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כספומט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כספומטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עמלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עמלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ריבית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ריביות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תלוי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "תלויים",
+  "only_pluriel": false,
+  "feminin": "תלויה",
+  "observation": "féminin : תלויה"
+ },
+ "תנועה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תנועות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הנחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הנחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "זוג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "זוגות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מבצע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מבצעים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מעיל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מעילים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עניבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עניבות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קונה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מראה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מראות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בחור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בחורים",
+  "only_pluriel": false,
+  "feminin": "בחורה",
+  "observation": "féminin : בחורה"
+ },
+ "בלונדיני": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "בלונדיניים",
+  "only_pluriel": false,
+  "feminin": "בלונדינית",
+  "observation": "féminin : בלונדינית"
+ },
+ "חלק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חלקים",
+  "only_pluriel": false,
+  "feminin": "חלקה",
+  "observation": "féminin : חלקה"
+ },
+ "מסיבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מסיבות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "משקל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משקלים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מתולתל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מתולתלים",
+  "only_pluriel": false,
+  "feminin": "מתולתלת",
+  "observation": "féminin : מתולתלת"
+ },
+ "עניין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עניינים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רזה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רזים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תזונאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תזונאים",
+  "only_pluriel": false,
+  "feminin": "תזונאית",
+  "observation": "féminin : תזונאית"
+ },
+ "צד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צדדים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דרך": {
+  "nature": "nom",
+  "genre": "les deux",
+  "pluriel": "דרכים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יציאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "יציאות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כניסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כניסות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כתובת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כתובות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מדויק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מדויקים",
+  "only_pluriel": false,
+  "feminin": "מדויקת",
+  "observation": "féminin : מדויקת"
+ },
+ "מפה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מפות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פנייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רמזור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רמזורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שלט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שלטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שקט": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שקטים",
+  "only_pluriel": false,
+  "feminin": "שקטה",
+  "observation": "féminin : שקטה"
+ },
+ "תמרור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תמרורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קו": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קווים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כיוון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כיוונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אחיין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אחיינים",
+  "only_pluriel": false,
+  "feminin": "אחיינית",
+  "observation": "féminin : אחיינית"
+ },
+ "אחיינית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אחייניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גיסה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "גיסות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חמות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חמיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חתונה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חתונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נפלא": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נפלאים",
+  "only_pluriel": false,
+  "feminin": "נפלאה",
+  "observation": "féminin : נפלאה"
+ },
+ "הנאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הנאות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מעייף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעייפים",
+  "only_pluriel": false,
+  "feminin": "מעייפת",
+  "observation": "féminin : מעייפת"
+ },
+ "מקלחת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מקלחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סחוט": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "סחוטים",
+  "only_pluriel": false,
+  "feminin": "סחוטה",
+  "observation": "féminin : סחוטה"
+ },
+ "הודעה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הודעות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בלגן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בלגנים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חסר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חסרים",
+  "only_pluriel": false,
+  "feminin": "חסרה",
+  "observation": "féminin : חסרה"
+ },
+ "מושג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מושגים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קולגה": {
+  "nature": "nom",
+  "genre": "les deux",
+  "pluriel": "קולגות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כבאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כבאים",
+  "only_pluriel": false,
+  "feminin": "כבאית",
+  "observation": "féminin : כבאית"
+ },
+ "כבאית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כבאיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שריפה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שרפות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הרשמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הרשמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חוג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חוגים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כלי נגינה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כלי נגינה",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מטורף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מטורפים",
+  "only_pluriel": false,
+  "feminin": "מטורפת",
+  "observation": "féminin : מטורפת"
+ },
+ "נהדר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נהדרים",
+  "only_pluriel": false,
+  "feminin": "נהדרת",
+  "observation": "féminin : נהדרת"
+ },
+ "עמוס": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עמוסים",
+  "only_pluriel": false,
+  "feminin": "עמוסה",
+  "observation": "féminin : עמוסה"
+ },
+ "עצב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עצבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "עצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פסנתר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פסנתרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תוף": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תופים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בלתי אפשרי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "בלתי אפשריים",
+  "only_pluriel": false,
+  "feminin": "בלתי אפשרית",
+  "observation": "féminin : בלתי אפשרית"
+ },
+ "קיצי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קיציים",
+  "only_pluriel": false,
+  "feminin": "קיצית",
+  "observation": "féminin : קיצית"
+ },
+ "ארנק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ארנקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ביטחוני": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ביטחוניים",
+  "only_pluriel": false,
+  "feminin": "ביטחונית",
+  "observation": "féminin : ביטחונית"
+ },
+ "יעד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "יעדים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מושב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מושבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עיכוב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עיכובים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שער": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שערים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עקשן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עקשנים",
+  "only_pluriel": false,
+  "feminin": "עקשנית",
+  "observation": "féminin : עקשנית"
+ },
+ "תרבות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תרבויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חומר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חומרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מרכז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרכזים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בית מרקחת": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בתי מרקחת",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כאב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "כאבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מרפאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מרפאות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רפואה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רפואות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שלם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "שלמים",
+  "only_pluriel": false,
+  "feminin": "שלמה",
+  "observation": "féminin : שלמה"
+ },
+ "טעות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "טעויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "לחץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "לחצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בשורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בשורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ייצוגי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "ייצוגיים",
+  "only_pluriel": false,
+  "feminin": "ייצוגית",
+  "observation": "féminin : ייצוגית"
+ },
+ "משכורת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "משכורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סגנון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סגנונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פרט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פרטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קשר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קשרים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ריאיון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ראיונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אוויר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "החלטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "החלטות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "זקוק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "זקוקים ל-",
+  "only_pluriel": false,
+  "feminin": "זקוקה",
+  "observation": "féminin : זקוקה"
+ },
+ "נשימה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "נשימות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אופה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אופים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בשלן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בשלנים",
+  "only_pluriel": false,
+  "feminin": "בשלנית",
+  "observation": "féminin : בשלנית"
+ },
+ "מאכל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מאכלים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מאפה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מאפים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מוצלח": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוצלחים",
+  "only_pluriel": false,
+  "feminin": "מוצלחת",
+  "observation": "féminin : מוצלחת"
+ },
+ "מסובך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מסובכים",
+  "only_pluriel": false,
+  "feminin": "מסובכת",
+  "observation": "féminin : מסובכת"
+ },
+ "מצטיין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מצטיינים",
+  "only_pluriel": false,
+  "feminin": "מצטיינת",
+  "observation": "féminin : מצטיינת"
+ },
+ "מתכון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מתכונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קינוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קינוחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רוב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חולשה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חולשות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מובטל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מובטלים",
+  "only_pluriel": false,
+  "feminin": "מובטלת",
+  "observation": "féminin : מובטלת"
+ },
+ "מכור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מכורים",
+  "only_pluriel": false,
+  "feminin": "מכורה",
+  "observation": "féminin : מכורה"
+ },
+ "ספק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ספקות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אוהד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אוהדים",
+  "only_pluriel": false,
+  "feminin": "אוהדת",
+  "observation": "féminin : אוהדת"
+ },
+ "הנהלה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הנהלות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חוזה": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חוזים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ישיבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "ישיבות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מוזמן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוזמנים",
+  "only_pluriel": false,
+  "feminin": "מוזמנת",
+  "observation": "féminin : מוזמנת"
+ },
+ "משחק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "משחקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ניסיון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ניסיונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פיצוי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פיצויים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קבוצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קבוצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קיצוץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קיצוצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שאר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תחום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תחומים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הבטחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הבטחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הליכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הליכות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "המלצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "המלצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "השתפרות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "השתפרויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "התלהבות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התלהבויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "התרגשות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התרגשויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חימום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "חימומים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "משמעותי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "משמעותיים",
+  "only_pluriel": false,
+  "feminin": "משמעותית",
+  "observation": "féminin : משמעותית"
+ },
+ "נבון": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נבונים",
+  "only_pluriel": false,
+  "feminin": "נבונה",
+  "observation": "féminin : נבונה"
+ },
+ "פרטי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "פרטיים",
+  "only_pluriel": false,
+  "feminin": "פרטית",
+  "observation": "féminin : פרטית"
+ },
+ "קודם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קודמים",
+  "only_pluriel": false,
+  "feminin": "קודמת",
+  "observation": "féminin : קודמת"
+ },
+ "שיפור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שיפורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בזבוז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בזבוזים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מובן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מובנים",
+  "only_pluriel": false,
+  "feminin": "מובנת",
+  "observation": "féminin : מובנת"
+ },
+ "מאמץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מאמצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סיכוי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיכויים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תנאי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תנאים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מספרה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מספרות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מעצבן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מעצבנים",
+  "only_pluriel": false,
+  "feminin": "מעצבנת",
+  "observation": "féminin : מעצבנת"
+ },
+ "מרתק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מרתקים",
+  "only_pluriel": false,
+  "feminin": "מרתקת",
+  "observation": "féminin : מרתקת"
+ },
+ "משעמם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "משעממים",
+  "only_pluriel": false,
+  "feminin": "משעממת",
+  "observation": "féminin : משעממת"
+ },
+ "אשם": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אשמים",
+  "only_pluriel": false,
+  "feminin": "אשמה",
+  "observation": "féminin : אשמה"
+ },
+ "מוצדק": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוצדקים",
+  "only_pluriel": false,
+  "feminin": "מוצדקת",
+  "observation": "féminin : מוצדקת"
+ },
+ "מקולקל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מקולקלים",
+  "only_pluriel": false,
+  "feminin": "מקולקלת",
+  "observation": "féminin : מקולקלת"
+ },
+ "סיבה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "סיבות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שובב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שובבים",
+  "only_pluriel": false,
+  "feminin": "שובבה",
+  "observation": "féminin : שובבה"
+ },
+ "אצבע": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אצבעות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פצע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פצעים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קטנטן": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "קטנטנים",
+  "only_pluriel": false,
+  "feminin": "קטנטנה",
+  "observation": "féminin : קטנטנה"
+ },
+ "חבורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חבורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יוזמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "יוזמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מפגש": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מפגשים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סוד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סודות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מתח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מתחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נבוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נבוכים",
+  "only_pluriel": false,
+  "feminin": "נבוכה",
+  "observation": "féminin : נבוכה"
+ },
+ "טעם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "טעמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רווחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אפשרות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אפשרויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כלכלי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "כלכליים",
+  "only_pluriel": false,
+  "feminin": "כלכלית",
+  "observation": "féminin : כלכלית"
+ },
+ "מנכ\"ל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מנכ\"לים",
+  "only_pluriel": false,
+  "feminin": "מנכ\"לית",
+  "observation": "féminin : מנכ\"לית"
+ },
+ "מצב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מצבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נואש": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נואשים",
+  "only_pluriel": false,
+  "feminin": "נואשת",
+  "observation": "féminin : נואשת"
+ },
+ "צוות": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "צוותים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קושי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קשיים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צבוע": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צבועים",
+  "only_pluriel": false,
+  "feminin": "צבועה",
+  "observation": "féminin : צבועה"
+ },
+ "גבול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גבולות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "התמכרות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התמכרויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חברתי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חברתיים",
+  "only_pluriel": false,
+  "feminin": "חברתית",
+  "observation": "féminin : חברתית"
+ },
+ "חמור": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חמורים",
+  "only_pluriel": false,
+  "feminin": "חמורה",
+  "observation": "féminin : חמורה"
+ },
+ "חרדה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חרדות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ידע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "יתרון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "יתרונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קנאה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "קנאות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רשת": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רשתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מלחמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מלחמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מסוגל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מסוגלים",
+  "only_pluriel": false,
+  "feminin": "מסוגלת",
+  "observation": "féminin : מסוגלת"
+ },
+ "מתוסכל": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מתוסכלים",
+  "only_pluriel": false,
+  "feminin": "מתוסכלת",
+  "observation": "féminin : מתוסכלת"
+ },
+ "סיפוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיפוקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עסק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עסקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עצום": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עצומים",
+  "only_pluriel": false,
+  "feminin": "עצומה",
+  "observation": "féminin : עצומה"
+ },
+ "פעולה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פעולות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רצון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "רצונות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אויב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אויבים",
+  "only_pluriel": false,
+  "feminin": "אויבת",
+  "observation": "féminin : אויבת"
+ },
+ "בירה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בירות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גבורה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "גבורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "הכרזה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הכרזות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ירדני": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ירדנים",
+  "only_pluriel": false,
+  "feminin": "ירדנית",
+  "observation": "féminin : ירדנית"
+ },
+ "מאוחד": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מאוחדים",
+  "only_pluriel": false,
+  "feminin": "מאוחדת",
+  "observation": "féminin : מאוחדת"
+ },
+ "מוקף": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מוקפים",
+  "only_pluriel": false,
+  "feminin": "מוקפת",
+  "observation": "féminin : מוקפת"
+ },
+ "נס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ניסים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נצחי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "נצחיים",
+  "only_pluriel": false,
+  "feminin": "נצחית",
+  "observation": "féminin : נצחית"
+ },
+ "צעיר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צעירים",
+  "only_pluriel": false,
+  "feminin": "צעירה",
+  "observation": "féminin : צעירה"
+ },
+ "אזרח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אזרחים",
+  "only_pluriel": false,
+  "feminin": "אזרחית",
+  "observation": "féminin : אזרחית"
+ },
+ "הגנה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "הגנות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מגוון": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מגוונים",
+  "only_pluriel": false,
+  "feminin": "מגוונת",
+  "observation": "féminin : מגוונת"
+ },
+ "מיעוט": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מיעוטים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רמה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "רמות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "רפואי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רפואיים",
+  "only_pluriel": false,
+  "feminin": "רפואית",
+  "observation": "féminin : רפואית"
+ },
+ "תעשייה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תעשיות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "משמעות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "משמעויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פרס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פרסים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תקופה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "תקופות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מגדל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מגדלים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מדרגה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מדרגות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מעלית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מעליות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "צר": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "צרים",
+  "only_pluriel": false,
+  "feminin": "צרה",
+  "observation": "féminin : צרה"
+ },
+ "רחב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "רחבים",
+  "only_pluriel": false,
+  "feminin": "רחבה",
+  "observation": "féminin : רחבה"
+ },
+ "שיחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שיחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תקוע": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "תקועים",
+  "only_pluriel": false,
+  "feminin": "תקועה",
+  "observation": "féminin : תקועה"
+ },
+ "מומחה": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מומחים",
+  "only_pluriel": false,
+  "feminin": "מומחית",
+  "observation": "féminin : מומחית"
+ },
+ "מנוחה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מנוחות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בטון": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בטונים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "ביטוח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "ביטוחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גבס": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עמוד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "עמודים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חשוך": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "חשוכים",
+  "only_pluriel": false,
+  "feminin": "חשוכה",
+  "observation": "féminin : חשוכה"
+ },
+ "מורכב": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "מורכבים",
+  "only_pluriel": false,
+  "feminin": "מורכבת",
+  "observation": "féminin : מורכבת"
+ },
+ "מחיצה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מחיצות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מציאות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מציאויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מרכיב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מרכיבים",
+  "only_pluriel": false,
+  "feminin": "מרכיבה",
+  "observation": "féminin : מרכיבה"
+ },
+ "שטח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שטחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תשלום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תשלומים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בריכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "בריכות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "כוכבית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "כוכביות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אריזה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "אריזות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "המחשה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "המחשות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מיחזור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מיחזורים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "נין": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "נינים",
+  "only_pluriel": false,
+  "feminin": "נינה",
+  "observation": "féminin : נינה"
+ },
+ "נכד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "נכדים",
+  "only_pluriel": false,
+  "feminin": "נכדה",
+  "observation": "féminin : נכדה"
+ },
+ "פח": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פחים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קפיץ": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קפיצים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "קרע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "קרעים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שיננית": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "שינניות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אחוז": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "אחוזים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "אמין": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "אמינים",
+  "only_pluriel": false,
+  "feminin": "אמינה",
+  "observation": "féminin : אמינה"
+ },
+ "השבתה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "השבתות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חשמול": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מזהם": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מזהמים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מסילה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "מסילות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מקטע": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מקטעים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "פליטה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "פליטות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שלב": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שלבים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תהליך": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תהליכים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "תוואי": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "תוואים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "דירוג": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "דירוגים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "התלמדות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התלמדויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "חתיכה": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "חתיכות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סיום": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סיומים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "עסיסי": {
+  "nature": "adjectif",
+  "genre": "masculin",
+  "pluriel": "עסיסיים",
+  "only_pluriel": false,
+  "feminin": "עסיסית",
+  "observation": "féminin : עסיסית"
+ },
+ "פינוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "פינוקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "שלוק": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "שלוקים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "גמל": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "גמלים",
+  "only_pluriel": false,
+  "feminin": "נאקה",
+  "observation": "féminin : נאקה"
+ },
+ "התחייבות": {
+  "nature": "nom",
+  "genre": "féminin",
+  "pluriel": "התחייבויות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מוסך": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מוסכים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מר": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בולען": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בולענים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "בור": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "בורות",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "מוקד": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "מוקדים",
+  "only_pluriel": false,
+  "feminin": "",
+  "observation": ""
+ },
+ "סוכן": {
+  "nature": "nom",
+  "genre": "masculin",
+  "pluriel": "סוכנים",
+  "only_pluriel": false,
+  "feminin": "סוכנת",
+  "observation": "féminin : סוכנת"
+ }
+}
