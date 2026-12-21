@@ -768,6 +768,6 @@ html.dark .ptile.t-concept { background: #3d3d3d; }  /* le noir se confondrait a
   font: inherit; font-size: 18px; text-align: left; padding: 14px 12px; border-radius: 8px; cursor: pointer;
   margin-top: 8px; }
 .rchap:hover { background: #262626; }
-.rpm { width: 26.5px; height: 27px; flex: none; border: 1px solid #777; border-radius: 50%; display: grid;
+.rpm { width: 27px; height: 27px; flex: none; border: 1px solid #777; border-radius: 50%; display: grid;
   place-items: center; line-height: 1; }
 .rchap .rn { margin-left: auto; color: #8c8c8c; font-size: 16px; flex: none; }
