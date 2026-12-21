@@ -514,8 +514,6 @@ function sentenceHtml(he, marks, below, roots, src = "q", pop = false) {
   }
   return h;
 }
-
-// focus concept : aide « forme (base) » ; forme en gras, base (infinitif ou forme de base) entre parenthèses
 const fhintHtml = h => `<bdi dir="rtl" class="he"><b>${esc(h.f)}</b>${h.b ? ` (${esc(h.b)})` : ""}</bdi>`;
 // aide sous un mot de la phrase française : la forme de la phrase, puis en dessous la base ou l'infinitif entre ()
 const fhintStack = h => `<span class="hf he" dir="rtl">${esc(h.f)}</span>${h.b
@@ -767,9 +765,9 @@ function drawMain(s) {
     : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
     : esc(e.fr)}</span></div>` : "";
-  const hint = fr ? (fr.rest.length ? `<div class="hint${streamFr ? " wait" : ""}">${fr.rest.map(h =>
-    `<div>${fhintHtml(h)}</div>`).join("")}
-    </div>` : "") : hints && !under
+  // traduction assistée : une aide qui n'a pas pu être placée sous un mot français (pas de passage repéré, ou passage
+  // qui chevauche celui d'une autre aide) n'est pas affichée
+  const hint = fr ? "" : hints && !under
     ? `<div class="hint">${e.hint.map((h, k) => `<div style="--i:${k}"><span class="vt">${mixed(h)}</span></div>`)
       .join("")}</div>` : "";
   // arrivée d'un exercice : surlignage et coloration de la consigne animés 1 s après l'affichage
