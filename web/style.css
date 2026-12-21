@@ -297,6 +297,9 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .programme h3 { margin: 6px 0 4px; font-size: 18px; }
 .programme .sep { border: 0; border-top: 1px solid var(--line); width: 50%; margin: 18px auto; }
 .programme .verdict { margin-top: 24px; justify-content: center; }
+.programme #begin { background: #fff; color: var(--ink); border-color: var(--ink); }
+.programme #begin:hover { background: #f2f2f2; }
+html.dark .programme #begin { background: var(--bg); color: var(--ink); }
 /* création : contraintes en tuiles sur une ligne (deux fois la taille des tuiles de type), arrivée en « pop » une à
    une ; sous chaque tuile, le mot hébreu quand l'aide est affichée */
 .exo .ctr { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; margin: 18px 0 8px; }
@@ -328,7 +331,7 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .progbody .prog { display: grid; margin: 6px 0 0; }
 .progbody .sep { justify-self: center; width: calc((min(100vw, 900px) - 46px) / 4); margin: 18px 0; }
 /* programme : titre non gras, rubriques à gauche, moules sous le titre de leur fiche */
-.programme h2 { font-weight: 700; }
+.programme h2 { font-weight: 400; }
 .progbody h3 { text-align: left; }
 .prog .sub { margin: 4px 0 2px; padding-left: 22px; display: grid; gap: 4px; list-style: circle; font-size: 16px;
   color: var(--ink); }
