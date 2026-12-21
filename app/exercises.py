@@ -132,7 +132,8 @@ def root_ends(sid):
             i = r if isinstance(r, int) else r[0]
             if i < len(off) and off[i] >= 0 and off[i] not in out:
                 out[off[i]] = {"s": off[i], "e": off[i] + len(s["tok"][i]), "w": s["tok"][i], "l": lemma, "r": root,
-                               "li": lemma_info(kind, lemma), **info}
+                               "li": lemma_info(kind, lemma),
+                               "tr": o.get("traduction") or (ELEMENTS.get(o["element"]) or {}).get("fr", ""), **info}
     return [out[k] for k in sorted(out)]
 
 

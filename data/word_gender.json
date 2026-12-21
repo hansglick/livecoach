@@ -53,7 +53,7 @@
   "pluriel": "בתים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : בתים"
  },
  "גדול": {
   "nature": "adjectif",
@@ -85,7 +85,7 @@
   "pluriel": "ערים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ערים"
  },
  "רכבת": {
   "nature": "nom",
@@ -141,7 +141,7 @@
   "pluriel": "חלונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : חלונות"
  },
  "טלוויזיה": {
   "nature": "nom",
@@ -157,7 +157,7 @@
   "pluriel": "כיסאות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : כיסאות"
  },
  "מוסיקה": {
   "nature": "nom",
@@ -197,7 +197,7 @@
   "pluriel": "שבתות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שבתות"
  },
  "שולחן": {
   "nature": "nom",
@@ -205,7 +205,7 @@
   "pluriel": "שולחנות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שולחנות"
  },
  "בוקר": {
   "nature": "nom",
@@ -213,7 +213,7 @@
   "pluriel": "בקרים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : בקרים"
  },
  "חבר": {
   "nature": "nom",
@@ -269,7 +269,7 @@
   "pluriel": "פירות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : פירות"
  },
  "צהריים": {
   "nature": "nom",
@@ -373,7 +373,7 @@
   "pluriel": "ימים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ימים"
  },
  "עייף": {
   "nature": "adjectif",
@@ -549,7 +549,7 @@
   "pluriel": "ירקות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ירקות"
  },
  "משקה": {
   "nature": "nom",
@@ -557,7 +557,7 @@
   "pluriel": "משקאות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : משקאות"
  },
  "קר": {
   "nature": "adjectif",
@@ -581,7 +581,7 @@
   "pluriel": "בנות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : בנות"
  },
  "חולה": {
   "nature": "adjectif",
@@ -637,7 +637,7 @@
   "pluriel": "סבתות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : סבתות"
  },
  "עגבניה": {
   "nature": "nom",
@@ -661,7 +661,7 @@
   "pluriel": "שווקים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שווקים"
  },
  "שיח": {
   "nature": "nom",
@@ -717,7 +717,7 @@
   "pluriel": "ארצות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ארצות"
  },
  "ביקור": {
   "nature": "nom",
@@ -789,7 +789,7 @@
   "pluriel": "מקומות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מקומות"
  },
  "פעם": {
   "nature": "nom",
@@ -797,7 +797,7 @@
   "pluriel": "פעמים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : פעמים"
  },
  "קיץ": {
   "nature": "nom",
@@ -829,7 +829,7 @@
   "pluriel": "שנים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שנים"
  },
  "ברכה": {
   "nature": "nom",
@@ -853,7 +853,7 @@
   "pluriel": "ידיים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ידיים"
  },
  "כנסת": {
   "nature": "nom",
@@ -869,7 +869,7 @@
   "pluriel": "מזונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מזונות"
  },
  "עצמאות": {
   "nature": "nom",
@@ -1029,7 +1029,7 @@
   "pluriel": "מלונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מלונות"
  },
  "קומה": {
   "nature": "nom",
@@ -1045,7 +1045,7 @@
   "pluriel": "שבועות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שבועות"
  },
  "שעה": {
   "nature": "nom",
@@ -1093,7 +1093,7 @@
   "pluriel": "חולצות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : חולצות"
  },
  "חצאית": {
   "nature": "nom",
@@ -1125,7 +1125,7 @@
   "pluriel": "נעליים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : נעליים"
  },
  "עוף": {
   "nature": "nom",
@@ -1133,7 +1133,7 @@
   "pluriel": "עופות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : עופות"
  },
  "צבע": {
   "nature": "nom",
@@ -1197,7 +1197,7 @@
   "pluriel": "אחיות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : אחיות"
  },
  "אנגלי": {
   "nature": "adjectif",
@@ -1373,7 +1373,7 @@
   "pluriel": "עולמות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : עולמות"
  },
  "קרוב": {
   "nature": "adjectif",
@@ -1421,7 +1421,7 @@
   "pluriel": "אנשים",
   "only_pluriel": false,
   "feminin": "אישה",
-  "observation": "féminin : אישה"
+  "observation": "pluriel : אנשים, féminin : אישה"
  },
  "בקבוק": {
   "nature": "nom",
@@ -1445,7 +1445,7 @@
   "pluriel": "יינות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : יינות"
  },
  "מלצר": {
   "nature": "nom",
@@ -1557,7 +1557,7 @@
   "pluriel": "כוחות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : כוחות"
  },
  "כלב": {
   "nature": "nom",
@@ -1605,7 +1605,7 @@
   "pluriel": "תיאטראות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : תיאטראות"
  },
  "מבחן": {
   "nature": "nom",
@@ -1653,7 +1653,7 @@
   "pluriel": "רטבים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : רטבים"
  },
  "מונית": {
   "nature": "nom",
@@ -1717,7 +1717,7 @@
   "pluriel": "מפתחות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מפתחות"
  },
  "פנוי": {
   "nature": "adjectif",
@@ -1749,7 +1749,7 @@
   "pluriel": "שמות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שמות"
  },
  "תפוס": {
   "nature": "adjectif",
@@ -1813,7 +1813,7 @@
   "pluriel": "דלתות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : דלתות"
  },
  "כולם": {
   "nature": "pronom",
@@ -1829,7 +1829,7 @@
   "pluriel": "תינוקות",
   "only_pluriel": false,
   "feminin": "תינוקת",
-  "observation": "féminin : תינוקת"
+  "observation": "pluriel : תינוקות, féminin : תינוקת"
  },
  "זיכרון": {
   "nature": "nom",
@@ -1837,7 +1837,7 @@
   "pluriel": "זיכרונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : זיכרונות"
  },
  "טיול": {
   "nature": "nom",
@@ -1869,7 +1869,7 @@
   "pluriel": "ריחות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ריחות"
  },
  "ארון": {
   "nature": "nom",
@@ -1877,7 +1877,7 @@
   "pluriel": "ארונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ארונות"
  },
  "וילון": {
   "nature": "nom",
@@ -1885,7 +1885,7 @@
   "pluriel": "וילונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : וילונות"
  },
  "ישן": {
   "nature": "adjectif",
@@ -1901,7 +1901,7 @@
   "pluriel": "כוסות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : כוסות"
  },
  "כיף": {
   "nature": "nom",
@@ -1917,7 +1917,7 @@
   "pluriel": "כפות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : כפות"
  },
  "כפית": {
   "nature": "nom",
@@ -1933,7 +1933,7 @@
   "pluriel": "מזלגות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מזלגות"
  },
  "מחבת": {
   "nature": "nom",
@@ -1941,7 +1941,7 @@
   "pluriel": "מחבתות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מחבתות"
  },
  "מטבח": {
   "nature": "nom",
@@ -2117,7 +2117,7 @@
   "pluriel": "חלומות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : חלומות"
  },
  "היסטוריה": {
   "nature": "nom",
@@ -2165,7 +2165,7 @@
   "pluriel": "חשבונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : חשבונות"
  },
  "לקוח": {
   "nature": "nom",
@@ -2173,7 +2173,7 @@
   "pluriel": "לקוחות",
   "only_pluriel": false,
   "feminin": "לקוחה",
-  "observation": "féminin : לקוחה"
+  "observation": "pluriel : לקוחות, féminin : לקוחה"
  },
  "מבושל": {
   "nature": "adjectif",
@@ -2269,7 +2269,7 @@
   "pluriel": "רעיונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : רעיונות"
  },
  "זהיר": {
   "nature": "adjectif",
@@ -2421,7 +2421,7 @@
   "pluriel": "מזלות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : מזלות"
  },
  "מנעולן": {
   "nature": "nom",
@@ -2445,7 +2445,7 @@
   "pluriel": "פתרונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : פתרונות"
  },
  "רגוע": {
   "nature": "adjectif",
@@ -2573,7 +2573,7 @@
   "pluriel": "גדלים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : גדלים"
  },
  "דרכון": {
   "nature": "nom",
@@ -2661,7 +2661,7 @@
   "pluriel": "זוגות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : זוגות"
  },
  "מבצע": {
   "nature": "nom",
@@ -2781,7 +2781,7 @@
   "pluriel": "צדדים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : צדדים"
  },
  "אור": {
   "nature": "nom",
@@ -2789,7 +2789,7 @@
   "pluriel": "אורות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : אורות"
  },
  "דרך": {
   "nature": "nom",
@@ -2797,7 +2797,7 @@
   "pluriel": "דרכים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : דרכים"
  },
  "יציאה": {
   "nature": "nom",
@@ -2885,7 +2885,7 @@
   "pluriel": "קווים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : קווים"
  },
  "כיוון": {
   "nature": "nom",
@@ -2925,7 +2925,7 @@
   "pluriel": "חמיות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : חמיות"
  },
  "חתונה": {
   "nature": "nom",
@@ -3021,7 +3021,7 @@
   "pluriel": "קולגות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : קולגות"
  },
  "כבאי": {
   "nature": "nom",
@@ -3045,7 +3045,7 @@
   "pluriel": "שרפות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : שרפות"
  },
  "הרשמה": {
   "nature": "nom",
@@ -3309,7 +3309,7 @@
   "pluriel": "סגנונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : סגנונות"
  },
  "פרט": {
   "nature": "nom",
@@ -3333,7 +3333,7 @@
   "pluriel": "ראיונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ראיונות"
  },
  "אוויר": {
   "nature": "nom",
@@ -3477,7 +3477,7 @@
   "pluriel": "ספקות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ספקות"
  },
  "אוהד": {
   "nature": "nom",
@@ -3533,7 +3533,7 @@
   "pluriel": "ניסיונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ניסיונות"
  },
  "פיצוי": {
   "nature": "nom",
@@ -3789,7 +3789,7 @@
   "pluriel": "אצבעות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : אצבעות"
  },
  "דם": {
   "nature": "nom",
@@ -3845,7 +3845,7 @@
   "pluriel": "סודות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : סודות"
  },
  "מתח": {
   "nature": "nom",
@@ -3933,7 +3933,7 @@
   "pluriel": "קשיים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : קשיים"
  },
  "צבוע": {
   "nature": "adjectif",
@@ -3949,7 +3949,7 @@
   "pluriel": "גבולות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : גבולות"
  },
  "התמכרות": {
   "nature": "nom",
@@ -3997,7 +3997,7 @@
   "pluriel": "יתרונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : יתרונות"
  },
  "קנאה": {
   "nature": "nom",
@@ -4013,7 +4013,7 @@
   "pluriel": "רשתות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : רשתות"
  },
  "מלחמה": {
   "nature": "nom",
@@ -4077,7 +4077,7 @@
   "pluriel": "רצונות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : רצונות"
  },
  "אויב": {
   "nature": "nom",
@@ -4141,7 +4141,7 @@
   "pluriel": "ניסים",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : ניסים"
  },
  "נצחי": {
   "nature": "adjectif",
@@ -4677,7 +4677,7 @@
   "pluriel": "בורות",
   "only_pluriel": false,
   "feminin": "",
-  "observation": ""
+  "observation": "pluriel : בורות"
  },
  "מוקד": {
   "nature": "nom",

@@ -5,6 +5,10 @@ user pour les désaccords, les « pas sûr » et les pluriels divergents. Champ 
 « uniquement pluriel » ; « féminin : <forme> » si le mot a une forme féminine qui s'écrit autrement que le mot.
 Sortie : {mot: {nature, genre, pluriel, only_pluriel, feminin, observation}}.
 
+Pluriel « piégeux » (2026-12-21) : ajouté à l'observation pour un nom dont le pluriel ne se déduit pas du singulier
+par la règle régulière (masculin + ים ; féminin en ה / ת → ות) : masculin en ות (שולחנות), féminin en ים (שנים),
+ou radical qui change (בית → בתים).
+
 Usage (depuis prof/) : C:/projets/hebrew-app/backend/.venv/Scripts/python.exe -m scripts.word_gender_final
 """
 import json
@@ -33,6 +37,26 @@ FIXES = {
 }
 
 
+FINALS = str.maketrans("ךםןףץ", "כמנפצ")
+
+
+def tricky_plural(m: str, g: dict) -> bool:
+    """Vrai si le pluriel d'un nom ne suit pas la règle régulière de son genre (voir l'en-tête)."""
+    p = g["pluriel"]
+    if g["nature"] != "nom" or not p or g["only_pluriel"] or " " in m:
+        return False
+    b = m.translate(FINALS)
+    if g["genre"] == "masculin":
+        regular = {b + "ים"} | ({b[:-1] + "ים"} if b[-1] in "האי" else set())  # בנקאי → בנקאים
+    elif g["genre"] == "féminin":
+        regular = {b[:-1] + "ות", b[:-1] + "יות"} if b[-1] in "הת" else set()
+        if b.endswith("ייה"):  # קנייה → קניות
+            regular.add(b[:-3] + "יות")
+    else:
+        return True
+    return p not in regular
+
+
 def main() -> None:
     raw = json.load(open(os.path.join(ROOT, "data", "word_gender_astra.json"), encoding="utf-8"))
     out = {}
@@ -41,7 +65,8 @@ def main() -> None:
         if m in NO_PLURAL:
             a["pluriel"] = ""
         fem = a["feminin"] if a["declinaison_feminin"] and a["feminin"] and a["feminin"] != m else ""
-        obs = (["uniquement pluriel"] if a["only_pluriel"] else []) + ([f"féminin : {fem}"] if fem else [])
+        obs = (["uniquement pluriel"] if a["only_pluriel"] else []) + \
+            ([f"pluriel : {a['pluriel']}"] if tricky_plural(m, a) else []) + ([f"féminin : {fem}"] if fem else [])
         out[m] = {"nature": a["nature"], "genre": a["genre"], "pluriel": a["pluriel"],
                   "only_pluriel": a["only_pluriel"], "feminin": fem, "observation": ", ".join(obs)}
     json.dump(out, open(os.path.join(ROOT, "data", "word_gender.json"), "w", encoding="utf-8"), ensure_ascii=False,
