@@ -1281,7 +1281,7 @@ function drawReading(s, bar, general, wire) {
         document.querySelectorAll("#readp .later").forEach(x => x.classList.add("shown"));
         $("introgow")?.classList.add("shown");
       });
-    }, 600);
+    }, 300);
   }, Math.min(35, 2200 / n));
 }
 
