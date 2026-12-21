@@ -1412,11 +1412,13 @@ async function renderRessources() {
         `<button data-i="${esc(x.id)}" class="${x.id === RV.cur ? "on" : ""}"><span>${itemLabel(x.id)}</span>
         <span class="bin ${x.bin}" style="margin-left:auto">${pct(x.r)}</span></button>`).join("") ||
         `<p class="small muted" style="margin:4px 6px">aucun</p>`}`).join("")}</div>
-      ${RV.cur ? `<iframe title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe>` : `<p class="muted">Ta liste est
+      ${RV.cur ? `<div class="resfiche"><div class="fichebox" id="fichebox"><iframe id="ficheframe" scrolling="no"
+        title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : `<p class="muted">Ta liste est
         vide :
         lance une première séance.</p>`}</div>`;
     $("sort").onclick = e => { const b = e.target.closest("button"); if (b) { RV.sort = b.dataset.v; draw(); } };
     $("view").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { RV.cur = b.dataset.i; draw(); });
+    wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
   };
   draw();
 }

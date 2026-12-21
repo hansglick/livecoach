@@ -181,6 +181,9 @@ table.t tr.sel td { background: #faf8ff; }
 /* Ressources */
 .res { display: grid; grid-template-columns: 380px 1fr; gap: 18px; height: calc(100vh - 165px); }
 .res .list { overflow: auto; }
+.res .resfiche { overflow: auto; min-height: 0; }  /* fiche à droite, défile seule */
+.res .resfiche .fichebox { width: 100%; margin: 0; }
+.res .fichebox iframe { height: 0; border: 0; border-radius: 0; }
 .res .list button { display: flex; width: 100%; text-align: left; gap: 10px; align-items: center; background: none;
   border: 0; border-bottom: 1px solid #eee; padding: 8px 6px; }
 .res .list button.on { background: var(--violet-bg); }
