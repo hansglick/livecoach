@@ -1393,31 +1393,59 @@ function niceTicks(max) {
 }
 
 // ---------- ressources ----------
-const RV = {sort: "chrono", cur: null};
+// Barre latérale noire rétractable (languette, comme en séance) : la liste des fiches de l'élève ; le chapitre en
+// cours est déplié, les chapitres précédents sont repliés derrière un « + ». La fiche choisie s'affiche comme en
+// séance (même largeur, rubriques pédagogiques seules). Tri « Par bac » : groupes par bac, sans repli.
+const CHAPTERS = {0: "Faux Débutants", 1: "Intermédiaires", 2: "Intermédiaires Avancés", 3: "Avancés", 4: "Avancés +"};
+const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("prof-rmenu") !== "0"};
 async function renderRessources() {
   const st = await api("/state");
-  const items = st.items;
+  $("homelink").hidden = true;  // le lien « ← Accueil » est dans la barre
+  const items = st.items, chap = x => (item(x.id).lesson || "0").split(".")[0];
+  const cur = items.length ? chap(items[items.length - 1]) : "0";
+  if (!RV.cur && items.length) RV.cur = items[0].id;
+  const row = x => `<button class="rit${x.id === RV.cur ? " on" : ""}" type="button" data-i="${esc(x.id)}"><span
+    class="idx">${esc(item(x.id).index)}</span><span class="rlab">${mixed(item(x.id).label)}</span><span
+    class="rpct">${pct(x.r)}</span></button>`;
+  const list = () => {
+    if (RV.sort === "bac") return BINS.map(([k, n]) => [n, items.filter(x => x.bin === k)]).filter(g => g[1].length)
+      .map(([n, xs]) => `<div class="rcap">${esc(n)}</div>${xs.map(row).join("")}`).join("");
+    const byChap = {};
+    for (const x of items) (byChap[chap(x)] ||= []).push(x);
+    let h = `<div class="rcap">Chapitre ${cur} · ${esc(CHAPTERS[cur] || "")}</div>${(byChap[cur] || []).map(row)
+      .join("")}`;
+    for (const c of Object.keys(byChap).filter(c => c !== cur).sort().reverse()) {
+      const o = RV.open[c], n = byChap[c].length;
+      h += `<button class="rchap" type="button" data-c="${c}"><span class="rpm">${o ? "−" : "+"}</span><span>Chapitre
+        ${c} · ${esc(CHAPTERS[c] || "")}</span><span class="rn">${n} fiche${n > 1 ? "s" : ""}</span></button>${o
+        ? byChap[c].map(row).join("") : ""}`;
+    }
+    return h;
+  };
   const draw = () => {
-    let groups;
-    if (RV.sort === "bac") groups = BINS.map(([k, n, r]) => [`${n} (${r})`, items.filter(x => x.bin === k)]);
-    else groups = [["Ordre du cours", items]];
-    if (!RV.cur && items.length) RV.cur = items[0].id;
-    $("view").innerHTML = `<div class="toolbar"><h1 style="margin:0">Ressources</h1>
-      <span class="muted small">Les fiches vidéos des ${items.length} items de ta liste</span>
-      <div class="seg" id="sort" style="margin-left:auto"><button data-v="chrono" class="${RV.sort === "chrono" ? "on"
-        : ""}">
-        Ordre croissant</button><button data-v="bac" class="${RV.sort === "bac" ? "on" : ""}">Par
-          bac</button></div></div>
-      <div class="res"><div class="panel list">${groups.map(([t, xs]) => `<h4>${esc(t)}</h4>${xs.map(x =>
-        `<button data-i="${esc(x.id)}" class="${x.id === RV.cur ? "on" : ""}"><span>${itemLabel(x.id)}</span>
-        <span class="bin ${x.bin}" style="margin-left:auto">${pct(x.r)}</span></button>`).join("") ||
-        `<p class="small muted" style="margin:4px 6px">aucun</p>`}`).join("")}</div>
-      ${RV.cur ? `<div class="resfiche"><div class="fichebox" id="fichebox"><iframe id="ficheframe" scrolling="no"
-        title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : `<p class="muted">Ta liste est
-        vide :
-        lance une première séance.</p>`}</div>`;
+    const sc = document.querySelector("#rlist")?.scrollTop || 0;
+    $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
+      aria-label="Fiches vidéo"><button class="smtab" id="rtab" type="button"
+      aria-label="Afficher ou masquer la liste des fiches">${ICON_CHEVRON}</button>
+      <div class="rtop"><a class="rhome" href="#/">← Accueil</a><div class="smcap">Ressources · ${items.length}
+        fiche${items.length > 1 ? "s" : ""}</div>
+      <div class="rseg" id="sort"><button data-v="chrono" type="button"
+        class="${RV.sort === "chrono" ? "on" : ""}">Ordre
+        du cours</button><button data-v="bac" class="${RV.sort === "bac" ? "on" : ""}" type="button">Par bac</button>
+      </div></div><div class="rlist" id="rlist">${items.length ? list()
+        : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>
+      ${RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe id="ficheframe" scrolling="no"
+        title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : ""}</div>`;
+    $("rlist").scrollTop = sc;
+    $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
+      $("rmenu").classList.toggle("open", RV.menu); };
     $("sort").onclick = e => { const b = e.target.closest("button"); if (b) { RV.sort = b.dataset.v; draw(); } };
-    $("view").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { RV.cur = b.dataset.i; draw(); });
+    $("rlist").onclick = e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.c) { RV.open[b.dataset.c] = !RV.open[b.dataset.c]; draw(); return; }
+      RV.cur = b.dataset.i; draw(); scrollTo({top: 0});
+    };
     wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
   };
   draw();
