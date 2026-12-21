@@ -658,7 +658,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .homelink { display: inline-block; margin: 16px 0 0 28px; font-size: 13px; color: var(--grey); }
 .homelink:hover { color: var(--ink); }
 /* astérisque après un mot dont la racine est référencée (mot de vocabulaire ou verbe référencé) */
-.rstar { color: var(--grey); display: inline-block; cursor: pointer; }
+.rstar { color: var(--grey); display: inline-block; cursor: pointer; font-size: .5em; vertical-align: .55em; }
 .rword { cursor: pointer; }
 /* pop : l'astérisque grossit en tournant sur elle-même, puis se pose */
 .rstar.pop { animation: rpop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
