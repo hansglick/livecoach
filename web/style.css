@@ -789,7 +789,7 @@ html.dark .ptile.t-concept { background: #3d3d3d; }  /* le noir se confondrait a
 .ttext { font-family: var(--he); font-size: calc(34.8px * var(--k)); line-height: 1.7; }
 .ttext p { margin: 0 0 .3em; }
 .tbar { width: 50%; margin: 22px auto 14px; border: 0; border-top: 1px solid #cfcfcf; }
-.tflag { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
+.tflag { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 4px; }
 .tfrtitle { color: var(--ink); font-size: calc(25.5px * var(--k)); }
 .reading .later { opacity: 0; transition: opacity .5s ease; }
 .reading .later.shown { opacity: 1; }
