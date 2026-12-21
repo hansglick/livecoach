@@ -795,8 +795,7 @@ mark.tm.wait, .ttext p.wait { display: none; }
 .tflag button { border: 0; background: none; padding: 6px; border-radius: 6px; line-height: 0; opacity: .85; }
 .tflag button:hover, .tflag button.on { opacity: 1; background: var(--bg); }
 .tflag svg { width: calc(42px * var(--k)); height: auto; }
-.tfr { font-size: calc(25.5px * var(--k)); line-height: 1.6; margin-top: 18px; padding-top: 14px;
-  border-top: 1px solid var(--line); }
+.tfr { font-size: calc(25.5px * var(--k)); line-height: 1.6; margin-top: 14px; }
 .tfr p { margin: 0 0 .5em; }
 /* passages surlignés : une couleur par type d'item (conjugaison violet, déclinaison orange, concept vert,
    comme Progression) */
