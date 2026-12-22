@@ -759,8 +759,8 @@ function sideMenu(s, r) {
       title="Mettre la séance en pause"><i></i><i></i></button>
       <button class="smprev" id="smnow" type="button" aria-label="Revenir à la question en cours"
       title="Revenir à la question en cours"${SE.past ? "" : " disabled"}>${ICON_NOW}</button></div>
-    <div class="smscore" title="Score de la séance"><b>${nb(s.score || 0)} / ${max}</b>
-      <span>${pct === null ? "–" : `${pct} %`}</span></div>
+    <div class="smscore" title="Score de la séance"><b>${pct === null ? "–" : `${pct} %`}</b>
+      <span>${nb(s.score || 0)} / ${max}</span></div>
     <button class="smico smbasket${SE.basket ? " on" : ""}" id="smbasket" type="button"
       title="Programme : items à réviser dans la séance">${smIcon("basket")}<b class="smbadge">${basketN(s)}</b>
     </button>
