@@ -893,6 +893,12 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 .evalp .atiles .ptile.dot { height: 18px; max-width: 18px; min-width: 18px; padding: 0; overflow: hidden;
   white-space: nowrap; display: inline-flex; align-items: center;
   transition: max-width .35s ease, height .25s ease, padding .35s ease; }
+.dottip { position: absolute; z-index: 40; pointer-events: none; color: #fff; font-size: 14px; line-height: 1.3;
+  padding: 4px 10px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  animation: tipin .15s ease-out; }
+.dottip.t-conjugaison { background: var(--c-conj); } .dottip.t-declinaison { background: var(--c-decl); }
+.dottip.t-concept { background: var(--c-concept); } .dottip.t-interrogatif { background: var(--c-interr); }
+@keyframes tipin { from { opacity: 0; transform: translateY(4px); } }
 .evalp .atiles .ptile.dot .lbl { opacity: 0; transition: opacity .15s ease; }
 .evalp .atiles .ptile.dot.on { max-width: 640px; height: 31px; padding: 5px 14px; box-shadow: none; }
 .evalp .atiles .ptile.dot.on .lbl { opacity: 1; transition: opacity .25s ease .15s; }

@@ -975,6 +975,22 @@ function closeRoot() {
   document.querySelector("#view .rootbox")?.closest(".fichewrap")?.remove();
   SE.root = null;
 }
+// pastilles repliées : au survol, le nom de l'item s'affiche dans une bulle au-dessus (rien sur une tuile dépliée)
+document.addEventListener("mouseover", ev => {
+  const d = ev.target.closest(".ptile.dot"), old = document.querySelector(".dottip");
+  if (old && old.owner === d && d && !d.classList.contains("on")) return;  // même pastille : la bulle reste
+  old?.remove();
+  if (!d || d.classList.contains("on")) return;
+  const r = d.getBoundingClientRect(), tip = document.createElement("div");
+  tip.className = `dottip t-${[...d.classList].find(c => c.startsWith("t-")).slice(2)}`;
+  tip.innerHTML = d.querySelector(".lbl").innerHTML; tip.owner = d;
+  document.body.appendChild(tip);
+  tip.style.left = `${r.left + r.width / 2 + scrollX - tip.offsetWidth / 2}px`;
+  tip.style.top = `${r.top + scrollY - tip.offsetHeight - 8}px`;
+});
+document.addEventListener("click", ev => {
+  if (ev.target.closest(".ptile.dot")) document.querySelector(".dottip")?.remove();
+});
 function closeFiches() {
   document.querySelector("#view .homefiche")?.remove();
   document.querySelectorAll("#view [data-home].on").forEach(x => x.classList.remove("on"));
