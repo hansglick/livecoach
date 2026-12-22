@@ -35,7 +35,9 @@ def _speakers(t):
 
 
 SPEAKER = {l: _speakers(t) for l, t in TEXTS.items()}
-TEXT_ORDER = sorted(TEXTS, key=lambda l: LI[l])
+# textes à trous (« ____ », ex. 0.34 : un exercice rangé parmi les textes de hebrew-app) : jamais proposés en lecture
+GAPPED = {l for l, t in TEXTS.items() if any("__" in ph["he"] for ph in t["phrases"])}
+TEXT_ORDER = sorted((l for l in TEXTS if l not in GAPPED), key=lambda l: LI[l])
 TYPES = ("conjugaison", "declinaison", "concept")
 # passage surligné de chaque type : le verbe conjugué, la préposition déclinée, tous les mots du concept
 ROLE = {"conjugaison": ("verbe",), "declinaison": ("forme",), "concept": None}
