@@ -397,7 +397,11 @@ const SLIDE = {duration: 650, easing: "cubic-bezier(.65, 0, .35, 1)"};
 function drawSeanceSlide() {
   const had = !!document.querySelector("#view .sbar");
   const ghosts = had ? [...document.querySelectorAll("#view .col > :not(.sbar)")].map(el => {
+    // la copie garde l'état atteint par les animations (smileys estompés, check mark tracé, tuiles apparues) : il est
+    // écrit dans les styles avant la copie, et les animations de la copie ne repartent pas
+    el.getAnimations({subtree: true}).forEach(a => { try { a.commitStyles(); } catch (e) { /* élément caché */ } });
     const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+    [g, ...g.querySelectorAll("*")].forEach(x => { x.style.animation = "none"; x.style.transition = "none"; });
     g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
     Object.assign(g.style, {position: "fixed", top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`,
       height: `${r.height}px`, margin: "0", zIndex: "5", pointerEvents: "none"});
