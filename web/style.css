@@ -835,6 +835,11 @@ mark.tm:hover { filter: brightness(.93); }
 /* lecture : item ciblé et items annexes sous la phrase du prof (tuiles du programme de la séance) */
 .rtiles { margin-top: 18px; display: grid; gap: 14px; }
 .rtiles.ilater.shown { opacity: 1; }
+/* introduction de la lecture : les tuiles surgissent une à une (pop), comme les contraintes */
+.rtiles.ilater .ptile { opacity: 0; transform: scale(.2); }
+.rtiles.ilater.shown .ptile { animation: ctrpop .5s cubic-bezier(.3, 1.6, .5, 1) forwards;
+  animation-delay: calc(var(--i, 0) * .35s); }
+@media (prefers-reduced-motion: reduce) { .rtiles.ilater .ptile { animation: none; opacity: 1; transform: none; } }
 .rtiles h3 { margin: 0; font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase;
   color: var(--grey); }
 /* couleurs des types d'items : partout celles du graphique de Progression (TYPE_COLOR dans app.js) */

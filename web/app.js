@@ -1341,6 +1341,9 @@ function drawReading(s, bar, general, wire) {
     el.innerHTML = esc(READ_SAY.slice(0, k)) + (k < n ? '<span class="caret"></span>' : "");
     if (k < n) return;
     clearInterval(SE.streamTimer);
+    // les tuiles surgissent une à une (pop), puis la fenêtre Texte se dévoile
+    const tiles = document.querySelectorAll("#rtiles .ptile");
+    tiles.forEach((t, i) => t.style.setProperty("--i", i));
     $("rtiles")?.classList.add("shown");
     SE.introTimer = setTimeout(() => {
       const rp = $("readp");
@@ -1354,7 +1357,7 @@ function drawReading(s, bar, general, wire) {
           $("introgow")?.classList.add("shown");
         });
       }, 2400);
-    }, 300);
+    }, 300 + 350 * tiles.length + 200);
   }, Math.min(35, 2200 / n));
 }
 
