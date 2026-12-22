@@ -790,8 +790,20 @@ html.dark .hrev .hbul { color: var(--ink); }
 .tplay.wait { opacity: 0; transform: scale(0); }
 .tplay.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 @media (prefers-reduced-motion: reduce) { .tplay.pop { animation: none; } }
-/* streaming : phrases et passages surlignés pas encore atteints, non affichés */
-mark.tm.wait, .ttext p.wait { display: none; }
+/* séance : la fenêtre Texte se dévoile de haut en bas, comme une fiche */
+.exo.reading.covered { clip-path: inset(0 0 100% 0); }
+.exo.reading.uncover { animation: unveil 2.4s cubic-bezier(.45, 0, .25, 1) both; }
+/* puis chaque passage se surligne : soulignement tracé de droite à gauche, puis fond coloré */
+.ttext mark.tm.pre { border-bottom-color: transparent;
+  background: linear-gradient(var(--tc), var(--tc)) right bottom / 0 3px no-repeat; }
+.ttext mark.tm.pre.on { animation: tmdraw .35s ease-out forwards, tmtint .3s ease-out .3s forwards; }
+@keyframes tmdraw { to { background-size: 100% 3px; } }
+@keyframes tmtint { to { background-color: var(--tbg); } }
+mark.tm.t-conjugaison { --tc: var(--c-conj); --tbg: rgba(107, 63, 212, .16); }
+mark.tm.t-declinaison { --tc: var(--c-decl); --tbg: rgba(232, 116, 28, .17); }
+mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
+@media (prefers-reduced-motion: reduce) { .exo.reading.uncover { animation: none; }
+  .ttext mark.tm.pre.on { animation: none; background-size: 100% 3px; background-color: var(--tbg); } }
 .tflag button { border: 0; background: none; padding: 6px; border-radius: 6px; line-height: 0; opacity: .85; }
 .tflag button:hover, .tflag button.on { opacity: 1; background: var(--bg); }
 .tflag svg { width: calc(42px * var(--k)); height: auto; }

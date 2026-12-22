@@ -1215,7 +1215,7 @@ const ICON_PAUSE = svg(`<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"
 const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="true"><rect width="10" height="20"
   fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20"
   fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
-function phraseHtml(ph, k) {
+function phraseHtml(ph, k, pre = false) {
   // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
   const P = {conjugaison: 0, declinaison: 1, concept: 2};
   const ms = [...ph.marks].sort((x, y) => P[x.t] - P[y.t]), rs = ph.roots || [];
@@ -1229,13 +1229,14 @@ function phraseHtml(ph, k) {
     let t = esc(ph.he.slice(x, y));
     if (x < (ph.sh || 0)) t = `<b class="tspk">${t}</b>`;  // dialogue : nom du protagoniste en gras
     if (wi >= 0) t = `<span class="rword" data-r="p${k}:${wi}">${t}</span>`;
-    if (m) t = `<mark class="tm t-${m.t}" data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
+    if (m) t = `<mark class="tm t-${m.t}${pre ? " pre" : ""}" data-g="${k}:${ms.indexOf(m)}"
+      data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
       || item(m.it).label)}">${t}</mark>`;
     h += t;
   }
   return h;
 }
-// wait : séance, avant l'écriture en streaming (bouton lecture, fin du texte et légende cachés)
+// wait : séance, avant le dévoilement (bouton lecture et fin du texte cachés, passages pas encore surlignés)
 // seance : texte de l'exercice de lecture, sans légende (les tuiles de l'énoncé donnent déjà les items) ;
 // la légende reste dans Ressources
 function textHtml(t, wait = false, seance = false) {
@@ -1248,7 +1249,7 @@ function textHtml(t, wait = false, seance = false) {
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
       aria-label="Écouter le texte">${ICON_PLAY}</button></div>
-    <div class="ttext" id="ttext" dir="rtl" lang="he">${t.phrases.map((ph, k) => `<p>${phraseHtml(ph, k)}</p>`)
+    <div class="ttext" id="ttext" dir="rtl" lang="he">${t.phrases.map((ph, k) => `<p>${phraseHtml(ph, k, wait)}</p>`)
       .join("")}</div>
     <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
       id="tflag" title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
@@ -1277,43 +1278,36 @@ function wireText() {
     if (show) { const tb = $("tbody"); tb.scrollTo({top: box.offsetTop - tb.offsetTop - 8, behavior: "smooth"}); }
   };
 }
-// écriture du texte en streaming, comme l'énoncé d'un exercice : le titre, puis (bouton lecture qui surgit) le texte ;
-// les passages surlignés se colorent quand leur premier caractère s'écrit ; le cadre suit l'écriture. ~20 ms par
-// caractère, plusieurs caractères à la fois pour un long texte (12 s au plus)
-function streamText(onTitle, onEnd) {
-  const nodes = [];
-  for (const root of [$("ttitle"), $("ttext")]) {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (w.nextNode()) nodes.push({n: w.currentNode, t: w.currentNode.data, title: root.id === "ttitle"});
-  }
-  nodes.forEach(x => { x.n.data = ""; });
-  document.querySelectorAll("#ttext mark.tm, #ttext p").forEach(m => m.classList.add("wait"));
-  const total = nodes.reduce((a, x) => a + x.t.length, 0), step = Math.max(1, Math.ceil(total / 600));
-  const caret = document.createElement("span"), tb = $("tbody");
-  caret.className = "caret";
-  let i = 0, j = 0, titled = false;
-  clearInterval(SE.streamTimer);
-  SE.streamTimer = setInterval(() => {
-    if (!tb.isConnected) return clearInterval(SE.streamTimer);
-    let left = step;
-    while (left > 0 && i < nodes.length) {
-      const x = nodes[i], take = Math.min(left, x.t.length - j);
-      j += take; left -= take; x.n.data = x.t.slice(0, j); x.n.after(caret);
-      x.n.parentElement.closest("mark.wait")?.classList.remove("wait");
-      x.n.parentElement.closest("p.wait")?.classList.remove("wait");
-      if (j >= x.t.length) { i += 1; j = 0; }
-      if (!titled && (i >= nodes.length || !nodes[i].title)) { titled = true; onTitle(); }
+// surlignage des passages, un par un du premier au dernier (le soulignement se trace de droite à gauche, puis le fond
+// se colore, comme les aides de la traduction assistée) ; le cadre défile pour montrer chaque passage, puis revient
+// au début du texte
+function highlightText(onEnd) {
+  const tb = $("tbody"), groups = [];
+  document.querySelectorAll("#ttext mark.tm.pre").forEach(m => {
+    const g = groups.at(-1);
+    if (g && g[0].dataset.g === m.dataset.g) g.push(m); else groups.push([m]);
+  });
+  const step = Math.max(250, Math.min(550, 9000 / (groups.length || 1)));
+  let i = 0;
+  const next = () => {
+    if (!tb.isConnected) return;
+    if (i >= groups.length) {
+      SE.introTimer = setTimeout(() => { tb.scrollTo({top: 0, behavior: "smooth"}); onEnd(); }, 500);
+      return;
     }
-    tb.scrollTop = tb.scrollHeight;
-    if (i < nodes.length) return;
-    clearInterval(SE.streamTimer);
-    caret.remove();
-    tb.scrollTop = 0;
-    onEnd();
-  }, 20);
+    const g = groups[i++], r = g[0].getBoundingClientRect(), b = tb.getBoundingClientRect();
+    const out = r.top < b.top + 20 || r.bottom > b.bottom - 20;
+    if (out) tb.scrollTo({top: tb.scrollTop + r.top - b.top - tb.clientHeight / 3, behavior: "smooth"});
+    SE.introTimer = setTimeout(() => {
+      g.forEach(m => m.classList.add("on"));
+      SE.introTimer = setTimeout(next, step);
+    }, out ? 400 : 0);
+  };
+  next();
 }
-// séance : le prof introduit la lecture (phrase écrite caractère par caractère), puis la fenêtre Texte apparaît et le
-// texte s'écrit ; « J'ai lu, continuer » passe à la suite (la lecture n'est pas évaluée)
+// séance : le prof introduit la lecture (phrase écrite caractère par caractère), puis la fenêtre Texte se dévoile de
+// haut en bas (comme une fiche) et les passages se surlignent un par un ; « J'ai lu, continuer » passe à la suite
+// (la lecture n'est pas évaluée)
 // tuiles sous la phrase du prof : l'item pour lequel le texte a été choisi, puis les items annexes (autres fiches
 // dont des passages sont surlignés)
 function readTiles(q, anim) {
@@ -1329,7 +1323,7 @@ function drawReading(s, bar, general, wire) {
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? `<div class="panel info">${general}</div>` : ""}
     <div class="panel exo intro${anim ? " anim" : ""}" id="introp"><div class="ptitle">Lecture</div>
       <p class="say" id="say">${anim ? "" : esc(READ_SAY)}</p>${readTiles(q, anim)}</div>
-    <div class="panel exo reading${anim ? " ilater" : ""}" id="readp">${textHtml(q, anim, true)}</div>
+    <div class="panel exo reading${anim ? " covered" : ""}" id="readp">${textHtml(q, anim, true)}</div>
     <div class="verdict introgo fanchor${anim ? " ilater" : ""}" id="introgow">
       <button class="btn" id="readgo" type="button">J'ai lu, continuer</button></div></div>`;
   wire();
@@ -1349,11 +1343,17 @@ function drawReading(s, bar, general, wire) {
     clearInterval(SE.streamTimer);
     $("rtiles")?.classList.add("shown");
     SE.introTimer = setTimeout(() => {
-      $("readp")?.classList.add("shown");
-      streamText(() => $("tplay")?.classList.replace("wait", "pop"), () => {
-        document.querySelectorAll("#readp .later").forEach(x => x.classList.add("shown"));
-        $("introgow")?.classList.add("shown");
-      });
+      const rp = $("readp");
+      if (!rp) return;
+      scrollTo({top: rp.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
+      rp.classList.replace("covered", "uncover");
+      SE.introTimer = setTimeout(() => {
+        $("tplay")?.classList.replace("wait", "pop");
+        highlightText(() => {
+          document.querySelectorAll("#readp .later").forEach(x => x.classList.add("shown"));
+          $("introgow")?.classList.add("shown");
+        });
+      }, 2400);
     }, 300);
   }, Math.min(35, 2200 / n));
 }
