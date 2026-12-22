@@ -574,12 +574,12 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .smenu .clock.low { color: var(--orange); }
 /* pause : rond blanc, deux barres verticales noires */
 /* sous le minuteur : flèche « question précédente », puis pause (deux barres blanches, sans pastille) */
-.smctl { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 14px; }
-.smstop, .smprev { width: 36px; height: 36px; border: 0; background: none; border-radius: 8px; cursor: pointer;
+.smctl { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.smstop, .smprev { width: 32px; height: 36px; border: 0; background: none; border-radius: 8px; cursor: pointer;
   padding: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
 .smstop { gap: 6px; }
 .smstop i { width: 5px; height: 20px; background: #fff; border-radius: 1.5px; }
-.smprev svg { width: 26px; height: 26px; }
+.smprev svg { width: 24px; height: 24px; }
 .smstop:hover, .smprev:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
 .smprev:disabled { opacity: .35; cursor: default; }
 /* étape passée revue : bandeau en tête, « Retour à la séance » en bas (fond blanc, texte noir) */

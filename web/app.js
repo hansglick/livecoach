@@ -477,6 +477,11 @@ function basketToggle(s) {
 // chrono en pause ; « Retour à la séance » ramène à la question en cours.
 const PAST_KEY = {exercise: "exercise", vocab: "vocab_q", reading: "reading_q", fiche: "intro_q"};
 async function pastBack() {
+  // réponse affichée, en attente de « next » : la séance passe à la question suivante (sans la dessiner)
+  if (!SE.past && SE.answerWait) {
+    SE.quiet = true; SE.answerWait();
+    for (let k = 0; k < 120 && SE.busy; k++) await new Promise(r => setTimeout(r, 50));
+  }
   if (SE.busy) return;
   if (!SE.past) {
     if (SE.basket) basketToggle(SE.s);
@@ -744,7 +749,9 @@ function sideMenu(s, r) {
     <div class="smctl"><button class="smprev" id="smprev" type="button" aria-label="Question précédente"
       title="Revoir la question précédente"${SE.past && !SE.past.i ? " disabled" : ""}>${ICON_BACK}</button>
       <button class="smstop" id="stop" type="button" aria-label="Mettre la séance en pause"
-      title="Mettre la séance en pause"><i></i><i></i></button></div>
+      title="Mettre la séance en pause"><i></i><i></i></button>
+      <button class="smprev" id="smnow" type="button" aria-label="Revenir à la question en cours"
+      title="Revenir à la question en cours"${SE.past ? "" : " disabled"}>${ICON_NOW}</button></div>
     <div class="smscore" title="Score de la séance"><b>${nb(s.score || 0)} / ${max}</b>
       <span>${pct === null ? "–" : `${pct} %`}</span></div>
     <button class="smico smbasket${SE.basket ? " on" : ""}" id="smbasket" type="button"
@@ -785,6 +792,7 @@ function drawMain0(s) {
     $("smquit").onclick = () => logout();
     $("smbasket").onclick = () => { if (SE.past) pastExit(false); basketToggle(SE.s); };
     $("smprev").onclick = () => pastBack();
+    $("smnow").onclick = () => pastExit();
     wireLook();
   };
   if (SE.basket) return drawBasket(s, bar, wire);
@@ -1098,6 +1106,7 @@ function reserveHeight(el, html) {
 // bloc, qui le découvre en glissant vers la gauche
 const ICON_CHEVRON = svg(`<path d="m9 6 6 6-6 6"/>`);
 const ICON_BACK = svg(`<path d="M19 12H5M11 6l-6 6 6 6"/>`);
+const ICON_NOW = svg(`<path d="M4 12h12M11 6l6 6-6 6M20 5v14"/>`);
 // traduction libre : sous la traduction, les tuiles des items pédagogiques de la phrase (place réservée dès le départ,
 // elles surgissent une à une en « pop », comme les contraintes, après la traduction)
 const answerHtml = (he, fr, items) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansblock"><div
@@ -1140,15 +1149,20 @@ async function showAnswer(e, body, path = "/answer") {
   slide.style.transform = `translateX(-${shift}px)`;
   row.classList.add("slid");
   // l'écran reste sur la réponse jusqu'au clic sur « next »
+  // (la flèche « question précédente » peut aussi lever cette attente : la séance passe alors à la question
+  // suivante sans la dessiner, l'écran affichant la question revue)
   await new Promise(res => { const b = $("nextbtn"); b.disabled = false;
-    b.onclick = () => { b.disabled = true; res(); }; });
+    SE.answerWait = res; b.onclick = () => { b.disabled = true; res(); }; });
+  SE.answerWait = null;
   await writing;
   await req;
   SE.busy = false;
+  const quiet = SE.quiet;
+  SE.quiet = false;
   if (!next) return post(path, body);
   SE.s = next; SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
-  drawSeanceSlide();
+  if (!quiet) drawSeanceSlide();
 }
 // réussite (+1 ou +0,5) : le prof trace à la main un check mark noir par-dessus le smiley qui pleure, pendant que
 // les deux smileys s'estompent (même durée). Il glisse avec les smileys et reste.
