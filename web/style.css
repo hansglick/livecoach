@@ -676,6 +676,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .rtitle { text-align: center; font-weight: 700; font-size: 36px; line-height: 1.2; margin: 0 36px; }
 .rlemma { text-align: left; font-size: 24px; margin: 0 36px 2px 0; }  /* mot de base, en haut à gauche */
 .rlemma b { color: var(--ink); } .rlemma i { color: var(--grey); font-size: 17px; }
+.rlemma i .he { font-style: normal; }  /* mot hébreu (ex. forme féminine) : droit, pas en italique */
 .rtitle + .rsens { margin-top: 18px; }
 .rtr { font-style: italic; color: var(--ink); font-size: 17px; margin: 0 36px 14px 0; }  /* traduction du mot */
 .rsens { line-height: 1.45; margin: 0; color: #333; text-align: justify; hyphens: auto; }
