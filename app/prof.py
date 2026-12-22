@@ -695,8 +695,9 @@ def draw_reading(conn, uid, sid, t, rng=random):
 
 def reading_view(conn, uid, rid):
     r = conn.execute("SELECT * FROM readings WHERE id = ?", (rid,)).fetchone()
+    # surlignés : les items à réviser, et toujours l'item ciblé (même s'il a été tiré en repli, en veille ou maîtrisé)
     return {"id": r["id"], "item": r["item_id"],
-            **texts.view(r["lesson"], practice_items(conn, uid, now(conn, uid)))}
+            **texts.view(r["lesson"], practice_items(conn, uid, now(conn, uid)) | {r["item_id"]})}
 
 
 def reading_done(conn, uid, sid, rid):
