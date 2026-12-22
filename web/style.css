@@ -887,6 +887,16 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 .evalp .atiles.go .ptile { animation: ctrpop .5s cubic-bezier(.3, 1.6, .5, 1) forwards;
   animation-delay: calc(.7s + var(--i) * .35s); }
 @media (prefers-reduced-motion: reduce) { .evalp .atiles .ptile { animation: none; opacity: 1; transform: none; } }
+/* pastilles : disques de 18 px ; dépliée (clic) : la tuile, nom de l'item compris, la fiche s'ouvre dessous */
+.evalp .atiles { align-items: center; min-height: 31px; }  /* place d'une tuile dépliée */
+.evalp .atiles .ptile.dot { height: 18px; max-width: 18px; min-width: 18px; padding: 0; overflow: hidden;
+  white-space: nowrap; display: inline-flex; align-items: center;
+  transition: max-width .35s ease, height .25s ease, padding .35s ease; }
+.evalp .atiles .ptile.dot .lbl { opacity: 0; transition: opacity .15s ease; }
+.evalp .atiles .ptile.dot.on { max-width: 640px; height: 31px; padding: 5px 14px; box-shadow: none; }
+.evalp .atiles .ptile.dot.on .lbl { opacity: 1; transition: opacity .25s ease .15s; }
+@media (prefers-reduced-motion: reduce) { .evalp .atiles .ptile.dot, .evalp .atiles .ptile.dot .lbl
+  { transition: none; } }
 /* lecture : « J'ai lu, continuer », fond blanc et texte noir (comme « Commencez! ») */
 #readgo, #unbasket { background: #fff; color: #141414; border-color: #141414; }
 #readgo:hover, #unbasket:hover { background: #f2f2f2; }

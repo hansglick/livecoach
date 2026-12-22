@@ -120,12 +120,11 @@ document.addEventListener("click", e => {
   // dévoilement de haut en bas, l'écran se place au début de la fiche)
   if (b.dataset.home !== undefined) {
     const old = document.querySelector("#view .homefiche"), same = old && old.dataset.id === b.dataset.fiche;
-    if (old) old.remove();
-    document.querySelectorAll("#view [data-home]").forEach(x => x.classList.remove("on"));
+    closeFiches();  // ancienne fiche (de tuile, du livre ouvert ou de racine) masquée, ancienne tuile repliée
     if (same) return;
     b.classList.add("on");
-    closeRoot();
-    document.querySelector("#view .home, #view .panel.programme, #view .fanchor").insertAdjacentHTML("afterend", `<div
+    document.querySelector("#view .home, #view .panel.programme, #view .fanchor, #view .evalp")
+      .insertAdjacentHTML("afterend", `<div
       class="col homefiche"
       data-id="${esc(b.dataset.fiche)}"><div class="fichewrap"><div class="fichebox covered" id="fichebox"><iframe
       id="ficheframe" title="Fiche vidéo" scrolling="no" src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe>
@@ -455,6 +454,10 @@ function ficheTiles(ids, click = true) {
   return [...byFiche.values()].map(g => {
     const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
     const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
+    // pastille (réponse d'une traduction libre) : disque de la couleur du type ; le clic la déplie en tuile (nom de
+    // l'item) et ouvre la fiche sous l'évaluation, un second clic la replie et ferme la fiche
+    if (click === "dot") return `<button class="ptile dot t-${item(g[0]).type}" type="button" data-home
+      data-fiche="${esc(g[0])}" aria-label="${esc(head)}"><span class="lbl">${mixed(head)}${n}</span></button>`;
     // clic : la fiche s'ouvre sous le programme, comme en séance
     if (!click) return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
     return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
@@ -1116,7 +1119,7 @@ const ICON_NOW = svg(`<path d="M4 12h12M11 6l6 6-6 6M20 5v14"/>`);
 const answerHtml = (he, fr, items) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansblock"><div
   class="ans-he" dir="rtl" lang="he"><span id="anshe">${esc(he)}</span>${speaker(he, true)}</div><div class="ans-fr"
   id="ansfr">${esc(fr)}</div>${items && items.length
-  ? `<div class="atiles" id="atiles">${ficheTiles(items, false)}</div>` : ""}</div></div>`;
+  ? `<div class="atiles" id="atiles">${ficheTiles(items, "dot")}</div>` : ""}</div></div>`;
 async function showAnswer(e, body, path = "/answer") {
   if (SE.busy) return;
   SE.busy = true;
