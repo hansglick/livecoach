@@ -137,6 +137,16 @@ def root_ends(sid):
     return [out[k] for k in sorted(out)]
 
 
+def word_root(he, fr):
+    """Question de vocabulaire : le mot entier, quand c'est un mot de vocabulaire dont la racine est référencée (même
+    forme que root_ends, pour l'astérisque et la fiche racine de la réponse)."""
+    root = ROOTS["mot"].get(he)
+    info = ROOTS.get("racines", {}).get(root)
+    if not info:
+        return []
+    return [{"s": 0, "e": len(he), "w": he, "l": he, "r": root, "li": lemma_info("mot", he), "tr": fr, **info}]
+
+
 def with_prep(he):
     inf, *rest = he.strip().split()
     p = " ".join(rest)

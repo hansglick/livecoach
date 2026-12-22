@@ -666,7 +666,6 @@ function sideMenu(s, r) {
     </div>` : "";
   return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
     <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
-    <div class="smcap smtitle">Séance</div>
     <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
       String(Math.floor(r % 60)).padStart(2, "0")}</div>
     <button class="smstop" id="stop" type="button" aria-label="Mettre la séance en pause"
@@ -891,7 +890,9 @@ document.addEventListener("click", ev => {
   if (ev.target.closest("#rclose")) { closeFiches(); return; }
   const el = ev.target.closest("[data-r]");
   if (!el || !el.closest("#view") || ev.target.closest("mark[data-fiche]")) return;
-  const [src, k] = el.dataset.r.split(":"), e = SE.s && SE.s.exercise;
+  // question de vocabulaire : seule la réponse (le mot) a une astérisque
+  const [src, k] = el.dataset.r.split(":"), v = SE.s && SE.s.vocab_q;
+  const e = SE.s && (SE.s.exercise || (v && {answer: {roots: v.roots}}));
   // texte (lecture en séance ou ressources) : « p<phrase>:<mot> » ; exercice : « q » énoncé, « a » réponse
   const r = src[0] === "p" ? ((CUR_TEXT && CUR_TEXT.phrases[+src.slice(1)]) || {roots: []}).roots[+k]
     : e ? ((src === "a" ? (e.answer || {}).roots : e.roots) || [])[+k] : null;
@@ -1366,7 +1367,7 @@ function drawReading(s, bar, general, wire) {
 // puis la réponse qui s'écrit dessous)
 const DRAW_NAME = {recence: "récence", hasard: "hasard", difficulte: "difficulté"};
 function drawVocabQ(s, bar, general, wire) {
-  const q = {...s.vocab_q}, e = {id: `v${s.vocab_q.id}`, answer: {he: q.he, fr: q.fr}};
+  const q = {...s.vocab_q}, e = {id: `v${s.vocab_q.id}`, answer: {he: q.he, fr: q.fr, roots: q.roots}};
   q.fr = q.fr.charAt(0).toUpperCase() + q.fr.slice(1);  // le mot à traduire commence par une majuscule
   const info = `<div class="panel info">${general}<section><h3>Question de vocabulaire</h3><b>Tirage :
     ${DRAW_NAME[q.draw] || q.draw}</b> <span class="small muted">· leçon ${esc(q.lesson)}</span></section></div>`;

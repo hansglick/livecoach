@@ -738,7 +738,7 @@ def end_main(conn, uid, sid):
 def vocab_view(r):
     v = VOCAB_BY_ID[r["element_id"]]
     return {"id": r["id"], "fr": v["fr"], "he": v["he"], "lesson": v["lesson"], "draw": r["draw"],
-            "success": r["success"]}
+            "success": r["success"], "roots": exercises.word_root(v["he"], v["fr"])}
 
 
 def vocab_list(conn, sid):

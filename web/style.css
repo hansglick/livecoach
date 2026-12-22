@@ -597,7 +597,6 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .smdev button { font: inherit; font-size: 10px; padding: 1px 4px; background: #262626; color: #ccc; border: 0;
   border-radius: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .smenu, .smtab svg { transition: none; } }
-.smtitle { margin: 0 0 6px; }  /* mention « Séance » en tête de la barre latérale */
 /* accueil : nom | repères (trait vertical), puis trait horizontal et trois gros logos ; porte en bas à droite */
 .home { min-height: calc(100vh - 56px); display: flex; flex-direction: column; }
 .htop { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 52vh; }
