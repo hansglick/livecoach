@@ -29,10 +29,14 @@ for x in C["items"]:
 
 
 def sentence_items(sid):
-    """Items pédagogiques présents dans une phrase, dans l'ordre de la phrase."""
+    """Items pédagogiques présents dans une phrase, dans l'ordre de la phrase. Sans les mots interrogatifs : dans une
+    phrase du cours, leur annotation marque la partie qui répond à la question (« כל בוקר » pour « מתי »), pour le
+    focus « poser une question », pas un mot interrogatif employé dans la phrase."""
     out = []
     for o in SENTENCES[sid]["occ"]:
         it = ELEM_ITEM.get(o["element"])
+        if it and ITEMS[it]["type"] == "interrogatif":
+            continue
         if it and it not in out:
             out.append(it)
     return out
