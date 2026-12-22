@@ -258,6 +258,12 @@ def intro_next(conn, uid, sid):
     intro = get_intro(conn, sid)
     step = intro.get("step", 0)
     if intro.get("queue") and step < len(INTRO_STEPS) and INTRO_STEPS[step] == "fiche":
+        # fiche lue : gardée (vue telle que présentée) pour pouvoir la revoir pendant la séance
+        g, nth = intro["queue"][0], INTRO_STEPS[:step + 1].count("fiche")
+        view = {"items": g["items"], "item": g["items"][0], "read": nth,
+                "announce": g.get("announce") if nth == 1 else None, "lessons": g.get("lessons", []),
+                "left": len(intro["queue"]) - 1}
+        intro.setdefault("seen", []).append({"at": now(conn, uid), "q": view})
         intro["step"] = step + 1
         put_intro(conn, sid, intro)
 

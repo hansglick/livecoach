@@ -210,7 +210,10 @@ async function route() {
   clearInterval(S.timer); clearInterval(S.beat);
   // l'élève quitte l'écran de séance : le chronomètre s'arrête
   const pg = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
-  if (S.onSeance && pg !== "seance") { seancePause(); SE.basket = false; SE.frozen = null; }
+  if (S.onSeance && pg !== "seance") {
+    seancePause(); SE.basket = false; SE.frozen = null;
+    if (SE.past) { SE.s = SE.past.live; SE.streamed = SE.past.keep.streamed; SE.past = null; }
+  }
   S.onSeance = pg === "seance";
   $("drawer").hidden = true;
   const page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "";
@@ -350,7 +353,7 @@ function seancePause() {
     headers: {"Content-Type": "application/json", Authorization: "Bearer " + S.token}}).catch(() => {});
 }
 async function seanceBeat() {
-  if (!ticking() || !S.onSeance || document.hidden || SE.basket) return;  // programme affiché : séance en pause
+  if (!ticking() || !S.onSeance || document.hidden || held()) return;  // programme ou étape passée : en pause
   try { const r = await api(`/session/${SE.s.id}/beat`, {});
     if (r.status === "main") { SE.t0 = Date.now(); SE.rem0 = r.remaining; } } catch (e) { /* signal suivant */ }
 }
@@ -360,11 +363,13 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => { if (S.onSeance) seancePause(); });
 // séance pas encore commencée (programme affiché) : le chrono ne tourne pas
-// programme des items affiché (SE.basket) : chrono en pause, figé à la valeur du moment de l'ouverture
-const remaining = () => SE.s && SE.s.begun === false ? SE.s.duration : SE.basket && SE.frozen != null ? SE.frozen
+// programme des items affiché (SE.basket) ou étape passée revue (SE.past) : chrono en pause, figé à la valeur du
+// moment de l'ouverture
+const held = () => SE.basket || !!SE.past;
+const remaining = () => SE.s && SE.s.begun === false ? SE.s.duration : held() && SE.frozen != null ? SE.frozen
   : Math.max(0, SE.rem0 - (Date.now() - SE.t0) / 1000);
 function tick() {
-  if (!SE.s || SE.s.status !== "main" || !SE.s.begun || SE.basket) return;
+  if (!SE.s || SE.s.status !== "main" || !SE.s.begun || held()) return;
   const r = remaining(), el = $("clock");
   if (el) { el.textContent = `${String(Math.floor(r / 60)).padStart(2, "0")}:${String(Math.floor(r % 60)).padStart(2,
     "0")}`;
@@ -466,6 +471,74 @@ function basketToggle(s) {
   if (!SE.basket) { SE.frozen = remaining(); SE.basket = true; seancePause(); }
   else { SE.basket = false; SE.t0 = Date.now(); SE.rem0 = SE.frozen; SE.frozen = null; seanceBeat(); }
   scrollTo(0, 0); drawMain(s);
+}
+// Revoir les étapes déjà passées de la séance (flèche de la barre latérale), de la plus récente à la première :
+// exercices, questions de vocabulaire, lectures et fiches présentées. Consultation seule (rien n'est réévalué),
+// chrono en pause ; « Retour à la séance » ramène à la question en cours.
+const PAST_KEY = {exercise: "exercise", vocab: "vocab_q", reading: "reading_q", fiche: "intro_q"};
+async function pastBack() {
+  if (SE.busy) return;
+  if (!SE.past) {
+    if (SE.basket) basketToggle(SE.s);
+    let r;
+    try { r = await api(`/session/${SE.s.id}/past`); } catch (e) { return; }
+    if (!r.steps.length || SE.past) return;
+    SE.frozen = remaining(); seancePause();
+    SE.past = {steps: r.steps, i: r.steps.length, live: SE.s,
+      keep: {streamed: SE.streamed, hint: SE.hint, hintUsed: SE.hintUsed}};
+  }
+  if (!SE.past.i) return;
+  SE.past.i -= 1;
+  const st = SE.past.steps[SE.past.i], q = st[PAST_KEY[st.type]];
+  clearInterval(SE.streamTimer); clearTimeout(SE.introTimer);
+  SE.s = {...SE.past.live, exercise: null, vocab_q: null, intro_q: null, reading_q: null, [PAST_KEY[st.type]]: q};
+  // déjà affichée : pas d'écriture en streaming ni de dévoilement
+  SE.streamed = {exercise: q.id, vocab: `v${q.id}`, reading: `read:${q.id}`,
+    fiche: `intro:${q.item}:${q.read}`}[st.type];
+  SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
+  scrollTo(0, 0); drawMain(SE.s);
+}
+function pastExit(draw = true) {
+  const p = SE.past;
+  if (!p) return;
+  SE.past = null;
+  clearInterval(SE.streamTimer); clearTimeout(SE.introTimer);
+  SE.s = p.live; Object.assign(SE, p.keep); SE.reveal = false; SE.fiche = SE.root = null;
+  SE.t0 = Date.now(); SE.rem0 = SE.frozen; SE.frozen = null; seanceBeat();
+  if (draw) { scrollTo(0, 0); drawMain(SE.s); }
+}
+// écran d'une étape passée : bandeau « n / N », boutons de l'étape remplacés par « Retour à la séance » ; exercice
+// et vocabulaire : note donnée figée (check mark ou smiley qui pleure), réponse affichée d'emblée
+function freezePast() {
+  const p = SE.past, st = p.steps[p.i], col = document.querySelector("#view .col");
+  if (!col) return;
+  col.querySelector(".sbar").insertAdjacentHTML("afterend", `<div class="pastbar">Question précédente ·
+    ${p.i + 1} / ${p.steps.length}</div>`);
+  $("introgow")?.remove();
+  col.insertAdjacentHTML("beforeend", `<div class="verdict pastgo"><button class="btn" id="pastback"
+    type="button">Retour à la séance</button></div>`);
+  $("pastback").onclick = () => pastExit();
+  if (st.type !== "exercise" && st.type !== "vocab") return;
+  const yes = $("yes"), no = $("no");
+  if (!yes) return;
+  yes.disabled = no.disabled = true;
+  yes.style.opacity = 0; no.style.opacity = 1;  // échec : le smiley qui pleure reste, net
+  if (st.result > 0) {
+    no.style.opacity = 0;
+    const box = $("vnote");
+    box.style.left = `${no.offsetLeft + no.offsetWidth / 2 - 65}px`;
+    box.innerHTML = checkSvg(0);
+  }
+  $("vnext").style.visibility = "hidden";
+  const v = st.vocab_q, ans = v ? {he: v.he, fr: v.fr.charAt(0).toUpperCase() + v.fr.slice(1), roots: v.roots}
+    : st.exercise.answer;
+  const box = $("answer");
+  if (!box || !ans) return;
+  box.classList.add("open", "on"); box.style.height = "auto";
+  $("anshe").innerHTML = sentenceHtml(ans.he, [], null, ans.roots, "a");
+  popSpk(box); $("ansfr").classList.add("sweep");
+  const at = $("atiles");
+  if (at) { at.querySelectorAll(".ptile").forEach((x, i) => x.style.setProperty("--i", i)); at.classList.add("go"); }
 }
 function drawBasket(s, bar, wire) {
   $("view").innerHTML = `<div class="col">${bar}<div class="panel programme"><h2>Items à réviser</h2>
@@ -668,8 +741,10 @@ function sideMenu(s, r) {
     <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
     <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
       String(Math.floor(r % 60)).padStart(2, "0")}</div>
-    <button class="smstop" id="stop" type="button" aria-label="Mettre la séance en pause"
-      title="Mettre la séance en pause"><i></i><i></i></button>
+    <div class="smctl"><button class="smprev" id="smprev" type="button" aria-label="Question précédente"
+      title="Revoir la question précédente"${SE.past && !SE.past.i ? " disabled" : ""}>${ICON_BACK}</button>
+      <button class="smstop" id="stop" type="button" aria-label="Mettre la séance en pause"
+      title="Mettre la séance en pause"><i></i><i></i></button></div>
     <div class="smscore" title="Score de la séance"><b>${nb(s.score || 0)} / ${max}</b>
       <span>${pct === null ? "–" : `${pct} %`}</span></div>
     <button class="smico smbasket${SE.basket ? " on" : ""}" id="smbasket" type="button"
@@ -683,7 +758,12 @@ function sideMenu(s, r) {
     <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`;
 }
 
+// étape passée revue : même écran que pendant la séance, sans animation, figé (voir freezePast)
 function drawMain(s) {
+  drawMain0(s);
+  if (SE.past && !SE.basket) freezePast();
+}
+function drawMain0(s) {
   const e = s.exercise, r = remaining();
   const bar = sideMenu(s, r);
   const added = s.lessons_added.length ? `<section><h3>Leçons ajoutées en début de séance</h3>
@@ -703,7 +783,8 @@ function drawMain(s) {
     $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
-    $("smbasket").onclick = () => basketToggle(s);
+    $("smbasket").onclick = () => { if (SE.past) pastExit(false); basketToggle(SE.s); };
+    $("smprev").onclick = () => pastBack();
     wireLook();
   };
   if (SE.basket) return drawBasket(s, bar, wire);
@@ -1016,6 +1097,7 @@ function reserveHeight(el, html) {
 // Réponse possible : bloc (phrase + traduction) suivi d'un trait vertical ; le bouton « next » est posé derrière le
 // bloc, qui le découvre en glissant vers la gauche
 const ICON_CHEVRON = svg(`<path d="m9 6 6 6-6 6"/>`);
+const ICON_BACK = svg(`<path d="M19 12H5M11 6l-6 6 6 6"/>`);
 // traduction libre : sous la traduction, les tuiles des items pédagogiques de la phrase (place réservée dès le départ,
 // elles surgissent une à une en « pop », comme les contraintes, après la traduction)
 const answerHtml = (he, fr, items) => `<div class="answer" id="answer"><hr class="anssep"><div class="ansblock"><div
@@ -1071,6 +1153,9 @@ async function showAnswer(e, body, path = "/answer") {
 // réussite (+1 ou +0,5) : le prof trace à la main un check mark noir par-dessus le smiley qui pleure, pendant que
 // les deux smileys s'estompent (même durée). Il glisse avec les smileys et reste.
 const CHECK_MS = 650;
+const checkSvg = off => `<svg viewBox="0 0 130 64" width="130" height="64" role="img" aria-label="Réussi"><path
+  class="check" d="M44 33 C47 36 52 41 57 47 C59 49 60 49 61 47 C68 33 78 20 92 9" pathLength="1"
+  stroke-dasharray="1" stroke-dashoffset="${off}"/></svg>`;
 function stampScore() {
   const box = $("vnote");
   if (!box) return Promise.resolve();
@@ -1078,9 +1163,7 @@ function stampScore() {
   box.style.left = `${no.offsetLeft + no.offsetWidth / 2 - 65}px`;
   fadeFaces(CHECK_MS);
   // trait de feutre un peu irrégulier : petite descente, puis longue remontée légèrement courbe
-  box.innerHTML = `<svg viewBox="0 0 130 64" width="130" height="64" role="img" aria-label="Réussi"><path
-    class="check" d="M44 33 C47 36 52 41 57 47 C59 49 60 49 61 47 C68 33 78 20 92 9" pathLength="1"
-    stroke-dasharray="1" stroke-dashoffset="${still ? 0 : 1}"/></svg>`;
+  box.innerHTML = checkSvg(still ? 0 : 1);
   if (still) return Promise.resolve();
   const a = box.querySelector(".check").animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}],
     {duration: CHECK_MS, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "forwards"});

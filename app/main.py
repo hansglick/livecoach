@@ -267,6 +267,28 @@ def session_answer(sid: int, a: Answer, uid=Depends(user_id), c=Depends(conn)):
     return session_payload(c, uid, sid)
 
 
+# étapes déjà passées de la séance, dans l'ordre, pour les revoir (consultation seule : rien n'est réévalué)
+@app.get("/api/session/{sid}/past")
+def session_past(sid: int, uid=Depends(user_id), c=Depends(conn)):
+    if not c.execute("SELECT 1 FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone():
+        raise HTTPException(404)
+    steps = []
+    for row in c.execute("SELECT * FROM exercises WHERE session_id = ? AND result IS NOT NULL", (sid,)).fetchall():
+        v = exercise_view(c, row, sid)
+        v["intro"] = None
+        steps.append({"at": row["answered_at"], "type": "exercise", "exercise": v, "result": row["result"]})
+    for row in c.execute("SELECT * FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL",
+                         (sid,)).fetchall():
+        steps.append({"at": row["answered_at"], "type": "vocab", "vocab_q": prof.vocab_view(row),
+                      "result": 1.0 if row["success"] else 0.0})
+    for row in c.execute("SELECT * FROM readings WHERE session_id = ? AND done_at IS NOT NULL", (sid,)).fetchall():
+        steps.append({"at": row["done_at"], "type": "reading", "reading_q": prof.reading_view(c, uid, row["id"])})
+    for x in prof.get_intro(c, sid).get("seen", []):
+        steps.append({"at": x["at"], "type": "fiche", "intro_q": x["q"]})
+    steps.sort(key=lambda x: x["at"])
+    return {"steps": steps}
+
+
 class EndMain(BaseModel):
     early: bool = False  # « Arrêt de la séance » : clôture directe, séance marquée comme interrompue
 

@@ -573,10 +573,20 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .smenu .clock { color: #fff; font-size: 24px; font-weight: 600; }
 .smenu .clock.low { color: var(--orange); }
 /* pause : rond blanc, deux barres verticales noires */
-.smstop { margin-top: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff;
-  display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; padding: 0; }
-.smstop i { width: 5px; height: 16px; background: #141414; border-radius: 1.5px; }
-.smstop:hover { background: #e6e6e6; }
+/* sous le minuteur : flèche « question précédente », puis pause (deux barres blanches, sans pastille) */
+.smctl { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.smstop, .smprev { width: 36px; height: 36px; border: 0; background: none; border-radius: 8px; cursor: pointer;
+  padding: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
+.smstop { gap: 6px; }
+.smstop i { width: 5px; height: 20px; background: #fff; border-radius: 1.5px; }
+.smprev svg { width: 26px; height: 26px; }
+.smstop:hover, .smprev:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.smprev:disabled { opacity: .35; cursor: default; }
+/* étape passée revue : bandeau en tête, « Retour à la séance » en bas (fond blanc, texte noir) */
+.pastbar { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); margin: 0 0 10px; }
+.pastgo { margin-top: 18px; }
+#pastback { background: #fff; color: #141414; border-color: #141414; }
+#pastback:hover { background: #f2f2f2; }
 .smcap { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; margin-top: 6px;
   text-align: center; line-height: 1.3; }
 .smscore { margin-top: 18px; text-align: center; max-width: 96px; }
