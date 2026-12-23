@@ -913,7 +913,7 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
    le carré d'arrêt à sa droite ; arrêté : le micro descend, la réponse s'écrit en haut, la piste se dévoile dessous */
 .repp { margin-top: 14px; }
 .rep { position: relative; min-height: 150px; display: flex; flex-direction: column; align-items: center; }
-.reptxt { margin: 0; font-size: 26px; line-height: 1.5; text-align: center; min-height: 0;
+.reptxt { margin: 0; font-size: 26px; line-height: 1.5; text-align: start; align-self: stretch; min-height: 0;
   max-height: 0; overflow: hidden; transition: max-height .4s; }
 .rep.stopped .reptxt, .rep.done .reptxt { max-height: 200px; margin-top: 4px; }
 .repaud { display: flex; align-items: center; gap: 12px; width: 50%; margin-top: 14px; clip-path: inset(0 100% 0 0); }
