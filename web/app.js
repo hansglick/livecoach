@@ -795,11 +795,11 @@ function repMount() {
         <span class="reptime" id="reptime">${done ? `0:00 / ${repTime(REP_DUR)}` : ""}</span></div>
       <div class="repmic" id="repmic"><button class="recmic" id="recmic" type="button"
         aria-label="Enregistrer la réponse"
-        title="Enregistrer la réponse">${ICON_MIC}</button><button class="recstop" id="recstop" type="button"
-        aria-label="Arrêter l'enregistrement" title="Arrêter l'enregistrement" hidden><i></i></button></div>
+        title="Enregistrer la réponse">${ICON_MIC}</button><span class="recstop" id="recstop"
+        aria-hidden="true">Stop</span></div>
     </div></div>`);
-  $("recmic").onclick = repRecord;
-  $("recstop").onclick = repStop;
+  // le même bouton enregistre (micro) puis arrête (carré rouge, « Stop » dessous)
+  $("recmic").onclick = () => $("rep").classList.contains("rec") ? repStop() : repRecord();
   $("repplay").onclick = repPlay;
   repProgress(REP_AUDIO && REP_AUDIO.duration ? REP_AUDIO.currentTime / REP_AUDIO.duration : 0);
 }
@@ -813,18 +813,18 @@ function repRecord() {
   $("reptime").textContent = "";
   repProgress(0);
   box.classList.add("rec");
-  const st = $("recstop"); st.hidden = false; st.classList.remove("out");
+  const b = $("recmic"); b.setAttribute("aria-label", "Arrêter l'enregistrement"); b.title = "Arrêter l'enregistrement";
 }
-// arrêt : le carré s'estompe ; la fenêtre s'agrandit vers le bas pendant que le micro glisse jusqu'à sa place finale
-// (sous la réponse et la piste, dont la place est réservée) ; puis la réponse s'écrit et la piste se dévoile
+// arrêt : le carré rouge redevient le micro ; la fenêtre s'agrandit vers le bas pendant que le micro glisse jusqu'à sa
+// place finale (sous la réponse et la piste, dont la place est réservée) ; puis la réponse s'écrit et la piste se
+// dévoile
 function repStop() {
-  const box = $("rep"), st = $("recstop"), mic = $("repmic"), txt = $("reptxt");
+  const box = $("rep"), mic = $("repmic"), txt = $("reptxt"), b = $("recmic");
   if (!box.classList.contains("rec")) return;
   box.classList.remove("rec"); box.classList.add("busy");
-  st.classList.add("out");
+  b.setAttribute("aria-label", "Enregistrer la réponse"); b.title = "Enregistrer la réponse";
   repLoad().catch(() => {});
   setTimeout(() => {
-    st.hidden = true;
     const h0 = box.offsetHeight, y0 = mic.getBoundingClientRect().top;
     txt.textContent = REP_FAKE;                 // mesure de la place finale de la réponse
     box.classList.add("stopped");
