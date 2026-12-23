@@ -831,7 +831,8 @@ function repStop() {
     }, 45);
   }, 900);
 }
-// piste factice : la phrase lue par la voix de synthèse ; l'onde est sa vraie forme (crêtes par barre)
+// piste factice : la phrase lue par la voix de synthèse ; oscillogramme (un trait fin qui oscille) dont l'amplitude
+// suit la vraie enveloppe du son ; partie jouée en noir, reste en gris
 let REP_AUDIO = null, REP_PEAKS = null, REP_URL = null;
 async function repLoad() {
   if (REP_URL) return;
@@ -842,7 +843,7 @@ async function repLoad() {
   REP_URL = URL.createObjectURL(new Blob([buf], {type: "audio/mpeg"}));
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const ch = (await ctx.decodeAudioData(buf.slice(0))).getChannelData(0), N = 60, w = Math.floor(ch.length / N);
+    const ch = (await ctx.decodeAudioData(buf.slice(0))).getChannelData(0), N = 120, w = Math.floor(ch.length / N);
     REP_PEAKS = Array.from({length: N}, (_, i) => {
       let m = 0; for (let j = i * w; j < (i + 1) * w; j += 16) m = Math.max(m, Math.abs(ch[j])); return m; });
     const top = Math.max(...REP_PEAKS) || 1; REP_PEAKS = REP_PEAKS.map(v => v / top);
@@ -851,7 +852,7 @@ async function repLoad() {
 }
 async function repWave(anim) {
   try { await repLoad(); } catch (err) { /* sans voix : onde de remplacement */ }
-  if (!REP_PEAKS) REP_PEAKS = Array.from({length: 60},
+  if (!REP_PEAKS) REP_PEAKS = Array.from({length: 120},
     (_, i) => .25 + .6 * Math.abs(Math.sin(i * .7) * Math.cos(i * .23)));
   repDraw(0, anim ? 0 : 1);
   if (anim) { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 700); repDraw(0, k);
@@ -863,12 +864,19 @@ function repDraw(played, grow) {
   cv.width = W * dpr; cv.height = H * dpr;
   const g = cv.getContext("2d"); g.scale(dpr, dpr);
   const css = getComputedStyle(cv), on = css.color, off = css.getPropertyValue("--wave-off").trim() || "#c4c4c4";
-  const n = REP_PEAKS.length, step = W / n, bw = Math.max(2, step - 2);
-  REP_PEAKS.forEach((v, i) => {
-    const h = Math.max(3, v * (H - 4) * grow);
-    g.fillStyle = i / n < played ? on : off;
-    g.beginPath(); g.roundRect(i * step, (H - h) / 2, bw, h, 1.5); g.fill();
-  });
+  const n = REP_PEAKS.length, m = H / 2;
+  const env = x => { const f = x / W * (n - 1), i = Math.floor(f), t = f - i;
+    return REP_PEAKS[i] * (1 - t) + (REP_PEAKS[Math.min(n - 1, i + 1)] || 0) * t; };
+  const seg = (x1, c) => {
+    g.beginPath(); g.strokeStyle = c; g.lineWidth = 1.6; g.lineJoin = "round";
+    for (let x = 0; x <= x1; x += 1) {
+      const y = m + Math.sin(x * .9) * Math.sin(x * .23) * Math.max(.04, env(x)) * (m - 2) * grow;
+      if (x) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.stroke();
+  };
+  seg(W, off);
+  if (played > 0) seg(W * played, on);
 }
 async function repPlay() {
   const b = $("repplay");
