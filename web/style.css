@@ -909,32 +909,45 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 /* lecture : « J'ai lu, continuer », fond blanc et texte noir (comme « Commencez! ») */
 #readgo, #unbasket { background: #fff; color: #141414; border-color: #141414; }
 #readgo:hover, #unbasket:hover { background: #f2f2f2; }
-/* mode IA (maquette) : fenêtre « Réponse » ; micro noir au milieu, rouge et pulsant pendant l'enregistrement avec
-   le carré d'arrêt à sa droite ; arrêté : le micro descend, la réponse s'écrit en haut, la piste se dévoile dessous */
+/* mode IA (maquette) : fenêtre « Réponse » ; micro blanc dans une pastille noire, au milieu ; pendant
+   l'enregistrement la pastille rougit et pulse, le carré d'arrêt à sa droite ; arrêté : la fenêtre grandit vers le bas
+   pendant que le micro glisse à sa place, puis la réponse s'écrit en haut et la piste se dévoile dessous */
 .repp { margin-top: 14px; }
-.rep { position: relative; min-height: 150px; display: flex; flex-direction: column; align-items: center; }
+.rep { position: relative; min-height: 150px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; }
+.rep.grow { overflow: hidden; transition: height .55s cubic-bezier(.4, 0, .2, 1); }
+.rep.grow .repmic { transition: transform .55s cubic-bezier(.4, 0, .2, 1); }
 /* même taille que la phrase de l'exercice, réglée par les boutons « Aa » de la barre latérale */
-.reptxt { margin: 0; font-size: calc(52px * var(--fs, 1)); line-height: 1.5; text-align: start; align-self: stretch;
-  min-height: 0;
-  max-height: 0; overflow: hidden; transition: max-height .4s; }
-.rep.stopped .reptxt, .rep.done .reptxt { max-height: 400px; margin-top: 4px; }
-.repaud { display: flex; align-items: center; gap: 12px; width: 50%; margin-top: 14px; clip-path: inset(0 100% 0 0); }
-.repaud.in, .rep.done .repaud { clip-path: inset(0 0 0 0); transition: clip-path .7s ease-out; }
-.repaud canvas { flex: 1; min-width: 0; height: 40px; color: var(--ink); --wave-off: #c4c4c4; }
-html.dark .repaud canvas { --wave-off: #555; }
+.reptxt { display: none; margin: 4px 0 0; font-size: calc(52px * var(--fs, 1)); line-height: 1.5; text-align: start;
+  align-self: stretch; }
+.rep.stopped, .rep.done { justify-content: flex-start; }
+.rep.stopped .reptxt, .rep.done .reptxt { display: block; }
+/* piste : bouton lecture, trait de progression avec curseur rond, durée ; dévoilée dans le sens de la lecture
+   (de droite à gauche pour une réponse en hébreu) */
+.repaud { display: none; align-items: center; gap: 12px; width: 50%; margin-top: 14px; visibility: hidden;
+  clip-path: inset(0 100% 0 0); }
+.repaud.rtl { clip-path: inset(0 0 0 100%); }
+.rep.stopped .repaud, .rep.done .repaud { display: flex; }
+.repaud.in { visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .7s ease-out; }
+.rep.done .repaud.in { transition: none; }
 .repplay { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel);
   display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
 .repplay svg { width: 16px; height: 16px; }
 .repplay.fail { background: var(--grey-2); }
-.repmic { position: relative; display: flex; align-items: center; margin: auto 0; padding: 8px 0;
-  transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
-.rep.stopped .repmic, .rep.done .repmic { margin: 18px 0 0; }
-.recmic { width: 64px; height: 64px; border-radius: 50%; border: 0; background: none; color: var(--ink);
-  display: grid; place-items: center; cursor: pointer; padding: 0; transition: color .25s; }
-.recmic svg { width: 40px; height: 40px; }
-.rep.stopped .recmic svg, .rep.done .recmic svg { width: 30px; height: 30px; }
-.recmic:hover { background: rgba(127, 127, 127, .1); }
-.rep.rec .recmic { color: #d62828; animation: recglow 1.6s ease-out infinite; }
+.reptrack { position: relative; flex: 1; height: 4px; border-radius: 2px; background: #c9c9c9; margin: 0 7px; }
+html.dark .reptrack { background: #4a4a4a; }
+.reptrack i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: var(--ink); }
+.reptrack b { position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: var(--ink); }
+.reptime { font-size: 13px; color: var(--grey-2); font-variant-numeric: tabular-nums; flex: none; }
+.repmic { position: relative; display: flex; align-items: center; padding: 8px 0; }
+.rep.stopped .repmic, .rep.done .repmic { margin-top: 18px; }
+/* micro 33 % plus grand qu'avant (53 px), blanc dans une pastille noire */
+.recmic { width: 85px; height: 85px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel);
+  display: grid; place-items: center; cursor: pointer; padding: 0; transition: background .25s; }
+.recmic svg { width: 53px; height: 53px; }
+.recmic:hover { background: #333; }
+.rep.rec .recmic { background: #d62828; color: #fff; animation: recglow 1.6s ease-out infinite; }
 @keyframes recglow { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .45); }
   70% { box-shadow: 0 0 0 22px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
 .recstop { position: absolute; left: calc(100% + 16px); top: 50%; margin-top: -17px; width: 34px; height: 34px;
@@ -942,4 +955,5 @@ html.dark .repaud canvas { --wave-off: #555; }
   place-items: center; animation: spkpop .3s ease-out; transition: opacity .3s; }
 .recstop i { width: 26px; height: 26px; background: var(--ink); border-radius: 3px; }
 .recstop.out { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; }
+  .rep.grow, .rep.grow .repmic { transition: none; } }

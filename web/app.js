@@ -773,122 +773,109 @@ function drawMain(s) {
 }
 
 // Mode IA (maquette, design seulement) : fenêtre « Réponse » entre l'exercice et l'évaluation. Le micro « enregistre »
-// (rien n'est capté), puis une réponse factice s'écrit et sa piste (voix de synthèse) se dévoile en ondes. Rien n'est
-// évalué ni envoyé : la séance continue avec les smileys de l'évaluation, comme en AE.
+// (rien n'est capté), puis une réponse factice s'écrit et sa piste (voix de synthèse) se dévoile. Rien n'est évalué ni
+// envoyé : la séance continue avec les smileys de l'évaluation, comme en AE.
 const REP_FAKE = "אני לומד עברית כל יום בבוקר עם המורה שלי.";
+const repRtl = t => /[\u0590-\u05FF]/.test(t);
 const ICON_MIC = svg(`<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
   <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/>`);
 const repKey = s => s.exercise ? s.exercise.id : s.vocab_q ? `v${s.vocab_q.id || s.vocab_q.fr}` : null;
+const repTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function repMount() {
   const ev = document.querySelector("#view .evalp"), s = SE.s;
   document.querySelectorAll("#view .repp").forEach(x => x.remove());
   if (evalMode() !== "ia" || !ev || SE.basket || !s || !repKey(s)) return;
-  const done = SE.rep && SE.rep.key === repKey(s);
+  const done = SE.rep && SE.rep.key === repKey(s), rtl = repRtl(REP_FAKE);
   ev.insertAdjacentHTML("beforebegin", `<div class="panel repp"><div class="ptitle">Réponse</div>
-    <div class="rep${done ? " done" : ""}" id="rep"><p class="reptxt he" id="reptxt" dir="rtl">${done ? esc(REP_FAKE)
-      : ""}</p><div class="repaud" id="repaud"${done ? "" : " hidden"}><button class="repplay" id="repplay"
-      type="button" aria-label="Écouter la réponse" title="Écouter la réponse">${ICON_PLAY}</button>
-      <canvas id="repwave" height="40"></canvas></div>
-      <div class="repmic"><button class="recmic" id="recmic" type="button" aria-label="Enregistrer la réponse"
+    <div class="rep${done ? " done" : ""}" id="rep"><p class="reptxt${rtl ? " he" : ""}" id="reptxt"
+      dir="${rtl ? "rtl" : "ltr"}">${done ? esc(REP_FAKE) : ""}</p>
+      <div class="repaud${rtl ? " rtl" : ""}${done ? " in" : ""}" id="repaud"><button class="repplay" id="repplay"
+        type="button" aria-label="Écouter la réponse" title="Écouter la réponse">${ICON_PLAY}</button>
+        <div class="reptrack" id="reptrack"><i id="repfill"></i><b id="repknob"></b></div>
+        <span class="reptime" id="reptime">0:00 / ${REP_DUR ? repTime(REP_DUR) : "0:00"}</span></div>
+      <div class="repmic" id="repmic"><button class="recmic" id="recmic" type="button"
+        aria-label="Enregistrer la réponse"
         title="Enregistrer la réponse">${ICON_MIC}</button><button class="recstop" id="recstop" type="button"
         aria-label="Arrêter l'enregistrement" title="Arrêter l'enregistrement" hidden><i></i></button></div>
     </div></div>`);
   $("recmic").onclick = repRecord;
   $("recstop").onclick = repStop;
   $("repplay").onclick = repPlay;
-  if (done) repWave(false);
+  repProgress(REP_AUDIO && REP_AUDIO.duration ? REP_AUDIO.currentTime / REP_AUDIO.duration : 0);
 }
 function repRecord() {
   const box = $("rep");
-  if (box.classList.contains("rec")) return;
-  if (REP_AUDIO) REP_AUDIO.pause();
+  if (box.classList.contains("rec") || box.classList.contains("busy")) return;
+  if (REP_AUDIO) { REP_AUDIO.pause(); REP_AUDIO.currentTime = 0; }
   clearInterval(SE.repTimer); SE.rep = null;
-  box.classList.remove("done", "stopped");
-  $("reptxt").textContent = ""; $("repaud").hidden = true; $("repaud").classList.remove("in");
+  box.classList.remove("done", "stopped"); box.style.height = "";
+  $("reptxt").textContent = ""; $("reptxt").style.minHeight = ""; $("repaud").classList.remove("in");
+  repProgress(0);
   box.classList.add("rec");
   const st = $("recstop"); st.hidden = false; st.classList.remove("out");
 }
+// arrêt : le carré s'estompe ; la fenêtre s'agrandit vers le bas pendant que le micro glisse jusqu'à sa place finale
+// (sous la réponse et la piste, dont la place est réservée) ; puis la réponse s'écrit et la piste se dévoile
 function repStop() {
-  const box = $("rep"), st = $("recstop");
+  const box = $("rep"), st = $("recstop"), mic = $("repmic"), txt = $("reptxt");
   if (!box.classList.contains("rec")) return;
-  box.classList.remove("rec");
+  box.classList.remove("rec"); box.classList.add("busy");
   st.classList.add("out");
-  setTimeout(() => { st.hidden = true; box.classList.add("stopped"); }, 300);  // le micro descend
-  // réponse écrite factice, caractère par caractère, puis la piste audio se dévoile
+  repLoad().catch(() => {});
   setTimeout(() => {
-    const el = $("reptxt"); if (!el) return;
-    const n = REP_FAKE.length; let k = 0;
-    SE.repTimer = setInterval(() => {
-      k += 1;
-      if (!el.isConnected) return clearInterval(SE.repTimer);
-      if (k < n) { el.innerHTML = esc(REP_FAKE.slice(0, k)) + '<span class="caret"></span>'; return; }
-      clearInterval(SE.repTimer);
-      el.textContent = REP_FAKE;
-      SE.rep = {key: repKey(SE.s)};
-      $("repaud").hidden = false;
-      requestAnimationFrame(() => $("repaud").classList.add("in"));
-      repWave(true);
-    }, 45);
-  }, 900);
+    st.hidden = true;
+    const h0 = box.offsetHeight, y0 = mic.getBoundingClientRect().top;
+    txt.textContent = REP_FAKE;                 // mesure de la place finale de la réponse
+    box.classList.add("stopped");
+    const th = txt.offsetHeight, h1 = box.offsetHeight, y1 = mic.getBoundingClientRect().top;
+    txt.style.minHeight = `${th}px`; txt.textContent = "";
+    box.style.height = `${h0}px`; mic.style.transform = `translateY(${y0 - y1}px)`;
+    box.getBoundingClientRect();
+    box.classList.add("grow");
+    box.style.height = `${h1}px`; mic.style.transform = "";
+    setTimeout(() => {
+      box.classList.remove("grow"); box.style.height = "";
+      const n = REP_FAKE.length; let k = 0;
+      SE.repTimer = setInterval(() => {
+        k += 1;
+        if (!txt.isConnected) return clearInterval(SE.repTimer);
+        if (k < n) { txt.innerHTML = esc(REP_FAKE.slice(0, k)) + '<span class="caret"></span>'; return; }
+        clearInterval(SE.repTimer);
+        txt.textContent = REP_FAKE;
+        SE.rep = {key: repKey(SE.s)};
+        box.classList.remove("busy");
+        $("repaud").classList.add("in");
+      }, 45);
+    }, 600);
+  }, 300);
 }
-// piste factice : la phrase lue par la voix de synthèse ; oscillogramme (un trait fin qui oscille) dont l'amplitude
-// suit la vraie enveloppe du son ; partie jouée en noir, reste en gris
-let REP_AUDIO = null, REP_PEAKS = null, REP_URL = null;
+// piste factice : la phrase lue par la voix de synthèse ; barre de progression, curseur rond et durée
+let REP_AUDIO = null, REP_DUR = 0;
 async function repLoad() {
-  if (REP_URL) return;
+  if (REP_AUDIO) return;
   const r = await fetch(`/api/tts?text=${encodeURIComponent(REP_FAKE)}`,
     {headers: {Authorization: "Bearer " + S.token}});
   if (!r.ok) throw new Error("tts");
-  const buf = await r.arrayBuffer();
-  REP_URL = URL.createObjectURL(new Blob([buf], {type: "audio/mpeg"}));
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const ch = (await ctx.decodeAudioData(buf.slice(0))).getChannelData(0), N = 120, w = Math.floor(ch.length / N);
-    REP_PEAKS = Array.from({length: N}, (_, i) => {
-      let m = 0; for (let j = i * w; j < (i + 1) * w; j += 16) m = Math.max(m, Math.abs(ch[j])); return m; });
-    const top = Math.max(...REP_PEAKS) || 1; REP_PEAKS = REP_PEAKS.map(v => v / top);
-    ctx.close();
-  } catch (err) { REP_PEAKS = null; }
+  const a = new Audio(URL.createObjectURL(await r.blob()));
+  REP_AUDIO = a;
+  a.onloadedmetadata = () => { REP_DUR = a.duration; repProgress(0); };
+  a.onplay = () => { const p = $("repplay"); if (p) p.innerHTML = ICON_PAUSE; };
+  a.onpause = a.onended = () => { const p = $("repplay"); if (p) p.innerHTML = ICON_PLAY;
+    if (a.ended) { a.currentTime = 0; repProgress(0); } };
+  a.ontimeupdate = () => repProgress(a.duration ? a.currentTime / a.duration : 0);
 }
-async function repWave(anim) {
-  try { await repLoad(); } catch (err) { /* sans voix : onde de remplacement */ }
-  if (!REP_PEAKS) REP_PEAKS = Array.from({length: 120},
-    (_, i) => .25 + .6 * Math.abs(Math.sin(i * .7) * Math.cos(i * .23)));
-  repDraw(0, anim ? 0 : 1);
-  if (anim) { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 700); repDraw(0, k);
-    if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-}
-function repDraw(played, grow) {
-  const cv = $("repwave"); if (!cv || !REP_PEAKS) return;
-  const W = cv.clientWidth, H = 40, dpr = window.devicePixelRatio || 1;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const css = getComputedStyle(cv), on = css.color, off = css.getPropertyValue("--wave-off").trim() || "#c4c4c4";
-  const n = REP_PEAKS.length, m = H / 2;
-  const env = x => { const f = x / W * (n - 1), i = Math.floor(f), t = f - i;
-    return REP_PEAKS[i] * (1 - t) + (REP_PEAKS[Math.min(n - 1, i + 1)] || 0) * t; };
-  const seg = (x1, c) => {
-    g.beginPath(); g.strokeStyle = c; g.lineWidth = 1.6; g.lineJoin = "round";
-    for (let x = 0; x <= x1; x += 1) {
-      const y = m + Math.sin(x * .9) * Math.sin(x * .23) * Math.max(.04, env(x)) * (m - 2) * grow;
-      if (x) g.lineTo(x, y); else g.moveTo(x, y);
-    }
-    g.stroke();
-  };
-  seg(W, off);
-  if (played > 0) seg(W * played, on);
+function repProgress(f) {
+  const fill = $("repfill"), knob = $("repknob"), t = $("reptime");
+  if (!fill) return;
+  fill.style.width = `${f * 100}%`; knob.style.left = `${f * 100}%`;
+  if (t) t.textContent = `${repTime(f * REP_DUR)} / ${repTime(REP_DUR)}`;
 }
 async function repPlay() {
   const b = $("repplay");
   if (REP_AUDIO && !REP_AUDIO.paused) { REP_AUDIO.pause(); return; }
   try { await repLoad(); } catch (err) { b.classList.add("fail"); setTimeout(() => b.classList.remove("fail"), 1200);
     return; }
-  if (!REP_AUDIO) REP_AUDIO = new Audio(REP_URL);
-  const a = REP_AUDIO;
-  a.onplay = () => { const p = $("repplay"); if (p) p.innerHTML = ICON_PAUSE; };
-  a.onpause = a.onended = () => { const p = $("repplay"); if (p) p.innerHTML = ICON_PLAY; if (a.ended) repDraw(0, 1); };
-  a.ontimeupdate = () => repDraw(a.duration ? a.currentTime / a.duration : 0, 1);
-  a.play();
+  REP_AUDIO.play();
 }
 function drawMain0(s) {
   const e = s.exercise, r = remaining();
