@@ -191,19 +191,7 @@ async function boot() {
 async function refreshMe() {
   S.me = await api("/me");
   $("pseudo").textContent = S.me.pseudo;
-  const dc = $("devclock");
-  dc.hidden = !S.me.dev;
-  if (S.me.dev) {
-    dc.innerHTML = `Horloge simulée : ${esc(new Date(S.me.now * 1000).toLocaleString("fr-FR"))}
-      ${S.me.offset_days ? `(+${Math.round(S.me.offset_days * 10) / 10} j)` : ""}
-      <button data-adv="1">+1 j</button><button data-adv="7">+7 j</button><button data-adv="30">+30 j</button>`;
-  }
 }
-document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-adv]"); if (!b) return;
-  await api("/dev/advance", {days: +b.dataset.adv});
-  route();
-});
 
 async function route() {
   clearInterval(S.timer); clearInterval(S.beat);
@@ -743,12 +731,16 @@ const smIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // nombre d'items de la corbeille : une tuile par fiche vidéo (sous-items d'une conjugaison comptés une fois)
 const basketN = s => s.basket ? Object.values(s.basket).reduce((n, xs) => n
   + new Set(xs.map(id => item(id).fiche.id)).size, 0) : 0;
+// mode d'évaluation : AE (l'élève s'auto-évalue, par défaut) ou IA (des modèles évaluent ; pas encore branché)
+const evalMode = () => localStorage.getItem("prof-eval") === "ia" ? "ia" : "ae";
+function evalToggle() {
+  const ia = evalMode() === "ia";
+  return `<div class="smeval"><span>AE</span><button class="smevsw${ia ? " ia" : ""}" id="smeval" type="button"
+    role="switch" aria-checked="${ia}" aria-label="Évaluation par l'IA (sinon auto-évaluation)"
+    title="AE : auto-évaluation · IA : évaluation par l'IA"><b></b></button><span>IA</span></div>`;
+}
 function sideMenu(s, r) {
   const max = s.score_max || 0, pct = max ? Math.round(100 * s.score / max) : null;
-  const dev = S.me && S.me.dev ? `<div class="smdev"><span><button data-adv="1">+1 j</button>
-      <button data-adv="7">+7 j</button>
-      <button data-adv="30">+30 j</button></span>
-    </div>` : "";
   return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
     <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
     <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
@@ -759,6 +751,7 @@ function sideMenu(s, r) {
       title="Mettre la séance en pause"><i></i><i></i></button>
       <button class="smprev" id="smnow" type="button" aria-label="Revenir à la question en cours"
       title="Revenir à la question en cours"${SE.past ? "" : " disabled"}>${ICON_NOW}</button></div>
+    ${evalToggle()}
     <div class="smscore" title="Score de la séance"><b>${pct === null ? "–" : `${pct} %`}</b>
       <span>${nb(s.score || 0)} / ${max}</span></div>
     <button class="smico smbasket${SE.basket ? " on" : ""}" id="smbasket" type="button"
@@ -768,7 +761,7 @@ function sideMenu(s, r) {
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
     <button class="smico" type="button" title="Professeur (bientôt)" disabled>${smIcon("prof")}</button>
-    ${lookMenu()}<div class="smfill"></div>${dev}
+    ${lookMenu()}<div class="smfill"></div>
     <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`;
 }
 
@@ -797,6 +790,9 @@ function drawMain0(s) {
     $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
+    $("smeval").onclick = () => { const ia = evalMode() !== "ia";
+      localStorage.setItem("prof-eval", ia ? "ia" : ""); $("smeval").classList.toggle("ia", ia);
+      $("smeval").setAttribute("aria-checked", ia); };
     $("smbasket").onclick = () => { if (SE.past) pastExit(false); basketToggle(SE.s); };
     $("smprev").onclick = () => pastBack();
     $("smnow").onclick = () => pastExit();

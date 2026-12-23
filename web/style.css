@@ -26,9 +26,6 @@ h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
 .top .who { margin-left: auto; display: flex; gap: 16px; align-items: center; color: #cfcfcf; }
 .link { background: none; border: 0; color: inherit; text-decoration: underline; padding: 0; }
 .badge { background: var(--orange); color: #fff; border-radius: 9px; padding: 0 7px; font-size: 12px; }
-.devclock { font-size: 12px; color: #fff; display: flex; gap: 6px; align-items: center; border: 1px dashed #777;
-  padding: 2px 8px; border-radius: 4px; }
-.devclock button { background: #333; color: #fff; border: 0; border-radius: 3px; padding: 1px 6px; font-size: 12px; }
 
 main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; }
@@ -582,6 +579,15 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .smprev svg { width: 24px; height: 24px; }
 .smstop:hover, .smprev:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
 .smprev:disabled { opacity: .35; cursor: default; }
+/* mode d'évaluation : AE à gauche, IA à droite ; rail gris, bouton blanc */
+.smeval { margin-top: 10px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
+  letter-spacing: .05em; color: #e8e8e8; }
+.smevsw { position: relative; width: 40px; height: 22px; border: 0; border-radius: 11px; background: #6a6a6a;
+  cursor: pointer; padding: 0; flex: none; }
+.smevsw b { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  transition: transform .25s cubic-bezier(.4, 0, .2, 1); }
+.smevsw.ia b { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) { .smevsw b { transition: none; } }
 /* étape passée revue : bandeau en tête, « Retour à la séance » en bas (fond blanc, texte noir) */
 .pastbar { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); margin: 0 0 10px; }
 .pastgo { margin-top: 18px; }
@@ -602,10 +608,6 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .smico:disabled { color: #6a6a6a; cursor: default; background: none; }
 .smico svg { width: 24px; height: 24px; }
 .smfill { flex: 1; }
-.smdev { font-size: 10px; color: #8c8c8c; text-align: center; margin-bottom: 8px; }
-.smdev span { display: flex; gap: 2px; justify-content: center; margin-top: 3px; }
-.smdev button { font: inherit; font-size: 10px; padding: 1px 4px; background: #262626; color: #ccc; border: 0;
-  border-radius: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .smenu, .smtab svg { transition: none; } }
 /* accueil : nom | repères (trait vertical), puis trait horizontal et trois gros logos ; porte en bas à droite */
 .home { min-height: calc(100vh - 56px); display: flex; flex-direction: column; }
