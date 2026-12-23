@@ -918,18 +918,23 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 .rep.grow { overflow: hidden; transition: height .55s cubic-bezier(.4, 0, .2, 1); }
 .rep.grow .repmic { transition: transform .55s cubic-bezier(.4, 0, .2, 1); }
 /* même taille que la phrase de l'exercice, réglée par les boutons « Aa » de la barre latérale */
-.reptxt { display: none; margin: 4px 0 0; font-size: calc(52px * var(--fs, 1)); line-height: 1.5; text-align: start;
+.reptxt { display: none; margin: 4px 0 0; font-size: calc(52px * var(--fs, 1)); line-height: 1.5; text-align: center;
   align-self: stretch; }
+.reptxt .caret { margin-inline-end: -2px; }
+.reptxt .ghost { color: transparent; }
 .rep.stopped, .rep.done { justify-content: flex-start; }
 .rep.stopped .reptxt, .rep.done .reptxt { display: block; }
-/* piste : bouton lecture, trait de progression avec curseur rond, durée ; dévoilée dans le sens de la lecture
-   (de droite à gauche pour une réponse en hébreu) */
-.repaud { display: none; align-items: center; gap: 12px; width: 50%; margin-top: 14px; visibility: hidden;
-  clip-path: inset(0 100% 0 0); }
-.repaud.rtl { clip-path: inset(0 0 0 100%); }
+/* piste, centrée : bouton lecture (pop), puis trait de progression avec curseur rond déroulé de gauche à droite (quelle
+   que soit la langue), puis la durée qui s'écrit */
+.repaud { display: none; align-items: center; gap: 12px; width: 50%; margin-top: 14px; visibility: hidden; }
 .rep.stopped .repaud, .rep.done .repaud { display: flex; }
-.repaud.in { visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .7s ease-out; }
-.rep.done .repaud.in { transition: none; }
+.repaud.in { visibility: visible; }
+.repaud .reptrack { clip-path: inset(-8px 100% -8px -8px); }
+.repaud.in .repplay { animation: spkpop .35s ease-out both; }
+.repaud.in .reptrack { clip-path: inset(-8px -8px -8px -8px); transition: clip-path .8s ease-out .4s; }
+.rep.done .repaud.in .repplay { animation: none; }
+.rep.done .repaud.in .reptrack { transition: none; }
+.reptime { min-width: 6.5em; }
 .repplay { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel);
   display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
 .repplay svg { width: 16px; height: 16px; }
@@ -942,10 +947,10 @@ html.dark .reptrack { background: #4a4a4a; }
 .reptime { font-size: 13px; color: var(--grey-2); font-variant-numeric: tabular-nums; flex: none; }
 .repmic { position: relative; display: flex; align-items: center; padding: 8px 0; }
 .rep.stopped .repmic, .rep.done .repmic { margin-top: 18px; }
-/* micro 33 % plus grand qu'avant (53 px), blanc dans une pastille noire */
-.recmic { width: 85px; height: 85px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel);
+/* micro blanc dans une pastille noire */
+.recmic { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel);
   display: grid; place-items: center; cursor: pointer; padding: 0; transition: background .25s; }
-.recmic svg { width: 53px; height: 53px; }
+.recmic svg { width: 40px; height: 40px; }
 .recmic:hover { background: #333; }
 .rep.rec .recmic { background: #d62828; color: #fff; animation: recglow 1.6s ease-out infinite; }
 @keyframes recglow { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .45); }

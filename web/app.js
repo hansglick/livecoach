@@ -789,10 +789,10 @@ function repMount() {
   ev.insertAdjacentHTML("beforebegin", `<div class="panel repp"><div class="ptitle">Réponse</div>
     <div class="rep${done ? " done" : ""}" id="rep"><p class="reptxt${rtl ? " he" : ""}" id="reptxt"
       dir="${rtl ? "rtl" : "ltr"}">${done ? esc(REP_FAKE) : ""}</p>
-      <div class="repaud${rtl ? " rtl" : ""}${done ? " in" : ""}" id="repaud"><button class="repplay" id="repplay"
+      <div class="repaud${done ? " in" : ""}" id="repaud"><button class="repplay" id="repplay"
         type="button" aria-label="Écouter la réponse" title="Écouter la réponse">${ICON_PLAY}</button>
         <div class="reptrack" id="reptrack"><i id="repfill"></i><b id="repknob"></b></div>
-        <span class="reptime" id="reptime">0:00 / ${REP_DUR ? repTime(REP_DUR) : "0:00"}</span></div>
+        <span class="reptime" id="reptime">${done ? `0:00 / ${repTime(REP_DUR)}` : ""}</span></div>
       <div class="repmic" id="repmic"><button class="recmic" id="recmic" type="button"
         aria-label="Enregistrer la réponse"
         title="Enregistrer la réponse">${ICON_MIC}</button><button class="recstop" id="recstop" type="button"
@@ -810,6 +810,7 @@ function repRecord() {
   clearInterval(SE.repTimer); SE.rep = null;
   box.classList.remove("done", "stopped"); box.style.height = "";
   $("reptxt").textContent = ""; $("reptxt").style.minHeight = ""; $("repaud").classList.remove("in");
+  $("reptime").textContent = "";
   repProgress(0);
   box.classList.add("rec");
   const st = $("recstop"); st.hidden = false; st.classList.remove("out");
@@ -839,15 +840,31 @@ function repStop() {
       SE.repTimer = setInterval(() => {
         k += 1;
         if (!txt.isConnected) return clearInterval(SE.repTimer);
-        if (k < n) { txt.innerHTML = esc(REP_FAKE.slice(0, k)) + '<span class="caret"></span>'; return; }
+        if (k < n) { txt.innerHTML = esc(REP_FAKE.slice(0, k)) + '<span class="caret"></span><span class="ghost">'
+          + esc(REP_FAKE.slice(k)) + "</span>"; return; }
         clearInterval(SE.repTimer);
         txt.textContent = REP_FAKE;
         SE.rep = {key: repKey(SE.s)};
-        box.classList.remove("busy");
-        $("repaud").classList.add("in");
+        repShowAudio();
       }, 45);
     }, 600);
   }, 300);
+}
+// dévoilement de la piste : le bouton lecture apparaît (pop), puis le trait se déroule de gauche à droite, puis la
+// durée s'écrit caractère par caractère
+function repShowAudio() {
+  const aud = $("repaud"); if (!aud) return;
+  aud.classList.add("in");
+  setTimeout(() => {
+    const t = $("reptime"); if (!t) return;
+    const full = `0:00 / ${repTime(REP_DUR)}`; let k = 0;
+    SE.repTimer = setInterval(() => {
+      k += 1;
+      if (!t.isConnected) return clearInterval(SE.repTimer);
+      t.textContent = full.slice(0, k);
+      if (k >= full.length) { clearInterval(SE.repTimer); $("rep")?.classList.remove("busy"); }
+    }, 45);
+  }, 1250);
 }
 // piste factice : la phrase lue par la voix de synthèse ; barre de progression, curseur rond et durée
 let REP_AUDIO = null, REP_DUR = 0;
@@ -868,7 +885,8 @@ function repProgress(f) {
   const fill = $("repfill"), knob = $("repknob"), t = $("reptime");
   if (!fill) return;
   fill.style.width = `${f * 100}%`; knob.style.left = `${f * 100}%`;
-  if (t) t.textContent = `${repTime(f * REP_DUR)} / ${repTime(REP_DUR)}`;
+  if (t && (f || !$("rep").classList.contains("busy")) && t.textContent)
+    t.textContent = `${repTime(f * REP_DUR)} / ${repTime(REP_DUR)}`;
 }
 async function repPlay() {
   const b = $("repplay");
