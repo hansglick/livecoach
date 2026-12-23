@@ -951,8 +951,6 @@ html.dark .reptrack { background: #4a4a4a; }
 /* sous le micro : « Enregistrer ma réponse », puis « Arrêter l'enregistrement » pendant l'enregistrement ; même format
    que la consigne de l'exercice (gris, italique, taille réglée par les boutons « Aa ») */
 .reclbl { font-size: calc(25.5px * var(--fs, 1)); font-style: italic; color: var(--grey); white-space: nowrap; }
-.reclbl .fl { display: inline-block; animation: flflip .09s linear; }
-@keyframes flflip { from { transform: scaleY(.2); opacity: .5; } }
 .rep.stopped .repmic, .rep.done .repmic { margin-top: 18px; }
 /* micro blanc dans une pastille noire ; pendant l'enregistrement, il devient un carré rouge entouré d'une lueur rouge
    qui pulse (clic : arrêt) */
