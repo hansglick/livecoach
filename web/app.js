@@ -779,6 +779,24 @@ const REP_FAKE = "אני לומד עברית כל יום בבוקר עם המו�
 const repRtl = t => /[\u0590-\u05FF]/.test(t);
 const ICON_MIC = svg(`<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
   <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/>`);
+const REC_LBL = ["Enregistrer ma réponse", "Arrêter l'enregistrement"];
+// « affichage de gare » : chaque lettre fait défiler des lettres au hasard avant de se fixer, de gauche à droite
+function flapText(el, to) {
+  clearInterval(el._flap);
+  const from = el.textContent, n = Math.max(from.length, to.length), t0 = performance.now();
+  const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzéèà";
+  el._flap = setInterval(() => {
+    const dt = performance.now() - t0;
+    let html = "", left = 0;
+    for (let i = 0; i < n; i++) {
+      const lock = 180 + i * 28, c = to[i] || "";
+      if (dt >= lock || c === " ") html += esc(c);
+      else { left += 1; html += `<span class="fl">${ABC[Math.floor(Math.random() * ABC.length)]}</span>`; }
+    }
+    el.innerHTML = html;
+    if (!left) { clearInterval(el._flap); el.textContent = to; }
+  }, 45);
+}
 const repKey = s => s.exercise ? s.exercise.id : s.vocab_q ? `v${s.vocab_q.id || s.vocab_q.fr}` : null;
 const repTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function repMount() {
@@ -795,10 +813,10 @@ function repMount() {
         <span class="reptime" id="reptime">${done ? `0:00 / ${repTime(REP_DUR)}` : ""}</span></div>
       <div class="repmic" id="repmic"><button class="recmic" id="recmic" type="button"
         aria-label="Enregistrer la réponse"
-        title="Enregistrer la réponse">${ICON_MIC}</button><span class="recstop" id="recstop"
-        aria-hidden="true">Stop</span></div>
+        title="Enregistrer la réponse">${ICON_MIC}</button><span class="reclbl" id="reclbl"
+        aria-hidden="true">${REC_LBL[0]}</span></div>
     </div></div>`);
-  // le même bouton enregistre (micro) puis arrête (carré rouge, « Stop » dessous)
+  // le même bouton enregistre (micro) puis arrête (carré rouge) ; la mention dessous change en « affichage de gare »
   $("recmic").onclick = () => $("rep").classList.contains("rec") ? repStop() : repRecord();
   $("repplay").onclick = repPlay;
   repProgress(REP_AUDIO && REP_AUDIO.duration ? REP_AUDIO.currentTime / REP_AUDIO.duration : 0);
@@ -813,6 +831,7 @@ function repRecord() {
   $("reptime").textContent = "";
   repProgress(0);
   box.classList.add("rec");
+  flapText($("reclbl"), REC_LBL[1]);
   const b = $("recmic"); b.setAttribute("aria-label", "Arrêter l'enregistrement"); b.title = "Arrêter l'enregistrement";
 }
 // arrêt : le carré rouge redevient le micro ; la fenêtre s'agrandit vers le bas pendant que le micro glisse jusqu'à sa
@@ -822,6 +841,7 @@ function repStop() {
   const box = $("rep"), mic = $("repmic"), txt = $("reptxt"), b = $("recmic");
   if (!box.classList.contains("rec")) return;
   box.classList.remove("rec"); box.classList.add("busy");
+  flapText($("reclbl"), REC_LBL[0]);
   b.setAttribute("aria-label", "Enregistrer la réponse"); b.title = "Enregistrer la réponse";
   repLoad().catch(() => {});
   setTimeout(() => {

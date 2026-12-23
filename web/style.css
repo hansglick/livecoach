@@ -947,10 +947,15 @@ html.dark .reptrack { background: #4a4a4a; }
 .reptrack b { position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
   border-radius: 50%; background: var(--ink); }
 .reptime { font-size: 13px; color: var(--grey-2); font-variant-numeric: tabular-nums; flex: none; }
-.repmic { position: relative; display: flex; align-items: center; padding: 8px 0; }
+.repmic { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
+/* sous le micro : « Enregistrer ma réponse », puis « Arrêter l'enregistrement » pendant l'enregistrement ; même format
+   que la consigne de l'exercice (gris, italique, taille réglée par les boutons « Aa ») */
+.reclbl { font-size: calc(25.5px * var(--fs, 1)); font-style: italic; color: var(--grey); white-space: nowrap; }
+.reclbl .fl { display: inline-block; animation: flflip .09s linear; }
+@keyframes flflip { from { transform: scaleY(.2); opacity: .5; } }
 .rep.stopped .repmic, .rep.done .repmic { margin-top: 18px; }
 /* micro blanc dans une pastille noire ; pendant l'enregistrement, il devient un carré rouge entouré d'une lueur rouge
-   qui pulse, avec « Stop » en noir dessous (clic : arrêt) */
+   qui pulse (clic : arrêt) */
 .recmic { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel);
   display: grid; place-items: center; cursor: pointer; padding: 0;
   transition: background .25s, border-radius .25s, transform .25s; }
@@ -961,8 +966,5 @@ html.dark .reptrack { background: #4a4a4a; }
 .rep.rec .recmic svg { opacity: 0; }
 @keyframes recglow { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .5); }
   70% { box-shadow: 0 0 0 24px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
-.recstop { position: absolute; top: calc(100% - 6px); left: 50%; transform: translateX(-50%); font-size: 14px;
-  font-weight: 600; color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; }
-.rep.rec .recstop { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; }
   .rep.grow, .rep.grow .repmic { transition: none; } }
