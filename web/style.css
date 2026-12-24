@@ -1001,7 +1001,7 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
   line-height: 1; white-space: nowrap; color: var(--hg); }
 /* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
 /* jalon au-dessus de la dernière encoche, « Prochain milestone » au-dessus du début du trait ; triangle dessous */
-.hstart { position: absolute; left: 0; bottom: 8px; font-size: 16.5px; line-height: 1; white-space: nowrap;
+.hstart { position: absolute; left: 0; bottom: 8px; font-size: 12.4px; line-height: 1; white-space: nowrap;
   color: var(--hg); }
 .hzoom .hnotch em { top: auto; bottom: 8px; font-weight: 400; }
 .harrow { position: absolute; top: 4px; }
