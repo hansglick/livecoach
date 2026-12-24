@@ -60,12 +60,13 @@ for sid, c in CREATION.items():
         CREA_SIDS[it].append(sid)
 
 
-# Leçon d'introduction de chaque item (choix du user, 2026-12-24). La leçon de première apparition dans le cours
-# (gardée dans « lesson_cours ») n'offre parfois qu'une ou deux phrases d'exercice : l'item ne peut alors pas atteindre
-# la maîtrise en une séance, faute d'exercices distincts. On regarde cette leçon et les INTRO_WINDOW suivantes :
-# - la première où les phrases de l'item des leçons déjà ouvertes atteignent INTRO_MIN_EX (7 réussites d'affilée
-#   font passer M de 0 à 87 %) ;
-# - sinon, la leçon de la fenêtre qui a le plus de phrases de l'item (la plus ancienne en cas d'égalité).
+# Leçon d'introduction de chaque item (choix du user, 2026-12-25). Si la fenêtre de INTRO_WINDOW leçons qui commence
+# à la leçon de première apparition contient déjà INTRO_MIN_EX phrases d'exercice de l'item (7 réussites d'affilée
+# font passer M de 0 à 87 %), l'item garde cette leçon. Sinon, on compte ses phrases dans toutes les fenêtres de
+# INTRO_WINDOW leçons consécutives ; l'item est introduit à la leçon qui ouvre la fenêtre la plus riche (la plus
+# ancienne en cas d'égalité). Seules les fenêtres qui commencent par une leçon contenant une
+# phrase de l'item comptent, pour qu'il y ait au moins un exercice au moment de l'introduction. La leçon de première
+# apparition dans le cours reste dans « lesson_cours ».
 INTRO_WINDOW = 10
 INTRO_MIN_EX = 7
 
@@ -79,17 +80,14 @@ def item_sids(it):
 
 
 def intro_lesson(it):
-    first = LI[ITEMS[it]["lesson_cours"]]
     per = [0] * len(LESSONS)
     for sid in item_sids(it):
         per[LI[SENTENCES[sid]["l"]]] += 1
-    window = range(first, min(len(LESSONS), first + INTRO_WINDOW + 1))
-    cum = sum(per[:first])
-    for li in window:
-        cum += per[li]
-        if cum >= INTRO_MIN_EX:
-            return li
-    return min(window, key=lambda li: (-per[li], li))
+    first = LI[ITEMS[it]["lesson_cours"]]
+    starts = [li for li in range(len(LESSONS)) if per[li]]
+    if not starts or sum(per[first:first + INTRO_WINDOW]) >= INTRO_MIN_EX:
+        return first
+    return min(starts, key=lambda li: (-sum(per[li:li + INTRO_WINDOW]), li))
 
 
 for x in C["items"]:
