@@ -1058,6 +1058,16 @@ html.dark .hgseg { background: #555; }
 .trdot { stroke: var(--panel); stroke-width: 1.5; transition: transform .6s ease-in-out, fill .6s, opacity .4s; }
 .trdot.on { stroke: var(--ink); stroke-width: 2.5; }
 .trarrow { fill: none; stroke: #111; stroke-width: 1.5; stroke-dasharray: 5 4; }
-.trctl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
-.trcap { min-width: 360px; min-height: 2.9em; text-align: center; font-size: 14px; line-height: 1.45; }
+/* boutons à position fixe : légende de largeur et de hauteur fixes (3 lignes au plus) entre les deux */
+.trctl { display: grid; grid-template-columns: auto 480px auto; align-items: center; justify-content: center;
+  gap: 18px; margin-top: 8px; }
+.trcap { height: 4.35em; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  text-align: center; font-size: 14px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .trdot { transition: none; } }
+/* timeline des transitions : encoches de la couleur du bac d'arrivée, pâles tant qu'elles ne sont pas jouées */
+.trline { display: block; width: 100%; max-width: 900px; margin: 6px auto 0; cursor: pointer; }
+.tlaxis { stroke: #c8c8c8; stroke-width: 1.5; }
+.tlnotch { stroke-width: 2; opacity: .25; }
+.tlnotch.past { opacity: 1; }
+.tlcur { fill: var(--ink); }
+.tldate { font-size: 12px; fill: var(--grey); }

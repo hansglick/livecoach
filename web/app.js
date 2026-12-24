@@ -1865,12 +1865,33 @@ function drawTransitions() {
       ${ids.map(id => `<circle class="trdot" data-it="${esc(id)}" r="5"><title>${esc(item(id).titre
         || item(id).label)}</title></circle>`).join("")}
     </svg>
+    ${trTimeline(tr)}
     <div class="trctl"><button class="btn" id="trprev" type="button" aria-label="Transition précédente">‹
       prev</button><div class="trcap" id="trcap" aria-live="polite"></div><button class="btn" id="trnext"
       type="button" aria-label="Transition suivante">next ›</button></div>`;
+  // clic sur la timeline : on saute à la transition la plus proche
+  $("trline").onclick = ev => {
+    const r = $("trline").getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * TL_W;
+    let best = 0;
+    tr.forEach((t, i) => { if (Math.abs(trX(t.at) - x) < Math.abs(trX(tr[best].at) - x)) best = i; });
+    PV.trk = best + 1; trStep(); };
   $("trprev").onclick = () => { if (PV.trk > 0) { PV.trk -= 1; trStep(); } };
   $("trnext").onclick = () => { if (PV.trk < tr.length) { PV.trk += 1; trStep(); } };
   trStep(true);
+}
+// timeline : une encoche par transition, à sa date (de la première à la dernière) ; l'encoche en cours est noire
+const TL_W = 900, TL_PAD = 40;
+let trX = () => 0;
+function trTimeline(tr) {
+  const t0 = tr[0].at, t1 = tr[tr.length - 1].at, span = Math.max(1, t1 - t0);
+  trX = at => TL_PAD + (at - t0) / span * (TL_W - 2 * TL_PAD);
+  return `<svg class="trline" id="trline" viewBox="0 0 ${TL_W} 52" role="img" aria-label="Timeline des transitions">
+    <line x1="${TL_PAD}" x2="${TL_W - TL_PAD}" y1="20" y2="20" class="tlaxis"/>
+    ${tr.map((t, i) => `<line class="tlnotch" data-i="${i}" x1="${trX(t.at)}" x2="${trX(t.at)}" y1="14" y2="26"
+      style="stroke:${TR_COLOR[t.to]}"/>`).join("")}
+    <path id="tlcur" class="tlcur" d=""/>
+    <text x="${TL_PAD}" y="46" class="tldate">${fmtDay(t0)}</text>
+    <text x="${TL_W - TL_PAD}" y="46" text-anchor="end" class="tldate">${fmtDay(t1)}</text></svg>`;
 }
 function trStep(first = false) {
   const tr = PV.data.tr, k = PV.trk, bins = {};
@@ -1905,12 +1926,17 @@ function trStep(first = false) {
     const mx = (x1 + x2) / 2 - uy * 30, my = (y1 + y2) / 2 + ux * 30;
     ar.setAttribute("d", `M${x1},${y1}Q${mx},${my} ${x2},${y2}`);
   } else ar.setAttribute("d", "");
-  const name = id => BIN_NAME[id] || TR_NODES.find(n => n[0] === id)[1];
-  $("trcap").innerHTML = cur ? `<b>${k} / ${tr.length}</b> · ${fmtDate(cur.at)} · ${mixed(item(cur.item).titre
+  const name = id => TR_NODES.find(n => n[0] === id)[1];
+  // légende dans un seul bloc (centré verticalement dans la zone de hauteur fixe)
+  $("trcap").innerHTML = `<span>${cur ? `<b>${k} / ${tr.length}</b> · ${fmtDate(cur.at)} · ${mixed(item(cur.item).titre
     || item(cur.item).label)}<br>${cur.from ? `${esc(name(cur.from))} → ` : ""}${esc(name(cur.to))}
     <span class="muted">(${TR_CAUSE[cur.cause] || cur.cause})</span>` : `<b>0 / ${tr.length}</b> · avant le premier
-    ajout`;
+    ajout`}</span>`;
   $("trprev").disabled = k === 0; $("trnext").disabled = k === tr.length;
+  // timeline : encoches jusqu'à la transition en cours pleines, les suivantes pâles ; triangle sous l'encoche en cours
+  document.querySelectorAll("#trline .tlnotch").forEach(n => n.classList.toggle("past", +n.dataset.i < k));
+  const tc = $("tlcur");
+  if (cur) { const x = trX(cur.at); tc.setAttribute("d", `M${x},28l-6,9h12z`); } else tc.setAttribute("d", "");
 }
 
 const BH = 312, BT = 22, BB = 26;  // hauteur du diagramme, marge haute, marge basse (graduation des leçons)
