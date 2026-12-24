@@ -1010,6 +1010,6 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 .harrow em { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-style: normal;
   font-size: 12.4px;
   color: var(--hg); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hwin .hquit { position: absolute; right: 22px; bottom: 18px; }
+.hwin .hquit { position: absolute; right: 22px; bottom: 18px; color: var(--ink); }
 #unrevise { background: #fff; color: #141414; border-color: #141414; }
 #unrevise:hover { background: #f2f2f2; }

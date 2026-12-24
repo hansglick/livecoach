@@ -281,7 +281,8 @@ const reviseGroups = st => ({nouveau: [],
   satisfaisant: st.items.filter(x => x.bin === "satisfaisant").map(x => x.id)});
 const HOME_ICON = {
   prog: `<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>`,
-  basket: `<path d="M3 10h18l-2 10H5z"/><path d="M8 10l4-6 4 6"/><path d="M9.5 14v3M14.5 14v3"/>`,
+  // cloche : c'est le professeur qui signale les items à réviser
+  bell: `<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>`,
 };
 const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICON[k]}</svg>`;
@@ -302,7 +303,7 @@ async function renderMenu() {
     <div class="hpills">
       <a class="hpill" href="#/parcours" title="Progression" aria-label="Progression">${homeIcon("prog")}</a>
       <a class="hpill" href="#/ressources" title="Ressources" aria-label="Ressources">${smIcon("book")}</a>
-      <a class="hpill" href="#/reviser" title="Items à réviser" aria-label="Items à réviser">${homeIcon("basket")}${
+      <a class="hpill" href="#/reviser" title="Items à réviser" aria-label="Items à réviser">${homeIcon("bell")}${
         nrev ? `<b class="hbadge">${nrev}</b>` : ""}</a></div>
     <div class="hcenter">
       <h1 class="hhello he" dir="rtl">שלום <bdi>${esc(name)}</bdi>, מה שלומך?</h1>
