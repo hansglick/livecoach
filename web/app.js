@@ -891,6 +891,9 @@ function repStop() {
 function repShowAudio() {
   const aud = $("repaud"); if (!aud) return;
   aud.classList.add("in");
+  // l'encadré Réponse remonte en haut de l'écran : l'encadré Évaluation (remarques du prof) devient visible dessous
+  const rp = aud.closest(".repp");
+  if (rp) scrollTo({top: rp.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
   setTimeout(() => {
     const t = $("reptime"); if (!t) return;
     const full = `0:00 / ${repTime(REP_DUR)}`; let k = 0;
