@@ -992,6 +992,13 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin:hover { background: #333; }
 .hjoin.paused { background: var(--violet); }
 .hjoin.paused:hover { background: #5a31c0; }
+/* séance en pause : toutes les 10 s, le même reflet blanc que les icônes livre et ampoule traverse la tuile */
+.hjoin.paused { position: relative; overflow: hidden; }
+.hjoin.paused::before { content: ""; position: absolute; top: -40%; left: -120%; width: 40%; height: 180%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .95), transparent); transform: rotate(20deg);
+  pointer-events: none; animation: shineJ 10s ease-in-out infinite; }
+@keyframes shineJ { 0%, 90% { left: -120%; } 100% { left: 160%; } }
+@media (prefers-reduced-motion: reduce) { .hjoin.paused::before { animation: none; } }
 /* séance en pause : temps restant sous la tuile, à droite, en noir */
 .hleft { margin-top: 8px; text-align: right; color: var(--ink); font-size: 15px; font-weight: 600;
   font-variant-numeric: tabular-nums; }
