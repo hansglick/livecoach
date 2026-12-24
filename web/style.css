@@ -966,3 +966,43 @@ html.dark .reptrack { background: #4a4a4a; }
   70% { box-shadow: 0 0 0 24px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
 @media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; }
   .rep.grow, .rep.grow .repmic { transition: none; } }
+/* accueil : grande fenêtre blanche ; temps par jour en haut à gauche, pastilles en haut à droite, porte en bas à
+   droite ; au centre la salutation, la tuile pour rejoindre le professeur et les deux frises (moitié de la largeur) */
+.hwin { position: relative; min-height: calc(100vh - 90px); margin: 18px 24px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 90px 24px 80px; }
+.hwin .hdur { position: absolute; top: 26px; left: 30px; font-size: 18px; color: var(--grey); font-style: italic; }
+.hpills { position: absolute; top: 20px; right: 24px; display: flex; gap: 14px; }
+.hpill { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line);
+  display: grid; place-items: center; color: var(--ink); background: var(--panel); }
+.hpill:hover { background: rgba(127, 127, 127, .08); }
+.hpill svg { width: 26px; height: 26px; }
+.hbadge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 11px;
+  background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.hcenter { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.hhello { margin: 0 0 34px; font-size: 60px; font-weight: 600; line-height: 1.15; text-align: center; }
+.hhello bdi { font-family: inherit; }
+.hjoin { display: inline-block; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
+  font-size: 22px; font-weight: 600; }
+.hjoin:hover { background: #333; }
+.hjoin.paused { background: #d62828; }
+.hjoin.paused:hover { background: #b51f1f; }
+html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
+/* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
+.hlines { width: 50%; margin-top: 70px; display: grid; gap: 116px; }
+.hline { position: relative; height: 2px; background: #9a9a9a; }
+.hnotch { position: absolute; top: 0; }
+.hnotch i { position: absolute; left: -1px; top: -8px; width: 2px; height: 18px; background: #9a9a9a; }
+.hnotch em { position: absolute; top: 16px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 22px;
+  white-space: nowrap; color: var(--ink); }
+/* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
+.hzoom .hnotch em { top: auto; bottom: 14px; }  /* jalon au-dessus du bout : le triangle passe dessous */
+.harrow { position: absolute; top: 4px; }
+.harrow i { position: absolute; left: -9px; top: 0; width: 0; height: 0; border: 9px solid transparent;
+  border-top: 0; border-bottom: 14px solid var(--ink); }
+.harrow em { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 15px;
+  color: var(--grey); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hwin .hquit { position: absolute; right: 22px; bottom: 18px; }
+#unrevise { background: #fff; color: #141414; border-color: #141414; }
+#unrevise:hover { background: #f2f2f2; }

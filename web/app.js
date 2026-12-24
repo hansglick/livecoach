@@ -209,7 +209,8 @@ async function route() {
   $("top").hidden = true;  // plus de bande du haut : accueil à logos, lien « ← Accueil » sur les autres pages
   $("homelink").hidden = !page || page === "menu";
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
-  const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources};
+  const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources,
+    reviser: renderReviser};
   (views[page] || renderMenu)();
 }
 
@@ -272,47 +273,61 @@ const mmss = sec => `${String(Math.floor((sec || 0) / 60)).padStart(2, "0")}:${
   String(Math.floor((sec || 0) % 60)).padStart(2, "0")}`;
 const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+// noms des chapitres dans hebrew-app (habillage d'affichage) : chaque chapitre est un jalon de la quête
+const CHAPTERS_HE = ["גור", "תלמיד", "בחור", "ותיק", "צבר"];
+// items à réviser (accueil) : insuffisants et en cours de maîtrise (R(t) < 85 %, hors veille), une tuile par fiche
+const reviseGroups = st => ({nouveau: [],
+  insuffisant: st.items.filter(x => x.bin === "insuffisant").map(x => x.id),
+  satisfaisant: st.items.filter(x => x.bin === "satisfaisant").map(x => x.id)});
+const HOME_ICON = {
+  prog: `<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>`,
+  basket: `<path d="M3 10h18l-2 10H5z"/><path d="M8 10l4-6 4 6"/><path d="M9.5 14v3M14.5 14v3"/>`,
+};
+const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICON[k]}</svg>`;
+// Accueil : une grande fenêtre blanche ; en haut à gauche le temps par jour, en haut à droite trois pastilles
+// (progression, ressources, items à réviser) ; au centre « שלום X, מה שלומך? », la tuile pour rejoindre le
+// professeur, puis deux frises : les chapitres (une encoche = la fin d'un chapitre, son nom dessous) et le chapitre
+// en cours (jalon au bout, triangle à la position de la dernière leçon débloquée, pourcentage dessous)
 async function renderMenu() {
   const st = await api("/state");
   // temps de séance moyen par jour depuis la création du compte : « 1h15 / jour », ou « 35 min / jour »
   const pd = Math.round(st.per_day / 60), dur = pd >= 60 ? `${Math.floor(pd / 60)}h${String(pd % 60).padStart(2, "0")}`
     + " / jour" : `${pd} min / jour`;
-  // à réviser : les 4 items à la mémoire R(t) la plus basse, quel que soit le nombre d'évaluations ; titre de la
-  // fiche vidéo sans index, suivi du sous-item éventuel (tiret, gris, italique) ; rien en gras
-  // seulement des items à pratiquer : ni en veille, ni maîtrisés ; pas de vocabulaire
-  const weak = st.items.filter(x => ["insuffisant", "satisfaisant"].includes(x.bin))
-    .sort((a, b) => a.r - b.r).slice(0, 4).map(x => x.id)
-    // titre le plus long d'abord
-    .sort((a, b) => (item(b).titre || item(b).label).length - (item(a).titre || item(a).label).length);
-  const ftitle = id => { const it = item(id), [head, sub] = (it.titre || it.label).split(" — ");
-    return mixed(head) + (sub ? ` <span class="hsub">– ${mixed(sub)}</span>` : ""); };
-  // puce = livre ouvert (ouvre la fiche)
-  const todo = weak.map(id => `<li class="hitem"><button class="hbook hbul" type="button" data-home
-    data-fiche="${esc(id)}"
-    title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${smIcon("book")}</button>
-    <span>${ftitle(id)}</span></li>`);
-  const revise = todo.length ? `<ul class="sub">${todo.join("")}</ul>`
-    : `<p class="muted">rien à réviser pour l'instant</p>`;
-  const nles = S.course.lessons.length, prog = Math.min(1, (st.n_lessons || 0) / nles);
+  const g = reviseGroups(st), nrev = new Set([...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
-  $("view").innerHTML = `<div class="home">
-    <div class="htop"><div class="hname"><span>${esc(name)}</span></div>
-      <div class="hinfo"><div>
-        <div class="hlevel"><div>${st.last_lesson ? `Leçon ${esc(st.last_lesson)}` : "Aucune leçon"}
-          <div class="hdur">${dur}</div></div>
-          <div class="hprog" title="${st.n_lessons} leçons débloquées sur ${nles}">${progressRing(prog)}
-            <span class="hpct">${Math.round(prog * 100)} %</span></div></div>
-        <div class="hrev"><div class="hrevt">À réviser</div>${revise}</div></div></div></div>
-    <div class="hicons">
-      <a class="hico" href="#/ressources" title="Ressources">${smIcon("book")}<span>Ressources</span></a>
-      <a class="hico main" href="#/seance">${HOME_PLAY}<span>${S.me.active_session
-        ? `<i class="hlive" aria-hidden="true"></i>Reprenez la séance!</span><span class="hdone">${
-        mmss(S.me.active_remaining)}`
-        : "Votre professeur vous attend!"}</span></a>
-      <a class="hico" href="#/parcours" title="Progression">${smIcon("prog")}<span>Progression</span></a></div>
-    <div class="hfoot"><button class="hquit" id="hquit" type="button" title="Déconnexion"
-      aria-label="Déconnexion">${smIcon("door")}</button></div></div>`;
+  // chapitre en cours : celui de la dernière leçon débloquée ; progression = rang de cette leçon dans le chapitre
+  const last = st.last_lesson, ch = last ? +last.split(".")[0] : 0;
+  const chLessons = S.course.lessons.filter(l => +l.split(".")[0] === ch);
+  const pct = last ? Math.round(100 * (chLessons.indexOf(last) + 1) / chLessons.length) : 0;
+  const paused = !!S.me.active_session;
+  $("view").innerHTML = `<div class="home hwin">
+    <div class="hdur">${dur}</div>
+    <div class="hpills">
+      <a class="hpill" href="#/parcours" title="Progression" aria-label="Progression">${homeIcon("prog")}</a>
+      <a class="hpill" href="#/ressources" title="Ressources" aria-label="Ressources">${smIcon("book")}</a>
+      <a class="hpill" href="#/reviser" title="Items à réviser" aria-label="Items à réviser">${homeIcon("basket")}${
+        nrev ? `<b class="hbadge">${nrev}</b>` : ""}</a></div>
+    <div class="hcenter">
+      <h1 class="hhello he" dir="rtl">שלום <bdi>${esc(name)}</bdi>, מה שלומך?</h1>
+      <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend"
+        : "Rejoignez votre Professeur"}</a>
+      <div class="hlines">
+        <div class="hline" aria-label="Chapitres du cours">${CHAPTERS_HE.map((c, k) => `<span class="hnotch"
+          style="left:${(k + 1) * 100 / CHAPTERS_HE.length}%"><i></i><em class="he">${c}</em></span>`).join("")}</div>
+        <div class="hline hzoom" aria-label="Progression dans le chapitre ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
+          <span class="hnotch" style="left:100%"><i></i><em class="he">${CHAPTERS_HE[ch] || ""}</em></span>
+          <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div>
+    <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
+    </button></div>`;
   $("hquit").onclick = () => logout();
+}
+// pastille « items à réviser » de l'accueil : écran construit comme les items à réviser de la séance
+async function renderReviser() {
+  const st = await api("/state");
+  $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Items à réviser</h2>
+    ${progGroups(reviseGroups(st))}
+    <div class="verdict"><a class="btn" id="unrevise" href="#/">Retour à l'accueil</a></div></div></div>`;
 }
 
 // ---------- séance ----------
