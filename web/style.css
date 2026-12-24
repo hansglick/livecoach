@@ -998,6 +998,14 @@ html.dark .reptrack { background: #4a4a4a; }
 .hhello .ghost { color: transparent; }
 .hhello .caret { margin: 0 -1px; height: .8em; }
 .hhello.typing { white-space: nowrap; }
+/* prénom surligné comme un passage d'exercice : le fond orange balaie le prénom (gauche → droite en lettres latines,
+   droite → gauche en hébreu), puis le trait se pose */
+.hhello .hgname { padding: 0 2px; border-bottom: 2px solid transparent; background: linear-gradient(var(--orange-bg),
+  var(--orange-bg)) left / 0% 100% no-repeat; }
+.hhello .hgname.rtl { background-position: right; }
+.hhello .hgname.hl { animation: sweep .6s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .hhello .hgname.hl { animation: none; background-size: 100% 100%;
+  border-bottom-color: var(--orange); } }
 .hjoin { display: block; text-align: center; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
   font-size: 22px; font-weight: 600; }
 .hjoin:hover { background: #333; }

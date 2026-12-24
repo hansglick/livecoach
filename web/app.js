@@ -322,9 +322,13 @@ async function renderMenu() {
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
   $("hquit").onclick = () => logout();
-  // la tuile apparaît une fois la salutation écrite : elle s'ouvre depuis le centre, puis son texte apparaît
+  // salutation écrite, puis le prénom se surligne en orange comme dans les exercices (de gauche à droite en lettres
+  // latines, de droite à gauche en hébreu), puis la tuile s'ouvre depuis le centre et son texte apparaît
   const stack = document.querySelector(".hstack");
-  streamHello($("hhello"), name, () => setTimeout(() => stack.classList.add("go"), 250));
+  streamHello($("hhello"), name, () => {
+    setTimeout(() => { const nm = document.querySelector("#hhello .hgname");
+      if (nm) nm.classList.add("hl", /[\u0590-\u05FF]/.test(name) ? "rtl" : "ltr"); }, 200);
+    setTimeout(() => stack.classList.add("go"), 900); });
 }
 // salutation de l'accueil écrite caractère par caractère, comme les énoncés. Ordre logique : « שלום », le nom (dans
 // un <bdi>, donc de gauche à droite s'il est en lettres latines), puis la suite en hébreu de droite à gauche. Le reste
