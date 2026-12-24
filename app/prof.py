@@ -454,16 +454,17 @@ def programme(conn, s):
 def basket(conn, uid, s, t):
     """Corbeille : les items que le prof cherche encore à faire réviser dans la séance, à l'instant t. Nouveaux = en
     file d'introduction (leçon ajoutée, fiche pas encore présentée) ; puis les items du pool selon leur bac actuel
-    (insuffisant < 50 %, satisfaisant 50-85 %), hors items arrêtés pour la séance ou passés en maîtrise / veille."""
+    (insuffisant < 50 %, à éprouver compris ; satisfaisant 50-85 %), hors items arrêtés pour la séance ou passés en
+    maîtrise / veille."""
     pool, stopped = json.loads(s["pool"]), set(json.loads(s["stopped"] or "[]"))
     new = {it for g in json.loads(s["intro"] or "{}").get("queue", []) for it in g["items"]}
-    groups = {"nouveau": [], "eprouver": [], "insuffisant": [], "satisfaisant": []}
+    groups = {"nouveau": [], "insuffisant": [], "satisfaisant": []}
     for it in ITEM_ORDER:
         if it in new:
             groups["nouveau"].append(it)
         elif it in pool and it not in stopped:
             st = conn.execute("SELECT * FROM item_state WHERE user_id = ? AND item_id = ?", (uid, it)).fetchone()
-            b = shown_bin(dict(st), t) if st else "insuffisant"
+            b = item_bin(dict(st), t) if st else "insuffisant"
             if b in groups:
                 groups[b].append(it)
     return groups

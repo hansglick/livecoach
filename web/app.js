@@ -277,10 +277,10 @@ const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 // noms des chapitres dans hebrew-app (habillage d'affichage) : chaque chapitre est un jalon de la quête
 const CHAPTERS_HE = ["גור", "תלמיד", "בחור", "ותיק", "צבר"];
-// items à réviser (accueil) : à éprouver, insuffisants et en cours de maîtrise (R(t) < 85 %, hors veille), une
-// tuile par fiche
-const reviseGroups = st => ({nouveau: [], eprouver: st.items.filter(x => x.bin === "eprouver").map(x => x.id),
-  insuffisant: st.items.filter(x => x.bin === "insuffisant").map(x => x.id),
+// items à réviser (accueil) : insuffisants (à éprouver compris) et en cours de maîtrise (R(t) < 85 %, hors veille),
+// une tuile par fiche
+const reviseGroups = st => ({nouveau: [],
+  insuffisant: st.items.filter(x => x.bin === "insuffisant" || x.bin === "eprouver").map(x => x.id),
   satisfaisant: st.items.filter(x => x.bin === "satisfaisant").map(x => x.id)});
 const HOME_ICON = {
   prog: `<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>`,
@@ -296,7 +296,7 @@ const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 async function renderMenu() {
   const st = await api("/state");
   const g = reviseGroups(st);
-  const nrev = new Set([...g.eprouver, ...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
+  const nrev = new Set([...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
   // chapitre en cours : celui de la dernière leçon débloquée ; progression = rang de cette leçon dans le chapitre
   const last = st.last_lesson, ch = last ? +last.split(".")[0] : 0;
