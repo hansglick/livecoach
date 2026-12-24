@@ -990,6 +990,12 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin { display: block; text-align: center; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
   font-size: 22px; font-weight: 600; }
 .hjoin:hover { background: #333; }
+/* apparition après l'écriture de la salutation (option F) : la tuile passe du flou au net en se resserrant */
+.hstack:not(.go) > * { visibility: hidden; }
+.hstack.go > * { animation: hfocus .7s ease-out both; }
+@keyframes hfocus { from { opacity: 0; filter: blur(10px); transform: scale(1.08); }
+  to { opacity: 1; filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hstack.go > * { animation: none; } }
 .hjoin.paused { background: var(--violet); }
 .hjoin.paused:hover { background: #5a31c0; }
 /* séance en pause : toutes les 10 s, le même reflet blanc que les icônes livre et ampoule traverse la tuile */

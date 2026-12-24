@@ -317,12 +317,14 @@ async function renderMenu() {
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
   $("hquit").onclick = () => logout();
-  streamHello($("hhello"), name);
+  // la tuile (et le temps restant) apparaît une fois la salutation écrite : mise au point, du flou au net
+  const stack = document.querySelector(".hstack");
+  streamHello($("hhello"), name, () => setTimeout(() => stack.classList.add("go"), 250));
 }
 // salutation de l'accueil écrite caractère par caractère, comme les énoncés. Ordre logique : « שלום », le nom (dans
 // un <bdi>, donc de gauche à droite s'il est en lettres latines), puis la suite en hébreu de droite à gauche. Le reste
 // est déjà posé en transparent pour que le titre centré ne bouge pas.
-function streamHello(el, name) {
+function streamHello(el, name, done) {
   const parts = [["שלום ", false], [name, true], [", מה שלומך?", false]];
   const n = parts.reduce((t, [x]) => t + x.length, 0);
   const draw = k => { let left = k, caret = k < n;
@@ -335,7 +337,7 @@ function streamHello(el, name) {
   // pendant l'écriture, pas de retour à la ligne (le curseur ferait sinon passer le titre sur deux lignes)
   let k = 0; el.classList.add("typing"); draw(0);
   const t = setInterval(() => { k += 1; if (el.isConnected) draw(k);
-    if (!el.isConnected || k >= n) { clearInterval(t); el.classList.remove("typing"); } },
+    if (!el.isConnected || k >= n) { clearInterval(t); el.classList.remove("typing"); if (el.isConnected) done(); } },
     Math.min(45, 2200 / n));
 }
 // pastille « items à réviser » de l'accueil : écran construit comme les items à réviser de la séance
