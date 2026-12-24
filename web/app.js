@@ -309,13 +309,34 @@ async function renderMenu() {
       <a class="hpill" href="#/reviser" title="Items à réviser" aria-label="Items à réviser">${homeIcon("bell")}${
         nrev ? `<b class="hbadge">${nrev}</b>` : ""}</a></div>
     <div class="hcenter">
-      <h1 class="hhello he" dir="rtl">שלום <bdi>${esc(name)}</bdi>, מה שלומך?</h1>
+      <h1 class="hhello he" id="hhello" dir="rtl" aria-label="שלום ${esc(name)}, מה שלומך?"></h1>
       <div class="hstack">
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend !"
-        : "Rejoignez votre Professeur"}</a></div></div>
+        : "Rejoignez votre Professeur"}</a>${paused ? `
+      <div class="hleft" title="Temps restant de la séance">${mmss(S.me.active_remaining)}</div>` : ""}</div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
   $("hquit").onclick = () => logout();
+  streamHello($("hhello"), name);
+}
+// salutation de l'accueil écrite caractère par caractère, comme les énoncés. Ordre logique : « שלום », le nom (dans
+// un <bdi>, donc de gauche à droite s'il est en lettres latines), puis la suite en hébreu de droite à gauche. Le reste
+// est déjà posé en transparent pour que le titre centré ne bouge pas.
+function streamHello(el, name) {
+  const parts = [["שלום ", false], [name, true], [", מה שלומך?", false]];
+  const n = parts.reduce((t, [x]) => t + x.length, 0);
+  const draw = k => { let left = k, caret = k < n;
+    el.innerHTML = parts.map(([x, isName]) => {
+      const v = Math.max(0, Math.min(x.length, left)); left -= v;
+      let h = esc(x.slice(0, v));
+      if (caret && v < x.length) { h += '<span class="caret"></span>'; caret = false; }
+      if (v < x.length) h += `<span class="ghost">${esc(x.slice(v))}</span>`;
+      return isName ? `<bdi class="hgname">${h}</bdi>` : h; }).join(""); };
+  // pendant l'écriture, pas de retour à la ligne (le curseur ferait sinon passer le titre sur deux lignes)
+  let k = 0; el.classList.add("typing"); draw(0);
+  const t = setInterval(() => { k += 1; if (el.isConnected) draw(k);
+    if (!el.isConnected || k >= n) { clearInterval(t); el.classList.remove("typing"); } },
+    Math.min(45, 2200 / n));
 }
 // pastille « items à réviser » de l'accueil : écran construit comme les items à réviser de la séance
 async function renderReviser() {

@@ -978,15 +978,23 @@ html.dark .reptrack { background: #4a4a4a; }
 .hpill svg { width: 26px; height: 26px; }
 .hbadge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px;
   border-radius: 11px;
-  background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  background: var(--violet); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .hcenter { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .hhello { margin: 0 0 34px; font-size: 60px; font-weight: 600; line-height: 1.15; text-align: center; }
 .hhello bdi { font-family: inherit; }
+/* nom de l'élève : maigre et violet ; texte encore à écrire posé en transparent ; curseur sans décaler le titre */
+.hhello .hgname { font-weight: 400; color: var(--violet); }
+.hhello .ghost { color: transparent; }
+.hhello .caret { margin: 0 -1px; height: .8em; }
+.hhello.typing { white-space: nowrap; }
 .hjoin { display: block; text-align: center; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
   font-size: 22px; font-weight: 600; }
 .hjoin:hover { background: #333; }
 .hjoin.paused { background: #d62828; }
 .hjoin.paused:hover { background: #b51f1f; }
+/* séance en pause : temps restant sous la tuile, à droite, en violet */
+.hleft { margin-top: 8px; text-align: right; color: var(--violet); font-size: 15px; font-weight: 600;
+  font-variant-numeric: tabular-nums; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 .hstack { display: grid; width: max-content; }
 /* progression en haut à gauche, dans une étiquette arrondie à la hauteur des pastilles : pourcentage, segment entre
