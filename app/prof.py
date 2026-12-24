@@ -1,6 +1,6 @@
 """Stratégie du prof : ouverture des leçons, bacs, tirage des exercices, vocabulaire, devoirs et commentaire.
 
-Hyperparamètres : MAXIP (items sous 85 % au plus) et D (durée d'une séance)."""
+Hyperparamètres : MAXIP (jauge : items travaillés à la fois dans une séance) et D (durée d'une séance)."""
 import json
 import random
 import math
@@ -69,25 +69,14 @@ def lessons_to_add(cur, below):
     return out
 
 
-def add_lessons(conn, uid, t, session_id):
-    """Ouvre les leçons qui tiennent dans la limite MAXIP ; renvoie leurs noms."""
-    sts = states(conn, uid)
-    add = lessons_to_add(last_lesson(conn, uid), below_count(sts, t))
-    for li in add:
-        conn.execute("INSERT OR IGNORE INTO user_lessons VALUES (?, ?, ?, ?)", (uid, li, t, session_id))
-        for it in NEW_ITEMS[li]:
-            conn.execute("INSERT OR IGNORE INTO item_state (user_id, item_id, m, s, last_at, added_at) "
-                         "VALUES (?, ?, ?, ?, NULL, ?)", (uid, it, M_INITIAL, S_INITIAL, t))
-    if add:
-        conn.execute("UPDATE users SET last_lesson = ? WHERE id = ?", (add[-1], uid))
-    return [LESSONS[i] for i in add]
-
-
 # ---------- processus d'introduction ----------
-# Les nouvelles leçons s'ouvrent pendant la séance : au départ, le prof fixe combien d'items doivent passer 85 % pour
-# que la leçon suivante tienne dans la limite MAXIP ; quand ce compte est atteint, il ouvre la ou les leçons et
-# introduit leurs items fiche par fiche (ordre du cours) : lecture de la fiche, 2 focus, relecture, 1 création (focus
-# si l'item n'a pas de création). Les items d'une fiche rejoignent ensuite le pool de la séance.
+# Jauge de la séance : MAXIP items travaillés à la fois (pool de révision + items en file d'introduction). Au début,
+# puis à chaque place libérée (item passé à 85 % ou arrêté pour la séance), le prof fait entrer, dans l'ordre :
+# 1. les anciens items de veille repassés sous 50 % ; 2. les autres items sous 85 % (R le plus faible d'abord ; un item
+# jamais évalué, introduction interrompue, compte pour 0 et repasse par l'introduction) ; 3. quand ces deux classes
+# sont épuisées, la ou les leçons suivantes, si tous leurs items tiennent dans les places libres. Les items d'une
+# nouvelle leçon sont introduits fiche par fiche (ordre du cours) : lecture de la fiche, 2 focus, relecture,
+# 1 création (focus si l'item n'a pas de création), puis rejoignent le pool.
 INTRO_STEPS = ("fiche", "focus", "focus", "fiche", "creation")
 INTRO_MIN_LEFT = 5 * 60  # pas de nouvelle ouverture dans les 5 dernières minutes de la séance
 
@@ -100,21 +89,6 @@ def next_lesson(ll):
     return li if li < len(LESSONS) else None
 
 
-def set_base(conn, uid, intro, t):
-    """Point de départ du compteur : items sous 85 % maintenant et nombre d'entre eux qui doivent passer 85 %."""
-    sts = states(conn, uid)
-    base = [it for it in ITEM_ORDER if it in sts and to_practice(sts[it], t)]
-    nl = next_lesson(last_lesson(conn, uid))
-    intro["base"] = base
-    intro["next"] = nl
-    intro["need"] = None if nl is None else max(0, min(len(base), len(base) + len(NEW_ITEMS[nl]) - MAXIP))
-
-
-def crossed(conn, uid, intro, t):
-    sts = states(conn, uid)
-    return sum(1 for it in intro.get("base", []) if it in sts and r_of(sts[it], t) >= SEUIL_MAITRISE)
-
-
 def fiche_groups(items):
     """Items regroupés par fiche vidéo, dans l'ordre du cours."""
     out = {}
@@ -122,23 +96,6 @@ def fiche_groups(items):
         if it in items:
             out.setdefault(ITEMS[it]["fiche"]["id"], []).append(it)
     return [{"fiche": f, "items": xs} for f, xs in out.items()]
-
-
-def open_lessons(conn, uid, sid, intro, t, announce):
-    """Ouvre les leçons qui tiennent dans la limite et met leurs items en file d'introduction."""
-    added = add_lessons(conn, uid, t, sid)
-    new = [it for l in added for it in NEW_ITEMS[LI[l]]]
-    if added:
-        s = conn.execute("SELECT lessons_added FROM sessions WHERE id = ?", (sid,)).fetchone()
-        conn.execute("UPDATE sessions SET lessons_added = ? WHERE id = ?",
-                     (dumps(json.loads(s[0]) + added), sid))
-    if new:
-        groups = fiche_groups(new)
-        groups[0]["announce"] = announce
-        groups[0]["lessons"] = added
-        intro.setdefault("queue", []).extend(groups)
-    set_base(conn, uid, intro, t)
-    return added
 
 
 def get_intro(conn, sid):
@@ -149,28 +106,104 @@ def put_intro(conn, sid, intro):
     conn.execute("UPDATE sessions SET intro = ? WHERE id = ?", (dumps(intro), sid))
 
 
-def maybe_open(conn, uid, sid):
-    """Après chaque réponse : si assez d'items ont passé 85 % (et qu'il reste au moins 5 minutes), le prof ouvre la
-    leçon suivante et lance l'introduction de ses items."""
+def veille_back(st, t):
+    """Ancien item de veille repassé sous 50 % (le drapeau « maîtrisé » tombe à sa prochaine évaluation)."""
+    return bool(st["mastered"] and st["n_eval"]) and r_of(st, t) < SEUIL_RETOUR
+
+
+def candidates(sts, t, taken):
+    """Items sous 85 % pas encore dans la séance, par priorité : anciens items de veille repassés sous 50 %, puis les
+    autres ; dans chaque classe, R le plus faible d'abord (jamais évalué : 0)."""
+    xs = [it for it in ITEM_ORDER if it in sts and it not in taken and to_practice(sts[it], t)]
+    return sorted(xs, key=lambda it: (not veille_back(sts[it], t), r_of(sts[it], t)))
+
+
+def occupied(sts, pool, stopped, queued, t):
+    """Places prises : items du pool encore sous 85 % et pas arrêtés, plus les items en file d'introduction."""
+    act = {it for it in pool if it not in stopped and it in sts and to_practice(sts[it], t)}
+    return len(act | queued)
+
+
+def open_lesson(conn, uid, li, t, sid):
+    conn.execute("INSERT OR IGNORE INTO user_lessons VALUES (?, ?, ?, ?)", (uid, li, t, sid))
+    for it in NEW_ITEMS[li]:
+        conn.execute("INSERT OR IGNORE INTO item_state (user_id, item_id, m, s, last_at, added_at) "
+                     "VALUES (?, ?, ?, ?, NULL, ?)", (uid, it, M_INITIAL, S_INITIAL, t))
+    conn.execute("UPDATE users SET last_lesson = ? WHERE id = ?", (li, uid))
+
+
+def fill(conn, uid, sid, intro, t, announce, lessons=True):
+    """Remplit les places libres de la jauge (voir plus haut). Met à jour le pool et les leçons ajoutées de la séance
+    et la file d'introduction (intro, à enregistrer par l'appelant). Renvoie les items entrés dans le pool et le
+    nombre d'anciens items de veille entrés."""
+    row = conn.execute("SELECT pool, stopped, lessons_added FROM sessions WHERE id = ?", (sid,)).fetchone()
+    pool, stopped = json.loads(row["pool"] or "{}"), set(json.loads(row["stopped"] or "[]"))
+    sts = states(conn, uid)
+    queue = intro.setdefault("queue", [])
+    queued = {it for g in queue for it in g["items"]}
+    room = MAXIP - occupied(sts, pool, stopped, queued, t)
+    cands = candidates(sts, t, set(pool) | queued)
+    take = cands[:max(0, room)]
+    added = [it for it in take if sts[it]["n_eval"]]
+    back = sum(1 for it in take if veille_back(sts[it], t))
+    for it in added:
+        pool[it] = item_bin(sts[it], t)
+    reintro = [it for it in take if not sts[it]["n_eval"]]  # introduction interrompue : reprise par la fiche
+    if reintro:
+        groups = fiche_groups(set(reintro))
+        groups[0]["announce"] = "reprise"
+        queue.extend(groups)
+    room -= len(take)
+    # leçons suivantes : seulement quand les deux classes de révision sont épuisées
+    opened = []
+    if lessons and room > 0 and len(cands) <= len(take):
+        ll = last_lesson(conn, uid)
+        while True:
+            nl = next_lesson(ll)
+            if nl is None or len(NEW_ITEMS[nl]) > room:
+                break
+            for li in range(ll + 1, nl + 1):  # les leçons sans item s'ouvrent avec la suivante
+                open_lesson(conn, uid, li, t, sid)
+                opened.append(LESSONS[li])
+            room -= len(NEW_ITEMS[nl])
+            ll = nl
+        new = [it for l in opened for it in NEW_ITEMS[LI[l]]]
+        if new:
+            groups = fiche_groups(set(new))
+            groups[0]["announce"] = announce
+            groups[0]["lessons"] = opened
+            queue.extend(groups)
+    conn.execute("UPDATE sessions SET pool = ?, lessons_added = ? WHERE id = ?",
+                 (dumps(pool), dumps(json.loads(row["lessons_added"]) + opened), sid))
+    return added, back
+
+
+def maybe_fill(conn, uid, sid):
+    """Après une réponse ou l'arrêt d'un item : les places libérées sont remplies (pas de nouvelle leçon dans les
+    5 dernières minutes). Renvoie les items entrés dans le pool."""
     s = conn.execute("SELECT * FROM sessions WHERE id = ?", (sid,)).fetchone()
+    if s["status"] != "main":
+        return []
     t = now(conn, uid)
     intro = get_intro(conn, sid)
-    if s["status"] != "main" or intro.get("queue") or intro.get("need") is None:
-        return
-    if clock_now(s, t) - s["started_at"] > s["duration"] - INTRO_MIN_LEFT:
-        return
-    if crossed(conn, uid, intro, t) >= intro["need"]:
-        open_lessons(conn, uid, sid, intro, t, "progres")
-        put_intro(conn, sid, intro)
+    late = clock_now(s, t) - s["started_at"] > s["duration"] - INTRO_MIN_LEFT
+    added, _ = fill(conn, uid, sid, intro, t, "progres", lessons=not late)
+    put_intro(conn, sid, intro)
+    return added
 
 
 def intro_info(conn, uid, sid):
-    """Pour l'élève : la prochaine leçon et le compteur (items passés au-dessus de 85 % / nombre requis)."""
+    """Pour l'élève : la prochaine leçon, les places libres de la jauge et les items sous 85 % en attente."""
+    s = conn.execute("SELECT * FROM sessions WHERE id = ?", (sid,)).fetchone()
+    t = now(conn, uid)
     intro = get_intro(conn, sid)
-    nl = intro.get("next")
-    return {"lesson": LESSONS[nl] if nl is not None else None, "need": intro.get("need"),
-            "crossed": crossed(conn, uid, intro, now(conn, uid)) if nl is not None else 0,
-            "active": bool(intro.get("queue"))}
+    sts = states(conn, uid)
+    pool, stopped = json.loads(s["pool"] or "{}"), set(json.loads(s["stopped"] or "[]"))
+    queued = {it for g in intro.get("queue", []) for it in g["items"]}
+    nl = next_lesson(last_lesson(conn, uid))
+    return {"lesson": LESSONS[nl] if nl is not None else None,
+            "room": max(0, MAXIP - occupied(sts, pool, stopped, queued, t)),
+            "waiting": len(candidates(sts, t, set(pool) | queued)), "active": bool(queued)}
 
 
 def intro_exercise(conn, uid, sid, g, kind, rng=random):
@@ -375,21 +408,16 @@ def start(conn, uid):
     # begun = 0 : le prof présente d'abord le programme ; le chrono part au clic sur « Commencez! » (begin)
     sid = conn.execute("INSERT INTO sessions (user_id, started_at, status, duration, begun) "
                        "VALUES (?, ?, 'main', ?, 0)", (uid, t, D_SECONDS)).lastrowid
-    # Items jamais évalués (introduction interrompue à la séance précédente) : réintroduits ; puis les leçons qui
-    # tiennent déjà dans la limite sont ouvertes et introduites d'emblée
-    sts = states(conn, uid)
-    intro = {"queue": fiche_groups({it for it, st in sts.items() if not st["n_eval"]}), "step": 0}
-    if intro["queue"]:
-        intro["queue"][0]["announce"] = "reprise"
-    open_lessons(conn, uid, sid, intro, t, "debut")
+    # jauge remplie d'emblée (anciens items de veille sous 50 %, autres items sous 85 %, puis nouvelles leçons) ;
+    # « revue » : nombre d'anciens items de veille au programme (plus de 3 : le prof l'annonce)
+    intro = {"queue": [], "step": 0}
+    _, back = fill(conn, uid, sid, intro, t, "debut")
+    intro["revue"] = back
     if intro["queue"] and not intro["queue"][0].get("announce"):
         intro["queue"][0]["announce"] = "debut"
-    waiting = {it for g in intro["queue"] for it in g["items"]}
     sts = states(conn, uid)
     r_start = {it: r_of(st, t) for it, st in sts.items()}
-    pool = {it: item_bin(st, t) for it, st in sts.items() if to_practice(st, t) and it not in waiting}
-    conn.execute("UPDATE sessions SET r_start = ?, pool = ?, intro = ? WHERE id = ?",
-                 (dumps(r_start), dumps(pool), dumps(intro), sid))
+    conn.execute("UPDATE sessions SET r_start = ?, intro = ? WHERE id = ?", (dumps(r_start), dumps(intro), sid))
     return sid, True
 
 
@@ -444,6 +472,7 @@ def session_view(conn, uid, sid):
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
             "remaining": max(0.0, s["duration"] - (clock_now(s, t) - s["started_at"])) if begun else s["duration"],
             "begun": begun, "programme": None if begun else programme(conn, s), "basket": basket(conn, uid, s, t),
+            "revue": json.loads(s["intro"] or "{}").get("revue", 0) > 3,
             "next_lesson": intro_info(conn, uid, sid),
             "lessons_added": json.loads(s["lessons_added"]),
             "n_done": len(ex), "n_ok": sum(r[0] for r in ex), "n_ko": sum(1 for r in ex if not r[0]),
@@ -524,6 +553,9 @@ def pick_exercise(conn, uid, sid, rng=random):
                 stopped.add(it)
                 conn.execute("UPDATE sessions SET stopped = ? WHERE id = ?", (dumps(sorted(stopped)), sid))
                 del pool[it]
+                # place libérée : l'item suivant de la liste de priorité entre dans la séance
+                for x in maybe_fill(conn, uid, sid):
+                    pool[x] = current_bin(conn, uid, x, t)
                 continue
             src = orig[rng.choice(sorted(set(orig) - set(ok)))]
             ex = json.loads(src["payload"])
@@ -582,7 +614,7 @@ def answer(conn, uid, sid, eid, success, hinted=False):
         for it in p.get("covered", []):
             if it != ex["item_id"]:
                 evaluate(conn, uid, it, score, ex["kind"], False, sid, eid, t)
-    maybe_open(conn, uid, sid)
+    maybe_fill(conn, uid, sid)
 
 
 def skip(conn, uid, sid, eid=None, qid=None):

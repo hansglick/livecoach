@@ -586,7 +586,9 @@ function drawBasket(s, bar, wire) {
 // du type d'item), rubriques séparées par un trait, un trait aussi après la dernière ; une tuile par fiche vidéo,
 // les sous-items (moules d'une conjugaison) comptés « (x5 sous-items) » ; items regroupés par type
 function drawProgramme(s) {
+  // plus de 3 anciens items de veille repassés sous 50 % au programme : le prof l'annonce
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Programme de la séance</h2>
+    ${s.revue ? `<p class="progsay">On va réviser d'anciens items pour voir si tout est en place.</p>` : ""}
     ${progGroups(s.programme)}
     <div class="verdict"><button class="btn" id="begin" type="button">Commencez!</button></div></div></div>`;
   $("begin").onclick = () => post("/begin", {});
@@ -1460,13 +1462,15 @@ function streamFrench(el, e, fr) {
   }, Math.min(45, 2200 / n));
 }
 
-// prochaine leçon : nombre d'items passés au-dessus de 85 % depuis la dernière ouverture / nombre requis
+// prochaine leçon : elle s'ouvre quand plus aucun item sous 85 % n'attend et que ses items tiennent dans les places
+// libres de la jauge
 function nextLesson(s) {
   const n = s.next_lesson;
   if (!n || !n.lesson) return `<section><h3>Prochaine leçon</h3><span class="small muted">toutes ouvertes</span>
     </section>`;
-  return `<section><h3>Prochaine leçon : ${esc(n.lesson)}</h3><b>${Math.min(n.crossed, n.need)} / ${n.need}</b>
-    <span class="small muted">item${n.need > 1 ? "s" : ""} au-dessus de 85 %</span></section>`;
+  return `<section><h3>Prochaine leçon : ${esc(n.lesson)}</h3><b>${n.room} place${n.room > 1 ? "s" : ""}
+    libre${n.room > 1 ? "s" : ""}</b> <span class="small muted">· ${n.waiting} item${n.waiting > 1 ? "s" : ""} sous
+    85 % en attente</span></section>`;
 }
 
 // processus d'introduction : lecture (puis relecture) de la fiche vidéo du nouvel item, avant ses exercices

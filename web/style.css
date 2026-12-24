@@ -293,6 +293,7 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 /* programme de début de séance */
 .programme { max-width: 900px; margin: 0 auto; }
 .programme h2 { margin-top: 0; font-size: 22px; }
+.programme .progsay { margin: -4px 0 14px; text-align: center; color: var(--grey); font-style: italic; }
 .prog { margin: 10px 0; padding-left: 22px; display: grid; gap: 6px; font-size: 18px; }
 .programme h3 { margin: 6px 0 4px; font-size: 18px; }
 .programme .sep { border: 0; border-top: 1px solid var(--line); width: 50%; margin: 18px auto; }
