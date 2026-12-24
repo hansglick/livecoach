@@ -992,7 +992,7 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : traits, encoches, jalons et pourcentage du même gris clair */
 /* tuile et frises empilées : les frises prennent la largeur de la tuile */
 .hstack { display: grid; width: max-content; }
-.hlines { --hg: #b3b3b3; width: 100%; margin-top: 70px; }
+.hlines { --hg: #8c8c8c; width: 100%; margin-top: 70px; }
 .hline { position: relative; height: 1px; background: var(--hg); }
 .hnotch { position: absolute; top: 0; }
 .hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--hg); }
