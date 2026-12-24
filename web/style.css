@@ -989,13 +989,14 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin.paused:hover { background: #b51f1f; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
-.hlines { width: 50%; margin-top: 70px; display: grid; gap: 116px; }
-.hline { position: relative; height: 2px; background: #9a9a9a; }
+/* frises : traits, encoches, jalons et pourcentage du même gris clair */
+.hlines { --hg: #b3b3b3; width: 50%; margin-top: 70px; display: grid; gap: 116px; }
+.hline { position: relative; height: 2px; background: var(--hg); }
 .hnotch { position: absolute; top: 0; }
-.hnotch i { position: absolute; left: -1px; top: -4px; width: 2px; height: 9px; background: #9a9a9a; }
-/* noms des jalons en gris ; le prochain jalon (fin du chapitre en cours) en gras */
+.hnotch i { position: absolute; left: -1px; top: -4px; width: 2px; height: 9px; background: var(--hg); }
+/* noms des jalons en gris clair ; le prochain jalon (fin du chapitre en cours) en gras */
 .hnotch em { position: absolute; top: 9px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 11px;
-  white-space: nowrap; color: var(--grey); }
+  white-space: nowrap; color: var(--hg); }
 .hnotch em.next { font-weight: 700; }
 /* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
 .hzoom .hnotch em { top: auto; bottom: 7px; }  /* jalon au-dessus du bout : le triangle passe dessous */
@@ -1003,7 +1004,7 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 .harrow i { position: absolute; left: -9px; top: 0; width: 0; height: 0; border: 9px solid transparent;
   border-top: 0; border-bottom: 14px solid var(--ink); }
 .harrow em { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 7.5px;
-  color: var(--grey); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  color: var(--hg); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hwin .hquit { position: absolute; right: 22px; bottom: 18px; }
 #unrevise { background: #fff; color: #141414; border-color: #141414; }
 #unrevise:hover { background: #f2f2f2; }
