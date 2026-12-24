@@ -990,15 +990,15 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin { display: block; text-align: center; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
   font-size: 22px; font-weight: 600; }
 .hjoin:hover { background: #333; }
-/* apparition après l'écriture de la salutation (option F) : la tuile passe du flou au net en se resserrant */
+/* apparition après l'écriture de la salutation (option C) : la tuile s'ouvre depuis le centre, puis son texte
+   apparaît ; le temps restant apparaît ensuite en fondu */
 .hstack:not(.go) > * { visibility: hidden; }
-.hstack.go > * { animation: hfocus .7s ease-out both; }
-@keyframes hfocus { from { opacity: 0; filter: blur(10px); transform: scale(1.08); }
-  to { opacity: 1; filter: none; transform: none; } }
-/* temps restant : simple fondu d'apparition, une fois la tuile affichée */
-.hstack.go > .hleft { animation: hfade .5s .7s ease-out both; }
+.hstack.go > .hjoin { animation: hopen .45s ease-out both; }
+.hstack.go > .hjoin .hjt { animation: hfade .3s .45s both; }
+.hstack.go > .hleft { animation: hfade .5s .75s ease-out both; }
+@keyframes hopen { from { clip-path: inset(0 50% 0 50% round 10px); } to { clip-path: inset(0 0 0 0 round 10px); } }
 @keyframes hfade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .hstack.go > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hstack.go > *, .hstack.go .hjt { animation: none; } }
 .hjoin.paused { background: var(--violet); }
 .hjoin.paused:hover { background: #5a31c0; }
 /* séance en pause : toutes les 10 s, le même reflet blanc que les icônes livre et ampoule traverse la tuile */
