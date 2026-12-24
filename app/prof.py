@@ -42,6 +42,12 @@ def item_bin(st, t):
     return bin_state(r_of(st, t), st["mastered"])
 
 
+def shown_bin(st, t):
+    """Bac affiché à l'élève : « à éprouver » pour un ancien item de veille repassé sous 50 % (pour le prof, il reste
+    insuffisant), sinon le bac de l'item."""
+    return "eprouver" if veille_back(st, t) else item_bin(st, t)
+
+
 def to_practice(st, t):
     return item_bin(st, t) in ("insuffisant", "satisfaisant")
 
@@ -319,9 +325,9 @@ def summary(conn, uid):
             continue
         st = sts[it]
         r = r_of(st, t)
-        items.append({"id": it, "r": r, "bin": item_bin(st, t), "m": st["m"], "s": st["s"], "last_at": st["last_at"],
+        items.append({"id": it, "r": r, "bin": shown_bin(st, t), "m": st["m"], "s": st["s"], "last_at": st["last_at"],
                       "n_eval": st["n_eval"], "added_at": st["added_at"]})
-    bins = {"insuffisant": 0, "satisfaisant": 0, "veille": 0, "maitrise": 0}
+    bins = {"eprouver": 0, "insuffisant": 0, "satisfaisant": 0, "veille": 0, "maitrise": 0}
     for x in items:
         bins[x["bin"]] += 1
     ll = last_lesson(conn, uid)
@@ -434,12 +440,14 @@ def programme(conn, s):
     r_start, pool = json.loads(s["r_start"]), json.loads(s["pool"])
     intro = json.loads(s["intro"] or "{}")
     new = {it for g in intro.get("queue", []) for it in g["items"]}
-    groups = {"nouveau": [], "insuffisant": [], "satisfaisant": []}
+    sts = states(conn, s["user_id"])
+    groups = {"nouveau": [], "eprouver": [], "insuffisant": [], "satisfaisant": []}
     for it in ITEM_ORDER:
         if it in new:
             groups["nouveau"].append(it)
         elif it in pool:
-            groups[bin_of(r_start.get(it, 0.0))].append(it)
+            back = it in sts and sts[it]["mastered"] and r_start.get(it, 0.0) < SEUIL_RETOUR
+            groups["eprouver" if back else bin_of(r_start.get(it, 0.0))].append(it)
     return groups
 
 
@@ -449,12 +457,13 @@ def basket(conn, uid, s, t):
     (insuffisant < 50 %, satisfaisant 50-85 %), hors items arrêtés pour la séance ou passés en maîtrise / veille."""
     pool, stopped = json.loads(s["pool"]), set(json.loads(s["stopped"] or "[]"))
     new = {it for g in json.loads(s["intro"] or "{}").get("queue", []) for it in g["items"]}
-    groups = {"nouveau": [], "insuffisant": [], "satisfaisant": []}
+    groups = {"nouveau": [], "eprouver": [], "insuffisant": [], "satisfaisant": []}
     for it in ITEM_ORDER:
         if it in new:
             groups["nouveau"].append(it)
         elif it in pool and it not in stopped:
-            b = current_bin(conn, uid, it, t)
+            st = conn.execute("SELECT * FROM item_state WHERE user_id = ? AND item_id = ?", (uid, it)).fetchone()
+            b = shown_bin(dict(st), t) if st else "insuffisant"
             if b in groups:
                 groups[b].append(it)
     return groups

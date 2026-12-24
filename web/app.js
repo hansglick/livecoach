@@ -8,7 +8,9 @@ const pct = r => `${Math.round(r * 100)} %`;
 const DAY = 86400;
 // « en veille » : item déjà maîtrisé (≥ 85 %) redescendu entre 50 et 85 % ; il n'est plus ciblé (seulement pratiqué
 // comme item annexe) et redevient à pratiquer sous 50 %
-const BINS = [["insuffisant", "Insuffisant", "< 50 %"], ["satisfaisant", "Satisfaisant", "50 – 85 %"],
+// « à éprouver » : item déjà maîtrisé repassé sous 50 % (prioritaire dans la jauge de la séance)
+const BINS = [["eprouver", "À éprouver", "déjà maîtrisé, < 50 %"], ["insuffisant", "Insuffisant", "< 50 %"],
+  ["satisfaisant", "Satisfaisant", "50 – 85 %"],
   ["veille", "En veille", "déjà maîtrisé, 50 – 85 %"], ["maitrise", "Maîtrise", "≥ 85 %"]];
 const BIN_NAME = Object.fromEntries(BINS.map(b => [b[0], b[1]]));
 const TYPE_NAME = {concept: "Concept", conjugaison: "Conjugaison", declinaison: "Déclinaison", interrogatif:
@@ -275,8 +277,9 @@ const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 // noms des chapitres dans hebrew-app (habillage d'affichage) : chaque chapitre est un jalon de la quête
 const CHAPTERS_HE = ["גור", "תלמיד", "בחור", "ותיק", "צבר"];
-// items à réviser (accueil) : insuffisants et en cours de maîtrise (R(t) < 85 %, hors veille), une tuile par fiche
-const reviseGroups = st => ({nouveau: [],
+// items à réviser (accueil) : à éprouver, insuffisants et en cours de maîtrise (R(t) < 85 %, hors veille), une
+// tuile par fiche
+const reviseGroups = st => ({nouveau: [], eprouver: st.items.filter(x => x.bin === "eprouver").map(x => x.id),
   insuffisant: st.items.filter(x => x.bin === "insuffisant").map(x => x.id),
   satisfaisant: st.items.filter(x => x.bin === "satisfaisant").map(x => x.id)});
 const HOME_ICON = {
@@ -292,7 +295,8 @@ const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 // l'encoche du bout, triangle à la position de la dernière leçon débloquée, pourcentage dessous)
 async function renderMenu() {
   const st = await api("/state");
-  const g = reviseGroups(st), nrev = new Set([...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
+  const g = reviseGroups(st);
+  const nrev = new Set([...g.eprouver, ...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
   // chapitre en cours : celui de la dernière leçon débloquée ; progression = rang de cette leçon dans le chapitre
   const last = st.last_lesson, ch = last ? +last.split(".")[0] : 0;
@@ -488,9 +492,10 @@ function ficheTiles(ids, click = true) {
 }
 
 // corbeille (barre latérale) : les items que le prof cherche encore à faire réviser, construits comme le programme
-const PROG_GROUPS = [["nouveau", "Nouveaux"], ["insuffisant", "Insuffisant"], ["satisfaisant", "En cours de maîtrise"]];
+const PROG_GROUPS = [["nouveau", "Nouveaux"], ["eprouver", "À éprouver"], ["insuffisant", "Insuffisant"],
+  ["satisfaisant", "En cours de maîtrise"]];
 function progGroups(g) {
-  const groups = PROG_GROUPS.filter(([k]) => g[k].length).map(([k, title]) => `<section><h3>${title}</h3>
+  const groups = PROG_GROUPS.filter(([k]) => g[k] && g[k].length).map(([k, title]) => `<section><h3>${title}</h3>
     <div class="ptiles">${ficheTiles(g[k])}</div></section>`);
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
     : `<p class="muted">Aucun item à travailler.</p>`;
@@ -1755,7 +1760,8 @@ document.addEventListener("mousemove", e => {
 const TYPE_COLOR = {conjugaison: "#6b3fd4", declinaison: "#e8741c", concept: "#00a888", interrogatif: "#8a6d00"};
 const TYPE_LEGEND = [["conjugaison", "Conjugaison"], ["declinaison", "Déclinaison"], ["concept", "Concept"],
   ["interrogatif", "Mots interrogatifs"]];
-const BAC = {insuffisant: "Insuffisant", satisfaisant: "En cours", veille: "En veille", maitrise: "Maîtrise"};
+const BAC = {eprouver: "À éprouver", insuffisant: "Insuffisant", satisfaisant: "En cours", veille: "En veille",
+  maitrise: "Maîtrise"};
 const ZOOMS = [1, 2, 3, 4, 6];
 const PV = {filter: "tous", zoom: 1, sel: null, metric: "r", pin: null, data: null};
 
@@ -1799,7 +1805,8 @@ function drawParcours() {
       : "–"}</div><div class="small muted">dernière leçon ajoutée</div></div>
     <div class="ktile"><div class="k">Vocabulaire</div><div class="v">${v.score === null ? "–" : pct(v.score)}</div>
       <div class="small muted">${v.n ? `${nb(v.ok)} / ${v.n} réussies` : "pas encore de question"}</div></div>
-    ${[["insuffisant", 1 / 3], ["satisfaisant", 2 / 3], ["veille", 5 / 6], ["maitrise", 1]].map(([k, lv]) => `<div
+    ${[["eprouver", 1 / 6], ["insuffisant", 1 / 3], ["satisfaisant", 2 / 3], ["veille", 5 / 6], ["maitrise", 1]]
+      .map(([k, lv]) => `<div
       class="ktile bac">
       ${jar(lv)}<div><div class="k">${BAC[k]}</div><div class="v">${st.bins[k]}</div></div></div>`).join("")}
   </div>
