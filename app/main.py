@@ -267,6 +267,18 @@ def session_answer(sid: int, a: Answer, uid=Depends(user_id), c=Depends(conn)):
     return session_payload(c, uid, sid)
 
 
+class Skip(BaseModel):
+    exercise_id: int | None = None
+    question_id: int | None = None
+
+
+# mode IA (maquette) : passer à la suite sans note ni métrique modifiée
+@app.post("/api/session/{sid}/skip")
+def session_skip(sid: int, a: Skip, uid=Depends(user_id), c=Depends(conn)):
+    prof.skip(c, uid, sid, a.exercise_id, a.question_id)
+    return session_payload(c, uid, sid)
+
+
 # étapes déjà passées de la séance, dans l'ordre, pour les revoir (consultation seule : rien n'est réévalué)
 @app.get("/api/session/{sid}/past")
 def session_past(sid: int, uid=Depends(user_id), c=Depends(conn)):

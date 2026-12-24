@@ -456,8 +456,9 @@ def session_view(conn, uid, sid):
 
 
 def pending_exercise(conn, sid):
-    return conn.execute("SELECT * FROM exercises WHERE session_id = ? AND result IS NULL ORDER BY id DESC LIMIT 1",
-                        (sid,)).fetchone()
+    # un exercice passé sans note (mode IA) a une date de réponse mais pas de note : il n'est plus en attente
+    return conn.execute("SELECT * FROM exercises WHERE session_id = ? AND result IS NULL AND answered_at IS NULL "
+                        "ORDER BY id DESC LIMIT 1", (sid,)).fetchone()
 
 
 SEUIL_BOUCLE = 0.75
@@ -584,6 +585,18 @@ def answer(conn, uid, sid, eid, success, hinted=False):
     maybe_open(conn, uid, sid)
 
 
+def skip(conn, uid, sid, eid=None, qid=None):
+    """Mode IA (maquette) : passe l'exercice ou la question de vocabulaire en attente sans note. Aucune évaluation,
+    aucune métrique modifiée ; la ligne garde une date de réponse sans note (hors scores, hors étapes revues)."""
+    t = now(conn, uid)
+    if eid is not None:
+        conn.execute("UPDATE exercises SET answered_at = ? WHERE id = ? AND session_id = ? AND user_id = ? "
+                     "AND result IS NULL AND answered_at IS NULL", (t, eid, sid, uid))
+    if qid is not None:
+        conn.execute("UPDATE vocab_questions SET answered_at = ? WHERE id = ? AND session_id = ? AND user_id = ? "
+                     "AND success IS NULL AND answered_at IS NULL", (t, qid, sid, uid))
+
+
 def item_session_counts(conn, sid, item):
     r = conn.execute("SELECT SUM(success), SUM(success = 0) FROM evaluations WHERE session_id = ? AND item_id = ?",
                      (sid, item)).fetchone()
@@ -627,15 +640,14 @@ def draw_vocab(conn, uid, sid, rng=random):
 
 
 def pending_vocab(conn, sid):
-    return conn.execute("SELECT * FROM vocab_questions WHERE session_id = ? AND success IS NULL ORDER BY id DESC "
-                        "LIMIT 1", (sid,)).fetchone()
+    return conn.execute("SELECT * FROM vocab_questions WHERE session_id = ? AND success IS NULL "
+                        "AND answered_at IS NULL ORDER BY id DESC LIMIT 1", (sid,)).fetchone()
 
 
 def vocab_due(conn, sid):
     """Vrai après 3 exercices classiques répondus depuis la dernière question de vocabulaire (ou le début)."""
-    last = conn.execute("SELECT MAX(answered_at) FROM vocab_questions WHERE session_id = ? AND success IS NOT NULL",
-                        (sid,)).fetchone()[0]
-    n = conn.execute("SELECT COUNT(*) FROM exercises WHERE session_id = ? AND result IS NOT NULL AND answered_at > ?",
+    last = conn.execute("SELECT MAX(answered_at) FROM vocab_questions WHERE session_id = ?", (sid,)).fetchone()[0]
+    n = conn.execute("SELECT COUNT(*) FROM exercises WHERE session_id = ? AND answered_at > ?",
                      (sid, last or 0)).fetchone()[0]
     return n >= VOCAB_EVERY
 
@@ -670,7 +682,7 @@ def reading_due(conn, uid, sid, t):
     rs = conn.execute("SELECT COUNT(*), MAX(done_at) FROM readings WHERE session_id = ?", (sid,)).fetchone()
     if rs[0] >= READ_MAX:
         return False
-    n = conn.execute("SELECT COUNT(*) FROM exercises WHERE session_id = ? AND result IS NOT NULL AND answered_at > ?",
+    n = conn.execute("SELECT COUNT(*) FROM exercises WHERE session_id = ? AND answered_at > ?",
                      (sid, rs[1] or 0)).fetchone()[0]
     if n < READ_EVERY:
         return False

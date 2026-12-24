@@ -818,10 +818,16 @@ const repKey = s => s.exercise ? s.exercise.id : s.vocab_q ? `v${s.vocab_q.id ||
 const repTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function repMount() {
   const ev = document.querySelector("#view .evalp"), s = SE.s;
-  document.querySelectorAll("#view .repp").forEach(x => x.remove());
-  if (evalMode() !== "ia" || !ev || SE.basket || !s || !repKey(s)) return;
+  if (evalMode() !== "ia" || !ev || SE.basket || !s || !repKey(s) || ev.classList.contains("ia")) return;
   const done = SE.rep && SE.rep.key === repKey(s), rtl = repRtl(REP_FAKE);
-  ev.insertAdjacentHTML("beforebegin", `<div class="panel repp"><div class="ptitle">Réponse</div>
+  // mode IA : une seule fenêtre, rubrique Réponse puis rubrique Évaluation (sans smileys) ; le bouton « next » passe
+  // à la suite sans note
+  ev.classList.add("ia");
+  $("vrow")?.remove();
+  ev.insertAdjacentHTML("beforeend", `<div class="ianext" id="ianext"><button
+    class="nextbtn" id="nextbtn" type="button" aria-label="Question suivante" disabled>${ICON_CHEVRON}</button><span
+    class="lab">next</span></div>`);
+  ev.insertAdjacentHTML("afterbegin", `<div class="ptitle">Réponse</div>
     <div class="rep${done ? " done" : ""}" id="rep"><p class="reptxt${rtl ? " he" : ""}" id="reptxt"
       dir="${rtl ? "rtl" : "ltr"}">${done ? esc(REP_FAKE) : ""}</p>
       <div class="repaud${done ? " in" : ""}" id="repaud"><button class="repplay" id="repplay"
@@ -832,7 +838,7 @@ function repMount() {
         aria-label="Enregistrer la réponse"
         title="Enregistrer la réponse">${ICON_MIC}</button><span class="reclbl" id="reclbl"
         aria-hidden="true">${REC_LBL[0]}</span></div>
-    </div></div>`);
+    </div><hr class="repsep">`);
   // le même bouton enregistre (micro) puis arrête (carré rouge) ; la mention dessous suit
   $("recmic").onclick = () => $("rep").classList.contains("rec") ? repStop() : repRecord();
   $("repplay").onclick = repPlay;
@@ -893,7 +899,7 @@ function repShowAudio() {
   const aud = $("repaud"); if (!aud) return;
   aud.classList.add("in");
   // l'encadré Réponse remonte en haut de l'écran : l'encadré Évaluation (remarques du prof) devient visible dessous
-  const rp = aud.closest(".repp");
+  const rp = aud.closest(".evalp");
   if (rp) scrollTo({top: rp.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
   setTimeout(() => {
     const t = $("reptime"); if (!t) return;
@@ -902,9 +908,28 @@ function repShowAudio() {
       k += 1;
       if (!t.isConnected) return clearInterval(SE.repTimer);
       t.textContent = full.slice(0, k);
-      if (k >= full.length) { clearInterval(SE.repTimer); $("rep")?.classList.remove("busy"); }
+      if (k >= full.length) { clearInterval(SE.repTimer); $("rep")?.classList.remove("busy"); iaFinish(); }
     }, 45);
   }, 1250);
+}
+// mode IA, enregistrement terminé : la réponse plausible s'écrit (comme après une évaluation), puis le bouton
+// « next » apparaît et passe à la suite sans note (aucune métrique modifiée)
+function iaFinish() {
+  const s = SE.s, key = s && repKey(s);
+  if (!key || SE.past || SE.iaDone === key) return;
+  SE.iaDone = key;
+  const body = s.exercise ? {exercise_id: s.exercise.id} : {question_id: s.vocab_q.id};
+  const ans = s.exercise ? s.exercise.answer : {he: s.vocab_q.he, fr: s.vocab_q.fr, roots: s.vocab_q.roots};
+  if (ans && $("answer")) return showAnswer({answer: ans}, body, "/skip");
+  const b = $("nextbtn"); $("ianext").classList.add("in"); iaScroll(); b.disabled = false;
+  b.onclick = () => { b.disabled = true; post("/skip", body); };
+}
+// la fenêtre a grandi (réponse plausible, « next ») : on descend juste assez pour la voir en entier, sans faire
+// sortir le haut de la rubrique Réponse
+function iaScroll() {
+  const ev = document.querySelector("#view .evalp.ia"); if (!ev) return;
+  const r = ev.getBoundingClientRect(), dy = Math.min(r.top - 16, r.bottom + 16 - innerHeight);
+  if (dy > 0) scrollTo({top: scrollY + dy, behavior: "smooth"});
 }
 // piste factice : la phrase lue par la voix de synthèse ; barre de progression, curseur rond et durée
 let REP_AUDIO = null, REP_DUR = 0;
@@ -957,7 +982,9 @@ function drawMain0(s) {
     $("smquit").onclick = () => logout();
     $("smeval").onclick = () => { const ia = evalMode() !== "ia";
       localStorage.setItem("prof-eval", ia ? "ia" : ""); $("smeval").classList.toggle("ia", ia);
-      $("smeval").setAttribute("aria-checked", ia); if (!SE.past) repMount(); };
+      $("smeval").setAttribute("aria-checked", ia);
+      // l'écran en cours se redessine dans le nouveau mode (smileys en AE, fenêtre Réponse + Évaluation en IA)
+      if (!SE.past && !SE.busy && SE.s) drawMain(SE.s); };
     $("smbasket").onclick = () => { if (SE.past) pastExit(false); basketToggle(SE.s); };
     $("smprev").onclick = () => pastBack();
     $("smnow").onclick = () => pastExit();
@@ -1073,7 +1100,7 @@ function drawMain0(s) {
   $("yes").onclick = () => verdict(true);
   $("no").onclick = () => verdict(false);
   // trait sous les boutons : de la largeur des deux boutons
-  if (e.answer) document.querySelector(".anssep").style.width =
+  if (e.answer && $("no")) document.querySelector(".anssep").style.width =
     `${$("no").getBoundingClientRect().right - $("yes").getBoundingClientRect().left}px`;
   // ampoule : aussi après l'évaluation, pendant l'affichage de la réponse ; la fenêtre Évaluation (réponse, note,
   // bouton « next ») est alors gardée telle quelle et remise en place après le redessin de l'exercice
@@ -1300,7 +1327,7 @@ const answerHtml = (he, fr, items) => `<div class="answer" id="answer"><hr class
 async function showAnswer(e, body, path = "/answer") {
   if (SE.busy) return;
   SE.busy = true;
-  $("yes").disabled = $("no").disabled = true;
+  if ($("yes")) $("yes").disabled = $("no").disabled = true;
   const box = $("answer"), he = $("anshe"), fr = $("ansfr");
   // la fenêtre Évaluation s'agrandit d'abord vers le bas (tirage), puis la réponse s'écrit
   const h = box.scrollHeight;
@@ -1326,12 +1353,14 @@ async function showAnswer(e, body, path = "/answer") {
         at.querySelectorAll(".ptile").forEach((x, i) => x.style.setProperty("--i", i)); at.classList.add("go"); }
     });
   const row = $("vrow"), slide = $("vslide"), nx = $("vnext");
-  row.classList.add("line");
-  await new Promise(res => setTimeout(res, 500));
-  const shift = nx.offsetWidth + 46;
-  nx.style.left = `${slide.offsetLeft + slide.offsetWidth - shift + 28}px`;
-  slide.style.transform = `translateX(-${shift}px)`;
-  row.classList.add("slid");
+  if (row) {
+    row.classList.add("line");
+    await new Promise(res => setTimeout(res, 500));
+    const shift = nx.offsetWidth + 46;
+    nx.style.left = `${slide.offsetLeft + slide.offsetWidth - shift + 28}px`;
+    slide.style.transform = `translateX(-${shift}px)`;
+    row.classList.add("slid");
+  } else { await writing; $("ianext")?.classList.add("in"); iaScroll(); }
   // l'écran reste sur la réponse jusqu'au clic sur « next »
   // (la flèche « question précédente » peut aussi lever cette attente : la séance passe alors à la question
   // suivante sans la dessiner, l'écran affichant la question revue)
