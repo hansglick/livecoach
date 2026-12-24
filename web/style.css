@@ -984,6 +984,9 @@ html.dark .reptrack { background: #4a4a4a; }
 .hhello bdi { font-family: inherit; }
 /* nom de l'élève : maigre et violet ; texte encore à écrire posé en transparent ; curseur sans décaler le titre */
 .hhello .hgname { font-weight: 400; color: var(--violet); }
+/* nouvelle séance (pas de reprise) : titre violet, prénom noir */
+.hhello.fresh { color: var(--violet); }
+.hhello.fresh .hgname { color: var(--ink); }
 .hhello .ghost { color: transparent; }
 .hhello .caret { margin: 0 -1px; height: .8em; }
 .hhello.typing { white-space: nowrap; }

@@ -309,7 +309,8 @@ async function renderMenu() {
       <a class="hpill" href="#/reviser" title="Items à réviser" aria-label="Items à réviser">${homeIcon("bell")}${
         nrev ? `<b class="hbadge">${nrev}</b>` : ""}</a></div>
     <div class="hcenter">
-      <h1 class="hhello he" id="hhello" dir="rtl" aria-label="שלום ${esc(name)}, מה שלומך?"></h1>
+      <h1 class="hhello he${paused ? "" : " fresh"}" id="hhello" dir="rtl"
+        aria-label="שלום ${esc(name)}, מה שלומך?"></h1>
       <div class="hstack">
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance"><span class="hjt">${paused
         ? "Votre professeur vous attend !" : "Rejoignez votre Professeur"}</span></a>${paused ? `
