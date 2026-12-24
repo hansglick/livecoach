@@ -285,15 +285,12 @@ const HOME_ICON = {
 };
 const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICON[k]}</svg>`;
-// Accueil : une grande fenêtre blanche ; en haut à gauche le temps par jour, en haut à droite trois pastilles
+// Accueil : une grande fenêtre blanche ; en haut à droite trois pastilles
 // (progression, ressources, items à réviser) ; au centre « שלום X, מה שלומך? », la tuile pour rejoindre le
 // professeur, puis deux frises : les chapitres (une encoche = la fin d'un chapitre, son nom dessous) et le chapitre
 // en cours (jalon au bout, triangle à la position de la dernière leçon débloquée, pourcentage dessous)
 async function renderMenu() {
   const st = await api("/state");
-  // temps de séance moyen par jour depuis la création du compte : « 1h15 / jour », ou « 35 min / jour »
-  const pd = Math.round(st.per_day / 60), dur = pd >= 60 ? `${Math.floor(pd / 60)}h${String(pd % 60).padStart(2, "0")}`
-    + " / jour" : `${pd} min / jour`;
   const g = reviseGroups(st), nrev = new Set([...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
   // chapitre en cours : celui de la dernière leçon débloquée ; progression = rang de cette leçon dans le chapitre
@@ -302,7 +299,6 @@ async function renderMenu() {
   const pct = last ? Math.round(100 * (chLessons.indexOf(last) + 1) / chLessons.length) : 0;
   const paused = !!S.me.active_session;
   $("view").innerHTML = `<div class="home hwin">
-    <div class="hdur">${dur}</div>
     <div class="hpills">
       <a class="hpill" href="#/parcours" title="Progression" aria-label="Progression">${homeIcon("prog")}</a>
       <a class="hpill" href="#/ressources" title="Ressources" aria-label="Ressources">${smIcon("book")}</a>
@@ -310,13 +306,14 @@ async function renderMenu() {
         nrev ? `<b class="hbadge">${nrev}</b>` : ""}</a></div>
     <div class="hcenter">
       <h1 class="hhello he" dir="rtl">שלום <bdi>${esc(name)}</bdi>, מה שלומך?</h1>
-      <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend"
+      <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend !"
         : "Rejoignez votre Professeur"}</a>
       <div class="hlines">
         <div class="hline" aria-label="Chapitres du cours">${CHAPTERS_HE.map((c, k) => `<span class="hnotch"
-          style="left:${(k + 1) * 100 / CHAPTERS_HE.length}%"><i></i><em class="he">${c}</em></span>`).join("")}</div>
+          style="left:${(k + 1) * 100 / CHAPTERS_HE.length}%"><i></i><em class="he${k === ch ? " next" : ""}">${c}</em>
+          </span>`).join("")}</div>
         <div class="hline hzoom" aria-label="Progression dans le chapitre ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
-          <span class="hnotch" style="left:100%"><i></i><em class="he">${CHAPTERS_HE[ch] || ""}</em></span>
+          <span class="hnotch" style="left:100%"><i></i><em class="he next">${CHAPTERS_HE[ch] || ""}</em></span>
           <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;

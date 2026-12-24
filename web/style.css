@@ -971,7 +971,6 @@ html.dark .reptrack { background: #4a4a4a; }
 .hwin { position: relative; min-height: calc(100vh - 90px); margin: 18px 24px; background: var(--panel);
   border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; align-items: center;
   justify-content: center; padding: 90px 24px 80px; }
-.hwin .hdur { position: absolute; top: 26px; left: 30px; font-size: 18px; color: var(--grey); font-style: italic; }
 .hpills { position: absolute; top: 20px; right: 24px; display: flex; gap: 14px; }
 .hpill { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line);
   display: grid; place-items: center; color: var(--ink); background: var(--panel); }
@@ -993,15 +992,17 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 .hlines { width: 50%; margin-top: 70px; display: grid; gap: 116px; }
 .hline { position: relative; height: 2px; background: #9a9a9a; }
 .hnotch { position: absolute; top: 0; }
-.hnotch i { position: absolute; left: -1px; top: -8px; width: 2px; height: 18px; background: #9a9a9a; }
-.hnotch em { position: absolute; top: 16px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 22px;
-  white-space: nowrap; color: var(--ink); }
+.hnotch i { position: absolute; left: -1px; top: -4px; width: 2px; height: 9px; background: #9a9a9a; }
+/* noms des jalons en gris ; le prochain jalon (fin du chapitre en cours) en gras */
+.hnotch em { position: absolute; top: 9px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 11px;
+  white-space: nowrap; color: var(--grey); }
+.hnotch em.next { font-weight: 700; }
 /* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
-.hzoom .hnotch em { top: auto; bottom: 14px; }  /* jalon au-dessus du bout : le triangle passe dessous */
+.hzoom .hnotch em { top: auto; bottom: 7px; }  /* jalon au-dessus du bout : le triangle passe dessous */
 .harrow { position: absolute; top: 4px; }
 .harrow i { position: absolute; left: -9px; top: 0; width: 0; height: 0; border: 9px solid transparent;
   border-top: 0; border-bottom: 14px solid var(--ink); }
-.harrow em { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 15px;
+.harrow em { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 7.5px;
   color: var(--grey); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hwin .hquit { position: absolute; right: 22px; bottom: 18px; }
 #unrevise { background: #fff; color: #141414; border-color: #141414; }
