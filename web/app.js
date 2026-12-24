@@ -1787,7 +1787,8 @@ async function renderParcours() {
   const evBy = {};
   h.evaluations.forEach(e => (evBy[e.item_id] = evBy[e.item_id] || []).push(e));
   const sess = Object.fromEntries(h.sessions.map((s, k) => [s.id, {...s, n: k + 1}]));
-  PV.data = {st: h.state, evBy, sess, C: S.course.constants, texts: h.texts || []};
+  PV.data = {st: h.state, evBy, sess, C: S.course.constants, texts: h.texts || [], tr: h.transitions || []};
+  PV.trk = PV.data.tr.length;  // transitions : on part de l'état actuel
   if (PV.sel && !h.state.items.some(x => x.id === PV.sel)) PV.sel = null;
   drawParcours();
 }
@@ -1824,14 +1825,92 @@ function drawParcours() {
       : `<p class="muted">Aucun item dans ton parcours pour l'instant : lance une séance.</p>`}
     <div class="rads centered" id="filt">${radio("tous", "Tous")}${Object.entries(BAC).map(([k, n]) => radio(k, n))
       .join("")}</div></div>
-  <div id="detailp"></div>${textsPanel()}`;
+  <div id="detailp"></div><div class="panel trpanel" id="trp"></div>${textsPanel()}`;
   if (st.items.length) { drawBars(); $("bars").scrollLeft = scrollX; }
+  drawTransitions();
   drawDetail();
   scrollTo(0, y);
   $("filt").onchange = e => { PV.filter = e.target.value; drawParcours(); };
   const zoomTo = d => { const k = ZOOMS.indexOf(PV.zoom) + d; if (ZOOMS[k]) { PV.zoom = ZOOMS[k]; drawParcours(); } };
   $("zin").onclick = () => zoomTo(1);
   $("zout").onclick = () => zoomTo(-1);
+}
+
+// Transitions entre bacs : un nœud par bac, une pastille par item (couleur de son bac). prev / next rejouent les
+// changements de bac un par un (ajout, évaluation, oubli), dans l'ordre chronologique ; la pastille concernée glisse
+// d'un nœud à l'autre en changeant de couleur.
+const TR_NODES = [["insuffisant", "Insuffisant", "< 50 %", 170, 120],
+  ["satisfaisant", "En cours de maîtrise", "50 – 85 %", 450, 95], ["maitrise", "Maîtrise", "≥ 85 %", 730, 120],
+  ["veille", "En veille", "ex-maîtrise, 50 – 85 %", 620, 335],
+  ["eprouver", "À éprouver", "ex-maîtrise, < 50 %", 280, 335]];
+const TR_COLOR = {eprouver: "#c0267e", insuffisant: "#e8741c", satisfaisant: "#6b3fd4", maitrise: "#127a4a",
+  veille: "#3b9be8"};
+const TR_CAUSE = {ajout: "ajout au parcours", evaluation: "après une évaluation", oubli: "par l'oubli"};
+const TR_R = 70;  // rayon d'un nœud
+const trNode = Object.fromEntries(TR_NODES.map(n => [n[0], {x: n[3], y: n[4]}]));
+function drawTransitions() {
+  const box = $("trp"), tr = PV.data.tr;
+  if (!box) return;
+  if (!tr.length) { box.innerHTML = ""; return; }
+  const ids = [...new Set(tr.map(x => x.item))];
+  box.innerHTML = `<div class="toolbar bartop"><span></span><h2>Transitions entre bacs</h2><span></span></div>
+    <svg class="trsvg" viewBox="0 0 900 450" role="img" aria-label="Graphe des bacs et des items">
+      <defs><marker id="trhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+        orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+      ${TR_NODES.map(([k, name, rng, x, y]) => `<circle class="trnode" cx="${x}" cy="${y}" r="${TR_R}"
+        style="stroke:${TR_COLOR[k]}"/><text class="trname" x="${x}" y="${y + TR_R + 22}" text-anchor="middle">${
+        esc(name)} · <tspan id="trn-${k}">0</tspan></text><text class="trrng" x="${x}" y="${y + TR_R + 40}"
+        text-anchor="middle">${esc(rng)}</text>`).join("")}
+      <path id="trarrow" class="trarrow" d="" marker-end="url(#trhead)"/>
+      ${ids.map(id => `<circle class="trdot" data-it="${esc(id)}" r="5"><title>${esc(item(id).titre
+        || item(id).label)}</title></circle>`).join("")}
+    </svg>
+    <div class="trctl"><button class="btn" id="trprev" type="button" aria-label="Transition précédente">‹
+      prev</button><div class="trcap" id="trcap" aria-live="polite"></div><button class="btn" id="trnext"
+      type="button" aria-label="Transition suivante">next ›</button></div>`;
+  $("trprev").onclick = () => { if (PV.trk > 0) { PV.trk -= 1; trStep(); } };
+  $("trnext").onclick = () => { if (PV.trk < tr.length) { PV.trk += 1; trStep(); } };
+  trStep(true);
+}
+function trStep(first = false) {
+  const tr = PV.data.tr, k = PV.trk, bins = {};
+  for (let i = 0; i < k; i++) bins[tr[i].item] = tr[i].to;
+  const inBin = {};
+  Object.entries(bins).forEach(([id, b]) => (inBin[b] = inBin[b] || []).push(id));
+  const pos = {};
+  Object.entries(inBin).forEach(([b, xs]) => {
+    // pastilles en tournesol dans le nœud (angle d'or), resserrées quand le bac est plein
+    const sp = Math.min(9, (TR_R - 10) / Math.sqrt(xs.length)), c = trNode[b];
+    xs.forEach((id, i) => { const a = i * 2.39996, d = sp * Math.sqrt(i + .5);
+      pos[id] = [c.x + d * Math.cos(a), c.y + d * Math.sin(a)]; });
+  });
+  TR_NODES.forEach(([b]) => { $(`trn-${b}`).textContent = (inBin[b] || []).length; });
+  const cur = k ? tr[k - 1] : null;
+  document.querySelectorAll("#trp .trdot").forEach(el => {
+    const id = el.dataset.it, b = bins[id];
+    if (first) el.style.transition = "none";
+    if (b) { const [x, y] = pos[id];
+      el.style.transform = `translate(${x}px, ${y}px)`; el.style.fill = TR_COLOR[b]; el.style.opacity = 1; }
+    else { const c = trNode.insuffisant;
+      el.style.transform = `translate(${c.x}px, ${c.y}px)`; el.style.opacity = 0; }
+    el.classList.toggle("on", !!cur && cur.item === id);
+    if (first) { void el.getBoundingClientRect(); el.style.transition = ""; }
+  });
+  // flèche du bac de départ vers le bac d'arrivée (légèrement courbée), entre les bords des nœuds
+  const ar = $("trarrow");
+  if (cur && cur.from) {
+    const a = trNode[cur.from], b = trNode[cur.to], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
+    const ux = dx / L, uy = dy / L, x1 = a.x + ux * (TR_R + 6), y1 = a.y + uy * (TR_R + 6);
+    const x2 = b.x - ux * (TR_R + 8), y2 = b.y - uy * (TR_R + 8);
+    const mx = (x1 + x2) / 2 - uy * 30, my = (y1 + y2) / 2 + ux * 30;
+    ar.setAttribute("d", `M${x1},${y1}Q${mx},${my} ${x2},${y2}`);
+  } else ar.setAttribute("d", "");
+  const name = id => BIN_NAME[id] || TR_NODES.find(n => n[0] === id)[1];
+  $("trcap").innerHTML = cur ? `<b>${k} / ${tr.length}</b> · ${fmtDate(cur.at)} · ${mixed(item(cur.item).titre
+    || item(cur.item).label)}<br>${cur.from ? `${esc(name(cur.from))} → ` : ""}${esc(name(cur.to))}
+    <span class="muted">(${TR_CAUSE[cur.cause] || cur.cause})</span>` : `<b>0 / ${tr.length}</b> · avant le premier
+    ajout`;
+  $("trprev").disabled = k === 0; $("trnext").disabled = k === tr.length;
 }
 
 const BH = 312, BT = 22, BB = 26;  // hauteur du diagramme, marge haute, marge basse (graduation des leçons)

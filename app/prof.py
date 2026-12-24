@@ -10,8 +10,8 @@ from . import exercises, texts
 from .course import (CREA_SIDS, FAM_SIDS, FOCUS_SIDS, ITEM_ORDER, ITEMS, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB,
                      VOCAB_BY_ID, sentence_items)
 from .db import dumps
-from .tracking import (S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_RETOUR, SEUIL_SATISFAISANT, bin_of, bin_state,
-                       recall, update)
+from .tracking import (DAY, RHO, S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_RETOUR, SEUIL_SATISFAISANT, bin_of,
+                       bin_state, recall, update)
 
 MAXIP = 6
 D_SECONDS = 30 * 60
@@ -636,6 +636,51 @@ def skip(conn, uid, sid, eid=None, qid=None):
     if qid is not None:
         conn.execute("UPDATE vocab_questions SET answered_at = ? WHERE id = ? AND session_id = ? AND user_id = ? "
                      "AND success IS NULL AND answered_at IS NULL", (t, qid, sid, uid))
+
+
+def transitions(conn, uid, t):
+    """Changements de bac de chaque item, du plus ancien au plus récent : ajout (entrée en insuffisant), évaluations,
+    et passages sous 85 % ou sous 50 % dus à l'oubli entre deux évaluations (instants calculés à partir de M et S).
+    Bacs affichés : eprouver, insuffisant, satisfaisant, maitrise, veille. [{at, item, from, to, cause}]"""
+    def shown(r, mastered):
+        return "eprouver" if mastered and r < SEUIL_RETOUR else bin_state(r, mastered)
+
+    out = []
+    for st in conn.execute("SELECT item_id, added_at FROM item_state WHERE user_id = ?", (uid,)).fetchall():
+        it = st["item_id"]
+        cur = "insuffisant"
+        out.append({"at": st["added_at"], "item": it, "from": None, "to": cur, "cause": "ajout"})
+        m = s_ = last = None
+        mastered = False
+
+        def decay(until):
+            """Passages de seuil par l'oubli entre la dernière évaluation et until."""
+            nonlocal cur
+            if last is None:
+                return
+            for th in (SEUIL_MAITRISE, SEUIL_RETOUR):
+                if m <= th:
+                    continue
+                x = last + DAY * s_ * math.log(th / m) / math.log(RHO)
+                if last < x < until:
+                    b = shown(recall(m, s_, last, x + 1), mastered)
+                    if b != cur:
+                        out.append({"at": x, "item": it, "from": cur, "to": b, "cause": "oubli"})
+                        cur = b
+
+        for e in conn.execute("SELECT at, m, s FROM evaluations WHERE user_id = ? AND item_id = ? ORDER BY at, id",
+                              (uid, it)).fetchall():
+            decay(e["at"])
+            r_before = recall(m, s_, last, e["at"]) if last is not None else 0.0
+            mastered = e["m"] >= SEUIL_MAITRISE or (mastered and r_before >= SEUIL_RETOUR)
+            m, s_, last = e["m"], e["s"], e["at"]
+            b = shown(m, mastered)
+            if b != cur:
+                out.append({"at": e["at"], "item": it, "from": cur, "to": b, "cause": "evaluation"})
+                cur = b
+        decay(t)
+    out.sort(key=lambda x: (x["at"], x["item"]))
+    return out
 
 
 def item_session_counts(conn, sid, item):

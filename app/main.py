@@ -154,6 +154,7 @@ def history(uid=Depends(user_id), c=Depends(conn)):
           for r in c.execute("SELECT * FROM vocab_questions WHERE user_id = ? AND success IS NOT NULL "
                              "ORDER BY answered_at, id", (uid,))]
     return {"evaluations": ev, "sessions": ss, "vocab": vq, "state": prof.summary(c, uid),
+            "transitions": prof.transitions(c, uid, prof.now(c, uid)),
             "texts": texts.listing(prof.last_lesson(c, uid), prof.proposed_texts(c, uid))}
 
 

@@ -1048,3 +1048,16 @@ html.dark .hgseg { background: #555; }
 .hwin .hquit { position: absolute; right: 22px; bottom: 18px; color: var(--ink); }
 #unrevise { background: #fff; color: #141414; border-color: #141414; }
 #unrevise:hover { background: #f2f2f2; }
+
+/* Progression : transitions entre bacs (nœuds = bacs, pastilles = items) */
+.trpanel { margin-top: 18px; }
+.trsvg { display: block; width: 100%; max-width: 900px; margin: 0 auto; }
+.trnode { fill: var(--panel); stroke-width: 2; }
+.trname { font-size: 15px; font-weight: 600; fill: var(--ink); }
+.trrng { font-size: 12px; fill: var(--grey); }
+.trdot { stroke: var(--panel); stroke-width: 1.5; transition: transform .6s ease-in-out, fill .6s, opacity .4s; }
+.trdot.on { stroke: var(--ink); stroke-width: 2.5; }
+.trarrow { fill: none; stroke: #111; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.trctl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
+.trcap { min-width: 360px; min-height: 2.9em; text-align: center; font-size: 14px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .trdot { transition: none; } }
