@@ -989,15 +989,15 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin.paused:hover { background: #b51f1f; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
-/* frises : traits et encoches en noir ; jalons, triangle et pourcentage en gris clair */
+/* frises : traits, encoches, jalons et pourcentage du même gris clair */
 /* tuile et frises empilées : les frises prennent la largeur de la tuile */
 .hstack { display: grid; width: max-content; }
 .hlines { --hg: #b3b3b3; width: 100%; margin-top: 70px; display: grid; gap: 63px; }
 /* écart de 64 px entre les deux traits (multiple de 4) : rendus identiques quel que soit le zoom d'écran (1, 1,25,
    1,5, 2) ; sinon l'un des deux tombe entre deux pixels et paraît plus épais */
-.hline { position: relative; height: 1px; background: var(--ink); }
+.hline { position: relative; height: 1px; background: var(--hg); }
 .hnotch { position: absolute; top: 0; }
-.hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--ink); }
+.hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--hg); }
 /* noms des jalons en gris clair ; le prochain jalon (fin du chapitre en cours) en gras */
 .hnotch em { position: absolute; top: 9px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 16.5px;
   line-height: 1; white-space: nowrap; color: var(--hg); }
