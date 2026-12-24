@@ -306,6 +306,7 @@ async function renderMenu() {
         nrev ? `<b class="hbadge">${nrev}</b>` : ""}</a></div>
     <div class="hcenter">
       <h1 class="hhello he" dir="rtl">שלום <bdi>${esc(name)}</bdi>, מה שלומך?</h1>
+      <div class="hstack">
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend !"
         : "Rejoignez votre Professeur"}</a>
       <div class="hlines">
@@ -314,7 +315,7 @@ async function renderMenu() {
           </span>`).join("")}</div>
         <div class="hline hzoom" aria-label="Progression dans le chapitre ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
           <span class="hnotch" style="left:100%"><i></i><em class="he">${CHAPTERS_HE[ch] || ""}</em></span>
-          <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div>
+          <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
   $("hquit").onclick = () => logout();

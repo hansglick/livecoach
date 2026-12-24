@@ -982,7 +982,7 @@ html.dark .reptrack { background: #4a4a4a; }
 .hcenter { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .hhello { margin: 0 0 34px; font-size: 60px; font-weight: 600; line-height: 1.15; text-align: center; }
 .hhello bdi { font-family: inherit; }
-.hjoin { display: inline-block; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
+.hjoin { display: block; text-align: center; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
   font-size: 22px; font-weight: 600; }
 .hjoin:hover { background: #333; }
 .hjoin.paused { background: #d62828; }
@@ -990,7 +990,9 @@ html.dark .reptrack { background: #4a4a4a; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
 /* frises : traits, encoches, jalons et pourcentage du même gris clair */
-.hlines { --hg: #b3b3b3; width: 50%; margin-top: 70px; display: grid; gap: 63px; }
+/* tuile et frises empilées : les frises prennent la largeur de la tuile */
+.hstack { display: grid; width: max-content; }
+.hlines { --hg: #b3b3b3; width: 100%; margin-top: 70px; display: grid; gap: 63px; }
 /* écart de 64 px entre les deux traits (multiple de 4) : rendus identiques quel que soit le zoom d'écran (1, 1,25,
    1,5, 2) ; sinon l'un des deux tombe entre deux pixels et paraît plus épais */
 .hline { position: relative; height: 1px; background: var(--hg); }
