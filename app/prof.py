@@ -164,16 +164,18 @@ def fill(conn, uid, sid, intro, t, announce, lessons=True):
     opened = []
     if lessons and room > 0 and len(cands) <= len(take):
         ll = last_lesson(conn, uid)
+        # items déjà connus (leçon d'introduction recalculée après leur ajout) : ni place prise, ni nouvelle intro
+        fresh = lambda li: [it for it in NEW_ITEMS[li] if it not in sts]
         while True:
             nl = next_lesson(ll)
-            if nl is None or len(NEW_ITEMS[nl]) > room:
+            if nl is None or len(fresh(nl)) > room:
                 break
             for li in range(ll + 1, nl + 1):  # les leçons sans item s'ouvrent avec la suivante
                 open_lesson(conn, uid, li, t, sid)
                 opened.append(LESSONS[li])
-            room -= len(NEW_ITEMS[nl])
+            room -= len(fresh(nl))
             ll = nl
-        new = [it for l in opened for it in NEW_ITEMS[LI[l]]]
+        new = [it for l in opened for it in fresh(LI[l])]
         if new:
             groups = fiche_groups(set(new))
             groups[0]["announce"] = announce
