@@ -287,8 +287,8 @@ const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOME_ICON[k]}</svg>`;
 // Accueil : une grande fenêtre blanche ; en haut à droite trois pastilles
 // (progression, ressources, items à réviser) ; au centre « שלום X, מה שלומך? », la tuile pour rejoindre le
-// professeur, puis deux frises : les chapitres (une encoche = la fin d'un chapitre, son nom dessous) et le chapitre
-// en cours (jalon au bout, triangle à la position de la dernière leçon débloquée, pourcentage dessous)
+// professeur, puis la frise du chapitre en cours (« Prochain milestone » au-dessus du début, jalon au-dessus de
+// l'encoche du bout, triangle à la position de la dernière leçon débloquée, pourcentage dessous)
 async function renderMenu() {
   const st = await api("/state");
   const g = reviseGroups(st), nrev = new Set([...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
@@ -310,10 +310,8 @@ async function renderMenu() {
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend !"
         : "Rejoignez votre Professeur"}</a>
       <div class="hlines">
-        <div class="hline" aria-label="Chapitres du cours">${CHAPTERS_HE.map((c, k) => `<span class="hnotch"
-          style="left:${(k + 1) * 100 / CHAPTERS_HE.length}%"><i></i><em class="he${k === ch ? " next" : ""}">${c}</em>
-          </span>`).join("")}</div>
         <div class="hline hzoom" aria-label="Progression dans le chapitre ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
+          <span class="hstart">Prochain milestone</span>
           <span class="hnotch" style="left:100%"><i></i><em class="he">${CHAPTERS_HE[ch] || ""}</em></span>
           <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}

@@ -992,18 +992,17 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : traits, encoches, jalons et pourcentage du même gris clair */
 /* tuile et frises empilées : les frises prennent la largeur de la tuile */
 .hstack { display: grid; width: max-content; }
-.hlines { --hg: #b3b3b3; width: 100%; margin-top: 70px; display: grid; gap: 63px; }
-/* écart de 64 px entre les deux traits (multiple de 4) : rendus identiques quel que soit le zoom d'écran (1, 1,25,
-   1,5, 2) ; sinon l'un des deux tombe entre deux pixels et paraît plus épais */
+.hlines { --hg: #b3b3b3; width: 100%; margin-top: 70px; }
 .hline { position: relative; height: 1px; background: var(--hg); }
 .hnotch { position: absolute; top: 0; }
 .hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--hg); }
 /* noms des jalons en gris clair ; le prochain jalon (fin du chapitre en cours) en gras */
 .hnotch em { position: absolute; top: 9px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 16.5px;
   line-height: 1; white-space: nowrap; color: var(--hg); }
-.hnotch em.next { font-weight: 700; }
 /* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
-/* jalon au-dessus de la dernière encoche, sans gras ; le triangle passe dessous */
+/* jalon au-dessus de la dernière encoche, « Prochain milestone » au-dessus du début du trait ; triangle dessous */
+.hstart { position: absolute; left: 0; bottom: 8px; font-size: 16.5px; line-height: 1; white-space: nowrap;
+  color: var(--hg); }
 .hzoom .hnotch em { top: auto; bottom: 8px; font-weight: 400; }
 .harrow { position: absolute; top: 4px; }
 .harrow i { position: absolute; left: -9px; top: 0; width: 0; height: 0; border: 9px solid transparent;
