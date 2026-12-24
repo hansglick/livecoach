@@ -995,6 +995,9 @@ html.dark .reptrack { background: #4a4a4a; }
 .hstack.go > * { animation: hfocus .7s ease-out both; }
 @keyframes hfocus { from { opacity: 0; filter: blur(10px); transform: scale(1.08); }
   to { opacity: 1; filter: none; transform: none; } }
+/* temps restant : simple fondu d'apparition, une fois la tuile affichée */
+.hstack.go > .hleft { animation: hfade .5s .7s ease-out both; }
+@keyframes hfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hstack.go > * { animation: none; } }
 .hjoin.paused { background: var(--violet); }
 .hjoin.paused:hover { background: #5a31c0; }
