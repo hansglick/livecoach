@@ -990,19 +990,19 @@ html.dark .reptrack { background: #4a4a4a; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
 /* frises : traits, encoches, jalons et pourcentage du même gris clair */
-.hlines { --hg: #b3b3b3; width: 50%; margin-top: 70px; display: grid; gap: 51px; }
-/* écart de 52 px entre les deux traits (multiple de 4) : rendus identiques quel que soit le zoom d'écran (1, 1,25,
+.hlines { --hg: #b3b3b3; width: 50%; margin-top: 70px; display: grid; gap: 63px; }
+/* écart de 64 px entre les deux traits (multiple de 4) : rendus identiques quel que soit le zoom d'écran (1, 1,25,
    1,5, 2) ; sinon l'un des deux tombe entre deux pixels et paraît plus épais */
 .hline { position: relative; height: 1px; background: var(--hg); }
 .hnotch { position: absolute; top: 0; }
 .hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--hg); }
 /* noms des jalons en gris clair ; le prochain jalon (fin du chapitre en cours) en gras */
 .hnotch em { position: absolute; top: 9px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 16.5px;
-  white-space: nowrap; color: var(--hg); }
+  line-height: 1; white-space: nowrap; color: var(--hg); }
 .hnotch em.next { font-weight: 700; }
 /* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
-/* jalon juste à droite du bout du trait : les deux frises peuvent se serrer, le triangle passe dessous */
-.hzoom .hnotch em { top: 0; left: 10px; transform: translateY(-50%); line-height: 1; }
+/* jalon au-dessus de la dernière encoche, sans gras ; le triangle passe dessous */
+.hzoom .hnotch em { top: auto; bottom: 8px; font-weight: 400; }
 .harrow { position: absolute; top: 4px; }
 .harrow i { position: absolute; left: -9px; top: 0; width: 0; height: 0; border: 9px solid transparent;
   border-top: 0; border-bottom: 14px solid var(--hg); }

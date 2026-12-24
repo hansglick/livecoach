@@ -313,7 +313,7 @@ async function renderMenu() {
           style="left:${(k + 1) * 100 / CHAPTERS_HE.length}%"><i></i><em class="he${k === ch ? " next" : ""}">${c}</em>
           </span>`).join("")}</div>
         <div class="hline hzoom" aria-label="Progression dans le chapitre ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
-          <span class="hnotch" style="left:100%"><i></i><em class="he next">${CHAPTERS_HE[ch] || ""}</em></span>
+          <span class="hnotch" style="left:100%"><i></i><em class="he">${CHAPTERS_HE[ch] || ""}</em></span>
           <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
