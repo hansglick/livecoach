@@ -300,6 +300,9 @@ async function renderMenu() {
   const pct = last ? Math.round(100 * (chLessons.indexOf(last) + 1) / chLessons.length) : 0;
   const paused = !!S.me.active_session;
   $("view").innerHTML = `<div class="home hwin">
+    <div class="hgoal" role="img" aria-label="Progression vers ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
+      <b class="hgpct">${pct} %</b><span class="hgseg"><span style="width:${pct}%"></span></span><span
+        class="hgnm he" lang="he">${CHAPTERS_HE[ch] || ""}</span></div>
     <div class="hpills">
       <a class="hpill" href="#/parcours" title="Progression" aria-label="Progression">${homeIcon("prog")}</a>
       <a class="hpill" href="#/ressources" title="Ressources" aria-label="Ressources">${smIcon("book")}</a>
@@ -309,12 +312,7 @@ async function renderMenu() {
       <h1 class="hhello he" dir="rtl">שלום <bdi>${esc(name)}</bdi>, מה שלומך?</h1>
       <div class="hstack">
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance">${paused ? "Votre professeur vous attend !"
-        : "Rejoignez votre Professeur"}</a>
-      <div class="hlines">
-        <div class="hline hzoom" aria-label="Progression dans le chapitre ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
-          <span class="hstart">Prochain milestone</span>
-          <span class="hnotch" style="left:100%"><i></i><em class="he">${CHAPTERS_HE[ch] || ""}</em></span>
-          <span class="harrow" style="left:${pct}%"><i></i><em>${pct} %</em></span></div></div></div></div>
+        : "Rejoignez votre Professeur"}</a></div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
   $("hquit").onclick = () => logout();

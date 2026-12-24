@@ -988,28 +988,20 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin.paused { background: #d62828; }
 .hjoin.paused:hover { background: #b51f1f; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
-/* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
-/* frises : traits, encoches, jalons et pourcentage du même gris clair */
-/* tuile et frises empilées : les frises prennent la largeur de la tuile */
 .hstack { display: grid; width: max-content; }
-.hlines { --hg: #8c8c8c; width: 100%; margin-top: 70px; }
-.hline { position: relative; height: 1px; background: var(--hg); }
-.hnotch { position: absolute; top: 0; }
-.hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--hg); }
-/* noms des jalons en gris clair ; le prochain jalon (fin du chapitre en cours) en gras */
-.hnotch em { position: absolute; top: 9px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 16.5px;
-  line-height: 1; white-space: nowrap; color: var(--hg); }
-/* frise du chapitre en cours : jalon au bout ; triangle (pointe vers le trait) à la dernière leçon débloquée */
-/* jalon au-dessus de la dernière encoche, « Prochain milestone » au-dessus du début du trait ; triangle dessous */
-.hstart { position: absolute; left: 0; bottom: 8px; font-size: 12.4px; line-height: 1; white-space: nowrap;
-  color: var(--hg); }
-.hzoom .hnotch em { top: auto; bottom: 8px; font-weight: 400; }
-.harrow { position: absolute; top: 4px; }
-.harrow i { position: absolute; left: -9px; top: 0; width: 0; height: 0; border: 9px solid transparent;
-  border-top: 0; border-bottom: 14px solid var(--hg); }
-.harrow em { position: absolute; top: 20px; left: 0; transform: translateX(-50%); font-style: normal;
-  font-size: 12.4px;
-  color: var(--hg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* progression en haut à gauche, dans une étiquette arrondie à la hauteur des pastilles : pourcentage, segment entre
+   une puce pleine et une puce vide (noir jusqu'à la progression, gris ensuite), nom du jalon en hébreu */
+.hgoal { position: absolute; top: 20px; left: 24px; height: 54px; display: flex; align-items: center; gap: 10px;
+  padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; direction: ltr; }
+.hgpct { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hgnm { font-size: 18px; font-weight: 600; line-height: 1; }
+.hgseg { position: relative; width: 60px; height: 2px; margin: 0 6px; background: #d4d4d4; }
+.hgseg > span { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.hgseg::before, .hgseg::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%;
+  transform: translate(-50%, -50%); box-sizing: border-box; }
+.hgseg::before { left: 0; background: var(--ink); }
+.hgseg::after { left: 100%; background: var(--panel); border: 1.5px solid var(--ink); }
+html.dark .hgseg { background: #555; }
 .hwin .hquit { position: absolute; right: 22px; bottom: 18px; color: var(--ink); }
 #unrevise { background: #fff; color: #141414; border-color: #141414; }
 #unrevise:hover { background: #f2f2f2; }
