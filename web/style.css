@@ -990,7 +990,9 @@ html.dark .reptrack { background: #4a4a4a; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 /* frises : un trait gris ; encoche = fin d'un chapitre (la première n'est pas au début du trait), nom dessous */
 /* frises : traits, encoches, jalons et pourcentage du même gris clair */
-.hlines { --hg: #b3b3b3; width: 50%; margin-top: 70px; display: grid; gap: 52px; }
+.hlines { --hg: #b3b3b3; width: 50%; margin-top: 70px; display: grid; gap: 51px; }
+/* écart de 52 px entre les deux traits (multiple de 4) : rendus identiques quel que soit le zoom d'écran (1, 1,25,
+   1,5, 2) ; sinon l'un des deux tombe entre deux pixels et paraît plus épais */
 .hline { position: relative; height: 1px; background: var(--hg); }
 .hnotch { position: absolute; top: 0; }
 .hnotch i { position: absolute; left: -.5px; top: -4px; width: 1px; height: 9px; background: var(--hg); }
