@@ -992,8 +992,8 @@ html.dark .reptrack { background: #4a4a4a; }
 .hjoin:hover { background: #333; }
 .hjoin.paused { background: var(--violet); }
 .hjoin.paused:hover { background: #5a31c0; }
-/* séance en pause : temps restant sous la tuile, à droite, en violet */
-.hleft { margin-top: 8px; text-align: right; color: var(--violet); font-size: 15px; font-weight: 600;
+/* séance en pause : temps restant sous la tuile, à droite, en noir */
+.hleft { margin-top: 8px; text-align: right; color: var(--ink); font-size: 15px; font-weight: 600;
   font-variant-numeric: tabular-nums; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 .hstack { display: grid; width: max-content; }
