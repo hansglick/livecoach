@@ -360,12 +360,74 @@ function streamHello(el, name, done) {
     if (!el.isConnected || k >= n) { clearInterval(t); el.classList.remove("typing"); if (el.isConnected) done(); } },
     Math.min(45, 2200 / n));
 }
+// mise en pratique (écran « Items à réviser ») : phrases traduites des leçons ouvertes contenant l'item, tirées au
+// hasard sans répétition (un nouveau tour quand toutes ont été vues) ; « previous » revient aux phrases déjà vues
+let PR = null;
+async function openPractice(ids, btn) {
+  const key = ids.join(","), same = PR && PR.key === key && document.querySelector("#view .practice");
+  closeFiches();
+  document.querySelectorAll("#view [data-practice].on").forEach(x => x.classList.remove("on"));
+  if (same) { PR = null; return; }
+  btn.classList.add("on");
+  const list = await api(`/practice?items=${encodeURIComponent(key)}`);
+  PR = {key, list, hist: [], pos: -1, seen: new Set()};
+  document.querySelector("#view .panel.programme").insertAdjacentHTML("afterend", `<div class="col practice"><div
+    class="panel exo pract"><div class="ptitle">Mise en pratique</div>${list.length ? `<div class="prrow"><button
+    class="prbtn" id="prprev" type="button" title="Phrase précédente" aria-label="Phrase précédente">${svg(
+    `<path d="m15 6-6 6 6 6"/>`)}</button><div class="prmid"><div class="sent" dir="rtl" lang="he" id="prhe"></div>
+    <div class="prfr" id="prfr"></div></div><button class="prbtn" id="prnext" type="button" title="Phrase suivante"
+    aria-label="Phrase suivante">${ICON_CHEVRON}</button></div><div class="prn" id="prn"></div>`
+    : `<p class="muted">Aucune phrase des leçons débloquées ne contient cet item.</p>`}</div></div>`);
+  const box = document.querySelector("#view .practice");
+  scrollTo({top: box.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
+  if (!list.length) return;
+  $("prnext").onclick = () => practiceStep(1);
+  $("prprev").onclick = () => practiceStep(-1);
+  practiceStep(1);
+}
+function practiceStep(d) {
+  const o = PR;
+  if (d > 0 && o.pos === o.hist.length - 1) {  // nouvelle phrase : tirée parmi celles pas encore vues
+    if (o.seen.size >= o.list.length) o.seen.clear();
+    const rest = o.list.map((_, i) => i).filter(i => !o.seen.has(i) && i !== o.hist[o.hist.length - 1]);
+    const i = rest.length ? rest[Math.floor(Math.random() * rest.length)] : 0;
+    o.seen.add(i); o.hist.push(i);
+  }
+  o.pos = Math.max(0, Math.min(o.hist.length - 1, o.pos + d));
+  const x = o.cur = o.list[o.hist[o.pos]];
+  closeFiches(true);  // fiche racine ouverte depuis la phrase précédente : refermée
+  $("prhe").innerHTML = sentenceHtml(x.he, x.marks, null, x.roots, "x");
+  $("prfr").textContent = x.fr;
+  $("prprev").disabled = o.pos === 0;
+  $("prn").textContent = `${o.list.length} phrase${o.list.length > 1 ? "s" : ""} · leçon ${x.l}`;
+}
 // pastille « items à réviser » de l'accueil : écran construit comme les items à réviser de la séance
 async function renderReviser() {
   const st = await api("/state");
-  $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Items à réviser</h2>
-    ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver")}
+  PR = null;
+  $("view").innerHTML = `<div class="col"><div class="panel programme reviser"><h2>Items à réviser</h2>
+    ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick")}
+    <a class="ppract" id="ppract" href="#/ressources">${smIcon("book")}<span>Mise en pratique des items à travers la
+      lecture</span></a>
     <div class="verdict"><a class="btn" id="unrevise" href="#/">Retour à l'accueil</a></div></div></div>`;
+  // lecture : Ressources > Textes, filtre « À réviser »
+  $("ppract").onclick = () => {
+    RV.mode = "textes"; RV.tfilter = "reviser"; RV.text = null;
+    localStorage.setItem("prof-rmode", "textes"); localStorage.setItem("prof-tfilter", "reviser"); };
+  // tuile : « Fiche » (fiche pédagogique, comme en séance) ou « Phrases » (mise en pratique) sous la tuile
+  document.querySelector(".reviser").addEventListener("click", ev => {
+    const tile = ev.target.closest("[data-pick]"), pb = ev.target.closest("[data-practice]");
+    if (pb) { openPractice(pb.dataset.practice.split(","), pb); return; }
+    if (!tile) return;
+    const was = tile.classList.contains("picked");
+    document.querySelectorAll(".reviser .pacts").forEach(x => x.remove());
+    document.querySelectorAll(".reviser .picked").forEach(x => x.classList.remove("picked"));
+    if (was) return;
+    tile.classList.add("picked");
+    tile.insertAdjacentHTML("afterend", `<div class="pacts"><button class="pact" type="button" data-home
+      data-fiche="${esc(tile.dataset.pf)}">${ICON_BOOK}<span>Fiche</span></button><button class="pact" type="button"
+      data-practice="${esc(tile.dataset.pick)}">${ICON_QUOTE}<span>Phrases</span></button></div>`);
+  });
   // piqûres de rappel : repliées, le bouton les déplie / replie
   const fb = document.querySelector(".pfoldbtn");
   if (fb) fb.onclick = () => {
@@ -504,6 +566,9 @@ function ficheTiles(ids, click = true) {
     // l'item) et ouvre la fiche sous l'évaluation, un second clic la replie et ferme la fiche
     if (click === "dot") return `<button class="ptile dot t-${item(g[0]).type}" type="button" data-home
       data-fiche="${esc(g[0])}" aria-label="${esc(head)}"><span class="lbl">${mixed(head)}${n}</span></button>`;
+    // items à réviser : le clic propose « Fiche » ou « Phrases » sous la tuile
+    if (click === "pick") return `<button class="ptile t-${item(g[0]).type}" type="button"
+      data-pick="${esc(g.join(","))}" data-pf="${esc(g[0])}">${mixed(head)}${n}</button>`;
     // clic : la fiche s'ouvre sous le programme, comme en séance
     if (!click) return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
     return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
@@ -515,13 +580,13 @@ function ficheTiles(ids, click = true) {
 const PROG_GROUPS = [["nouveau", "Nouveaux"], ["eprouver", "À éprouver"], ["insuffisant", "Insuffisant"],
   ["satisfaisant", "En cours de maîtrise"]];
 // fold : rubrique placée en dernier et repliée, dépliée par un bouton (titre et chevron)
-function progGroups(g, names = {}, fold = null) {
+function progGroups(g, names = {}, fold = null, tiles = true) {
   const order = [...PROG_GROUPS.filter(([k]) => k !== fold), ...PROG_GROUPS.filter(([k]) => k === fold)];
   const groups = order.filter(([k]) => g[k] && g[k].length).map(([k, t]) => k === fold
     ? `<section class="pfold"><button class="pfoldbtn" type="button" aria-expanded="false"><span>${names[k] || t}</span>
       ${ICON_CHEVRON}</button>
-      <div class="ptiles" hidden>${ficheTiles(g[k])}</div></section>`
-    : `<section><h3>${names[k] || t}</h3><div class="ptiles">${ficheTiles(g[k])}</div></section>`);
+      <div class="ptiles" hidden>${ficheTiles(g[k], tiles)}</div></section>`
+    : `<section><h3>${names[k] || t}</h3><div class="ptiles">${ficheTiles(g[k], tiles)}</div></section>`);
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
     : `<p class="muted">Aucun item à travailler.</p>`;
 }
@@ -738,6 +803,8 @@ const svg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" st
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON_BOOK = svg(`<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1
   3-3h7z"/>`);
+// mise en pratique : des lignes de texte (phrases)
+const ICON_QUOTE = svg(`<path d="M4 6h16M4 12h16M4 18h10"/>`);
 const ICON_BULB = svg(`<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0
   1.3.4 2.5 1.5 3.5.7.7 1.2 1.5 1.4 2.5"/>`);
 const ICON_SPEAKER = svg(`<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
@@ -1211,7 +1278,9 @@ document.addEventListener("mouseover", ev => {
 document.addEventListener("click", ev => {
   if (ev.target.closest(".ptile.dot")) document.querySelector(".dottip")?.remove();
 });
-function closeFiches() {
+function closeFiches(keepPractice = false) {
+  if (!keepPractice) { document.querySelector("#view .practice")?.remove();
+    document.querySelectorAll("#view [data-practice].on").forEach(x => x.classList.remove("on")); }
   document.querySelector("#view .homefiche")?.remove();
   document.querySelector("#view .homeroot")?.remove();
   document.querySelectorAll("#view [data-home].on").forEach(x => x.classList.remove("on"));
@@ -1220,22 +1289,24 @@ function closeFiches() {
   SE.root = null;
 }
 document.addEventListener("click", ev => {
-  if (ev.target.closest("#rclose")) { closeFiches(); return; }
+  if (ev.target.closest("#rclose")) { closeFiches(!!document.querySelector("#view .practice")); return; }
   const el = ev.target.closest("[data-r]");
   if (!el || !el.closest("#view") || ev.target.closest("mark[data-fiche]")) return;
   // question de vocabulaire : seule la réponse (le mot) a une astérisque
   const [src, k] = el.dataset.r.split(":"), v = SE.s && SE.s.vocab_q;
   const e = SE.s && (SE.s.exercise || (v && {answer: {roots: v.roots}}));
   // texte (lecture en séance ou ressources) : « p<phrase>:<mot> » ; exercice : « q » énoncé, « a » réponse
-  const r = src[0] === "p" ? ((CUR_TEXT && CUR_TEXT.phrases[+src.slice(1)]) || {roots: []}).roots[+k]
+  // mise en pratique (items à réviser) : « x:<mot> », phrase affichée
+  const r = src === "x" ? ((PR && PR.cur) || {roots: []}).roots[+k]
+    : src[0] === "p" ? ((CUR_TEXT && CUR_TEXT.phrases[+src.slice(1)]) || {roots: []}).roots[+k]
     : e ? ((src === "a" ? (e.answer || {}).roots : e.roots) || [])[+k] : null;
   if (!r) return;
   const same = SE.root && SE.root.key === el.dataset.r;
-  closeFiches();  // l'ancienne fiche (vidéo ou racine) disparaît sans animation
+  closeFiches(src === "x");  // l'ancienne fiche (vidéo ou racine) disparaît sans animation
   if (same) return;  // second clic sur le même mot : la fiche se referme
   SE.root = {key: el.dataset.r, r};
-  document.querySelector(src[0] === "p" ? "#view .fanchor" : "#view .evalp").insertAdjacentHTML("afterend",
-    rootBox(true));
+  document.querySelector(src === "x" ? "#view .practice" : src[0] === "p" ? "#view .fanchor" : "#view .evalp")
+    .insertAdjacentHTML("afterend", rootBox(true));
   revealFiche();
 });
 function ficheBox() {
@@ -1625,10 +1696,10 @@ function wireRappel() {
     wireRappel();
   };
 }
-function textHtml(t, wait = false, seance = false, allow = null, rappel = null) {
+function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false) {
   CUR_TEXT = t;
-  TEXT_OPTS = allow ? {allow, rappel, open: false} : null;
-  const {legend, body} = textParts(t, wait, seance, allow, rappel, false);
+  TEXT_OPTS = allow ? {allow, rappel, open: openR} : null;
+  const {legend, body} = textParts(t, wait, seance, allow, rappel, openR);
   return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
@@ -2193,12 +2264,18 @@ const CHAPTERS = {0: "Faux Débutants", 1: "Intermédiaires", 2: "Intermédiaire
 // Sélecteur « Fiches | Textes » en haut de la barre : les textes des leçons ouvertes, du plus récent au plus ancien,
 // repliés par chapitre comme les fiches ; le texte s'affiche à la largeur des fiches, passages à réviser surlignés.
 const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("prof-rmenu") !== "0",
-  mode: localStorage.getItem("prof-rmode") || "fiches", text: null, topen: {}};
+  mode: localStorage.getItem("prof-rmode") || "fiches", text: null, topen: {},
+  tfilter: localStorage.getItem("prof-tfilter") || "tous"};
 async function renderRessources() {
   const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
-  const tlist = [...tl].reverse(), tchap = x => x.lesson.split(".")[0];
-  if (!RV.text && tlist.length) RV.text = tlist[0].lesson;
-  const tcur = tlist.length ? tchap(tlist[0]) : "0";
+  const tall = [...tl].reverse(), tchap = x => x.lesson.split(".")[0];
+  // filtre des textes : tous, ceux qui contiennent un item à réviser (en chantier, en bonne voie), ou une piqûre de
+  // rappel
+  const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
+  const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
+  const tsel = () => RV.tfilter === "tous" ? tall
+    : tall.filter(x => (x.items || []).some(i => (RV.tfilter === "rappel" ? rappel : allow).has(i)));
+  let tlist = tsel(), tcur = "0";
   const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
     data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
     </button>`;
@@ -2240,14 +2317,14 @@ async function renderRessources() {
   };
   const draw = async () => {
     const sc = document.querySelector("#rlist")?.scrollTop || 0, texts = RV.mode === "textes";
+    tlist = tsel(); tcur = tlist.length ? tchap(tlist[0]) : "0";
+    if (!tlist.some(x => x.lesson === RV.text)) RV.text = tlist.length ? tlist[0].lesson : null;
     const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
     const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
-    const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
-    const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t, false, false,
-      allow, rappel)}</div></div>
+      allow, rappel, RV.tfilter === "rappel")}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
@@ -2256,8 +2333,10 @@ async function renderRessources() {
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
       ${seg("mode", [["fiches", "Fiches"], ["textes", "Textes"]], RV.mode)}
       <div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>
-      ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
-      </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
+      ${texts ? seg("tfilter", [["tous", "Tous"], ["reviser", "À réviser"], ["rappel", "Rappel"]], RV.tfilter)
+        : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
+      </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list() : texts && tall.length
+        ? `<p class="rcap">Aucun texte ne contient ces items.</p>`
         : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>${content}</div>`;
     $("rlist").scrollTop = sc;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
@@ -2267,6 +2346,9 @@ async function renderRessources() {
         RV.mode = b.dataset.v; localStorage.setItem("prof-rmode", RV.mode); draw(); } };
     if ($("sort")) $("sort").onclick = e => { const b = e.target.closest("button");
       if (b) { RV.sort = b.dataset.v; draw(); } };
+    if ($("tfilter")) $("tfilter").onclick = e => { const b = e.target.closest("button");
+      if (b && b.dataset.v !== RV.tfilter) {
+        RV.tfilter = b.dataset.v; localStorage.setItem("prof-tfilter", RV.tfilter); draw(); } };
     $("rlist").onclick = e => {
       const b = e.target.closest("button");
       if (!b) return;

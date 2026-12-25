@@ -5,7 +5,7 @@ import os
 import random
 import re
 
-from .course import ELEM_ITEM, ITEMS, LI, SENTENCES
+from .course import ELEM_ITEM, FOCUS_SIDS, ITEMS, LI, SENTENCES
 from .db import ROOT
 from .exercises import ranges, root_ends
 
@@ -117,5 +117,27 @@ def view(l, practice):
 
 
 def listing(ll, proposed):
-    """Textes candidats (leçons ouvertes), dans l'ordre du cours, avec le nombre de fois où chacun a été proposé."""
-    return [{"lesson": l, "title": TEXTS[l]["title"], "n": proposed.get(l, 0)} for l in candidates(ll)]
+    """Textes candidats (leçons ouvertes), dans l'ordre du cours, avec le nombre de fois où chacun a été proposé et
+    les items qu'il contient (filtre « À réviser » / « Rappel » des ressources)."""
+    return [{"lesson": l, "title": TEXTS[l]["title"], "n": proposed.get(l, 0),
+             "items": sorted({it for _, it, _ in occurrences(l)})} for l in candidates(ll)]
+
+
+def practice(items, ll):
+    """Mise en pratique (écran « Items à réviser ») : phrases traduites des leçons ouvertes qui contiennent un de ces
+    items, avec les passages de l'item à surligner (mêmes rôles que dans les textes) et les mots à racine."""
+    out = {}
+    for it in items:
+        if it not in ITEMS:
+            continue
+        keep = ROLE.get(ITEMS[it]["type"])
+        for sid in FOCUS_SIDS[it]:
+            s = SENTENCES[sid]
+            if LI[s["l"]] > ll or not s.get("fr"):
+                continue
+            refs = [r for o in s["occ"] if ELEM_ITEM.get(o["element"]) == it
+                    for name, v in (o.get("roles") or {}).items() if keep is None or name in keep for r in v]
+            x = out.setdefault(sid, {"id": sid, "l": s["l"], "he": s["he"], "fr": s["fr"], "marks": [],
+                                     "roots": root_ends(sid)})
+            x["marks"] = sorted(x["marks"] + ranges(s, refs))
+    return list(out.values())

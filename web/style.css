@@ -1102,3 +1102,31 @@ html.dark .hgseg { background: #555; }
 .tlnotch.past { opacity: 1; }
 .tlcur { fill: var(--ink); }
 .tldate { font-size: 12px; fill: var(--grey); }
+/* items à réviser : sous la tuile cliquée, « Fiche » et « Phrases » (ligne entière dans le flux des tuiles) */
+.reviser .ptile.picked { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pacts { flex-basis: 100%; display: flex; gap: 10px; margin: 2px 0 6px; animation: spkpop .3s ease-out both; }
+.pact { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid #d6d6d6;
+  border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.pact:hover, .pact.on { border-color: var(--ink); }
+.pact.on { background: var(--ink); color: #fff; }
+.pact svg { width: 17px; height: 17px; }
+/* lien vers la lecture, à la fin, en petit : logo des ressources et mention */
+.ppract { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px auto 0;
+  width: max-content;
+  color: var(--grey-2); font-size: 13.5px; text-decoration: none; }
+.ppract:hover { color: var(--ink); }
+.ppract svg { width: 20px; height: 20px; }
+/* encadré « Mise en pratique » : phrase comme l'énoncé d'une séance, traduction comme la réponse plausible (gris,
+   italique, plus petite), boutons ronds (comme les pastilles de l'accueil) de part et d'autre, centrés en hauteur */
+.practice { padding-bottom: 40px; }
+.practice .pract { max-width: 900px; margin: 18px auto 0; }  /* même largeur que la liste des items */
+.pract .prrow { display: flex; align-items: center; gap: 18px; }
+.pract .prmid { flex: 1; min-width: 0; text-align: center; }
+.pract .sent { margin: 8px 0 4px; }
+.pract .prfr { font-size: calc(24px * var(--k)); font-style: italic; color: var(--grey); }
+.prbtn { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: none;
+  color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.prbtn:hover:not(:disabled) { background: rgba(127, 127, 127, .08); }
+.prbtn:disabled { opacity: .3; cursor: default; }
+.prbtn svg { width: 26px; height: 26px; }
+.pract .prn { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--grey-2); }

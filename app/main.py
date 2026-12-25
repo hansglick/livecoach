@@ -337,6 +337,11 @@ def text_list(uid=Depends(user_id), c=Depends(conn)):
     return texts.listing(prof.last_lesson(c, uid), prof.proposed_texts(c, uid))
 
 
+@app.get("/api/practice")
+def practice(items: str, uid=Depends(user_id), c=Depends(conn)):
+    return texts.practice([x for x in items.split(",") if x], prof.last_lesson(c, uid))
+
+
 @app.get("/api/text/{lesson}")
 def text_view(lesson: str, uid=Depends(user_id), c=Depends(conn)):
     if lesson not in texts.TEXTS or LI[lesson] > prof.last_lesson(c, uid):
