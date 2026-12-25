@@ -354,8 +354,13 @@ function streamHello(el, name, done) {
 async function renderReviser() {
   const st = await api("/state");
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Items à réviser</h2>
-    ${progGroups(reviseGroups(st), REVISE_NAMES)}
+    ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver")}
     <div class="verdict"><a class="btn" id="unrevise" href="#/">Retour à l'accueil</a></div></div></div>`;
+  // piqûres de rappel : repliées, le bouton les déplie / replie
+  const fb = document.querySelector(".pfoldbtn");
+  if (fb) fb.onclick = () => {
+    const open = fb.getAttribute("aria-expanded") !== "true";
+    fb.setAttribute("aria-expanded", open); fb.nextElementSibling.hidden = !open; };
 }
 
 // ---------- séance ----------
@@ -499,9 +504,14 @@ function ficheTiles(ids, click = true) {
 // corbeille (barre latérale) : les items que le prof cherche encore à faire réviser, construits comme le programme
 const PROG_GROUPS = [["nouveau", "Nouveaux"], ["eprouver", "À éprouver"], ["insuffisant", "Insuffisant"],
   ["satisfaisant", "En cours de maîtrise"]];
-function progGroups(g, names = {}) {
-  const groups = PROG_GROUPS.filter(([k]) => g[k] && g[k].length).map(([k, t]) => `<section><h3>${names[k] || t}</h3>
-    <div class="ptiles">${ficheTiles(g[k])}</div></section>`);
+// fold : rubrique placée en dernier et repliée, dépliée par un bouton (titre, nombre de fiches, chevron)
+function progGroups(g, names = {}, fold = null) {
+  const order = [...PROG_GROUPS.filter(([k]) => k !== fold), ...PROG_GROUPS.filter(([k]) => k === fold)];
+  const groups = order.filter(([k]) => g[k] && g[k].length).map(([k, t]) => k === fold
+    ? `<section class="pfold"><button class="pfoldbtn" type="button" aria-expanded="false"><span>${names[k] || t}</span>
+      <b>${new Set(g[k].map(id => item(id).fiche.id)).size}</b>${ICON_CHEVRON}</button>
+      <div class="ptiles" hidden>${ficheTiles(g[k])}</div></section>`
+    : `<section><h3>${names[k] || t}</h3><div class="ptiles">${ficheTiles(g[k])}</div></section>`);
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
     : `<p class="muted">Aucun item à travailler.</p>`;
 }
