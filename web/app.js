@@ -131,6 +131,16 @@ document.addEventListener("click", e => {
       data-id="${esc(b.dataset.fiche)}"><div class="fichewrap"><div class="fichebox covered" id="fichebox"><iframe
       id="ficheframe" title="Fiche vidéo" scrolling="no" src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe>
       </div></div></div>`);
+    // mot surligné d'un texte qui est aussi un mot de vocabulaire à racine : sa fiche racine suit la fiche de l'item
+    const rw = b.matches("mark") && b.querySelector(".rword");
+    if (rw && CUR_TEXT) {
+      const [src, k] = rw.dataset.r.split(":"), r = (CUR_TEXT.phrases[+src.slice(1)] || {roots: []}).roots[+k];
+      if (r) {
+        SE.root = {key: rw.dataset.r, r};
+        document.querySelector("#view .homefiche").insertAdjacentHTML("afterend",
+          `<div class="col homeroot">${rootBox(false).replace('id="fichebox"', "")}</div>`);
+      }
+    }
     wireFiche(false); revealFiche();
     return;
   }
@@ -1203,6 +1213,7 @@ document.addEventListener("click", ev => {
 });
 function closeFiches() {
   document.querySelector("#view .homefiche")?.remove();
+  document.querySelector("#view .homeroot")?.remove();
   document.querySelectorAll("#view [data-home].on").forEach(x => x.classList.remove("on"));
   document.querySelector("#view .fichewrap")?.remove();
   if (SE.fiche) { SE.fiche = null; document.querySelector("#view [data-fiche][data-inline]")?.classList.remove("on"); }
@@ -1550,7 +1561,9 @@ const ICON_PAUSE = svg(`<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"
 const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="true"><rect width="10" height="20"
   fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20"
   fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
-function phraseHtml(ph, k, pre = false) {
+// Ressources : une couleur par item surligné (palette catégorielle validée, dans l'ordre d'apparition dans le texte)
+const ITEM_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+function phraseHtml(ph, k, pre = false, col = null) {
   // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
   const P = {conjugaison: 0, declinaison: 1, concept: 2};
   const ms = [...ph.marks].sort((x, y) => P[x.t] - P[y.t]), rs = ph.roots || [];
@@ -1564,7 +1577,9 @@ function phraseHtml(ph, k, pre = false) {
     let t = esc(ph.he.slice(x, y));
     if (x < (ph.sh || 0)) t = `<b class="tspk">${t}</b>`;  // dialogue : nom du protagoniste en gras
     if (wi >= 0) t = `<span class="rword" data-r="p${k}:${wi}">${t}</span>`;
-    if (m) t = `<mark class="tm t-${m.t}${pre ? " pre" : ""}" data-g="${k}:${ms.indexOf(m)}"
+    const c = col && m ? col[m.it] : "";
+    const cs = c ? ` style="--tc:${c};--tbg:color-mix(in srgb, ${c} 18%, transparent)"` : "";
+    if (m) t = `<mark class="tm ${col ? "ci" : `t-${m.t}`}${pre ? " pre" : ""}"${cs} data-g="${k}:${ms.indexOf(m)}"
       data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
       || item(m.it).label)}">${t}</mark>`;
     h += t;
@@ -1574,17 +1589,23 @@ function phraseHtml(ph, k, pre = false) {
 // wait : séance, avant le dévoilement (bouton lecture et fin du texte cachés, passages pas encore surlignés)
 // seance : texte de l'exercice de lecture, sans légende (les tuiles de l'énoncé donnent déjà les items) ;
 // la légende reste dans Ressources
-function textHtml(t, wait = false, seance = false) {
+// allow (Ressources) : seuls les items de ces bacs sont surlignés, une couleur par item, légende « Items à réviser »
+function textHtml(t, wait = false, seance = false, allow = null) {
   CUR_TEXT = t;
-  const its = [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
-  const legend = its.length && !seance ? `<div class="tlegend${wait ? " later" : ""}">${its.map(id => `<button
-    type="button" class="tlg t-${item(id).type}" data-home data-fiche="${esc(id)}"><i></i>${mixed((item(id).titre
-    || item(id).label).split(" — ")[0])}</button>`).join("")}</div>` : "";
+  const phs = allow ? t.phrases.map(ph => ({...ph, marks: ph.marks.filter(m => allow.has(m.it))})) : t.phrases;
+  const its = [...new Set(phs.flatMap(ph => ph.marks.map(m => m.it)))];
+  const col = allow ? Object.fromEntries(its.map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]])) : null;
+  const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
+    data-fiche="${esc(id)}"><i${col ? ` style="background:${col[id]}"` : ""}></i>${mixed((item(id).titre
+    || item(id).label).split(" — ")[0])}</button>`;
+  const legend = !its.length || seance ? "" : col
+    ? `<div class="tlegend ress"><div class="tlcap">Items à réviser</div><div class="tlrow">${its.map(lg).join("")}
+      </div></div>` : `<div class="tlegend${wait ? " later" : ""}">${its.map(lg).join("")}</div>`;
   return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
       aria-label="Écouter le texte">${ICON_PLAY}</button></div>
-    <div class="ttext" id="ttext" dir="rtl" lang="he">${t.phrases.map((ph, k) => `<p>${phraseHtml(ph, k, wait)}</p>`)
+    <div class="ttext" id="ttext" dir="rtl" lang="he">${phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`)
       .join("")}</div>
     <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
       id="tflag" title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
@@ -2164,7 +2185,9 @@ async function renderRessources() {
     const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
-    const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t)}</div></div>
+    const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
+    const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t, false, false,
+      allow)}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
