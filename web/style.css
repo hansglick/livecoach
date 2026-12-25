@@ -1124,6 +1124,19 @@ html.dark .hgseg { background: #555; }
 .pract .prrow { display: flex; align-items: center; gap: 18px; }
 .pract .prmid { flex: 1; min-width: 0; text-align: center; }
 .pract .sent { margin: 8px 0 4px; }
+.pract .ghost { color: transparent; }
+/* curseur sans largeur et sans coupure de ligne (en ligne, simple bordure) : rien ne bouge pendant l'écriture */
+.pract .caret { display: inline; width: auto; height: auto; background: none;
+  border-left: 2px solid var(--grey); margin: 0 -1px; }
+/* pendant l'écriture : surlignage pas encore là, astérisques invisibles (leur place est gardée) */
+.pract .sent.streaming .rstar { visibility: hidden; }
+.pract .sent mark { border-bottom-color: transparent;
+  background: linear-gradient(var(--orange), var(--orange)) right bottom / 0 2px no-repeat; }
+.pract .sent mark.on { animation: prdraw .35s ease-out forwards, prtint .3s ease-out .3s forwards; }
+@keyframes prdraw { to { background-size: 100% 2px; } }
+@keyframes prtint { to { background-color: var(--orange-bg); } }
+@media (prefers-reduced-motion: reduce) { .pract .sent mark.on { animation: none; background-size: 100% 2px;
+  background-color: var(--orange-bg); } }
 .pract .prfr { font-size: calc(24px * var(--k)); font-style: italic; color: var(--grey); opacity: 0; }
 .pract .prfr.in { opacity: 1; transition: opacity .6s ease; }
 .prbtn { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: none;

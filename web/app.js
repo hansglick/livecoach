@@ -385,6 +385,25 @@ async function openPractice(ids, btn) {
   $("prprev").onclick = () => practiceStep(-1);
   practiceStep(1);
 }
+// copie de la phrase dont les caractères à partir de k sont invisibles (span.ghost), curseur à la position k
+function streamClone(tpl, k) {
+  const c = tpl.cloneNode(true), walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walk.nextNode()) if (!walk.currentNode.parentNode.closest(".rstar")) nodes.push(walk.currentNode);
+  let seen = 0, caret = false;
+  for (const t of nodes) {
+    const a = seen, b = seen + t.length;
+    seen = b;
+    if (b <= k) continue;
+    const cut = Math.max(0, k - a), ghost = document.createElement("span");
+    ghost.className = "ghost"; ghost.textContent = t.data.slice(cut);
+    const frag = document.createDocumentFragment();
+    if (cut) frag.append(t.data.slice(0, cut));
+    if (!caret) { const s = document.createElement("span"); s.className = "caret"; frag.append(s); caret = true; }
+    frag.append(ghost);
+    t.replaceWith(frag);
+  }
+  return c;
+}
 function practiceStep(d) {
   const o = PR;
   if (d > 0 && o.pos === o.hist.length - 1) {  // nouvelle phrase : tirée parmi celles pas encore vues
@@ -404,15 +423,22 @@ function practiceStep(d) {
   he.innerHTML = full; fr.textContent = x.fr; fr.classList.remove("in");
   mid.style.minHeight = `${mid.offsetHeight}px`;
   he.innerHTML = "";
-  const n = x.he.length;
+  const n = x.he.length, tpl = document.createElement("div");
+  tpl.innerHTML = sentenceHtml(x.he, x.marks, null, x.roots, "x");
+  he.classList.add("streaming");
   let k = 0;
   o.timer = setInterval(() => {
     k += 1;
     if (!he.isConnected) return clearInterval(o.timer);
-    if (k < n) { he.innerHTML = esc(x.he.slice(0, k)) + '<span class="caret"></span>'; return; }
+    // la phrase finale (surlignage et astérisques compris) est déjà en place, invisible au-delà du curseur : les
+    // lettres s'ajoutent sans que la phrase se recentre
+    if (k < n) { he.replaceChildren(...streamClone(tpl, k).childNodes); return; }
     clearInterval(o.timer);
-    he.innerHTML = sentenceHtml(x.he, x.marks, null, x.roots, "x", true).replaceAll("<mark>", '<mark class="appear">');
-    setTimeout(() => fr.classList.add("in"), x.marks.length ? 500 : 0);
+    he.classList.remove("streaming");
+    // puis surlignage comme les passages d'un texte en séance : trait tracé de droite à gauche, puis fond coloré
+    he.innerHTML = sentenceHtml(x.he, x.marks, null, x.roots, "x", true);
+    requestAnimationFrame(() => he.querySelectorAll("mark").forEach(m => m.classList.add("on")));
+    setTimeout(() => fr.classList.add("in"), x.marks.length ? 700 : 0);
   }, Math.min(45, 2200 / n));
   $("prprev").disabled = o.pos === 0;
   $("prn").textContent = `${o.list.length} phrase${o.list.length > 1 ? "s" : ""}`;
