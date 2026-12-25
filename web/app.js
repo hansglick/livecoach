@@ -1590,18 +1590,45 @@ function phraseHtml(ph, k, pre = false, col = null) {
 // wait : séance, avant le dévoilement (bouton lecture et fin du texte cachés, passages pas encore surlignés)
 // seance : texte de l'exercice de lecture, sans légende (les tuiles de l'énoncé donnent déjà les items) ;
 // la légende reste dans Ressources
-// allow (Ressources) : seuls les items de ces bacs sont surlignés, une couleur par item, légende « Items à réviser »
-function textHtml(t, wait = false, seance = false, allow = null) {
-  CUR_TEXT = t;
-  const phs = allow ? t.phrases.map(ph => ({...ph, marks: ph.marks.filter(m => allow.has(m.it))})) : t.phrases;
-  const its = [...new Set(phs.flatMap(ph => ph.marks.map(m => m.it)))];
-  const col = allow ? Object.fromEntries(its.map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]])) : null;
+// allow (Ressources) : seuls les items de ces bacs sont surlignés, une couleur par item, légende « Items à réviser » ;
+// rappel : items « piqûre de rappel », surlignés seulement quand le bouton de la légende les déplie (open)
+let TEXT_OPTS = null;
+function textParts(t, wait, seance, allow, rappel, open) {
+  const its0 = ids => [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))].filter(id => ids.has(id));
+  const its = allow ? its0(allow) : [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
+  const ext = allow && rappel ? its0(rappel) : [];
+  const shown = new Set([...its, ...(open ? ext : [])]);
+  const phs = allow ? t.phrases.map(ph => ({...ph, marks: ph.marks.filter(m => shown.has(m.it))})) : t.phrases;
+  const col = allow ? Object.fromEntries([...its, ...ext].map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]]))
+    : null;
   const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
     data-fiche="${esc(id)}"><i${col ? ` style="background:${col[id]}"` : ""}></i>${mixed((item(id).titre
     || item(id).label).split(" — ")[0])}</button>`;
-  const legend = !its.length || seance ? "" : col
-    ? `<div class="tlegend ress"><div class="tlcap">Items à réviser</div><div class="tlrow">${its.map(lg).join("")}
-      </div></div>` : `<div class="tlegend${wait ? " later" : ""}">${its.map(lg).join("")}</div>`;
+  const fold = ext.length ? `<div class="tlfold"><button class="pfoldbtn" id="trappel" type="button"
+    aria-expanded="${open}"><span>Piqûre de rappel</span>${ICON_CHEVRON}</button>${open ? `<div class="tlrow">${
+    ext.map(lg).join("")}</div>` : ""}</div>` : "";
+  const legend = seance || !(its.length || ext.length) ? "" : col
+    ? `<div class="tlegend ress" id="tlegend">${its.length ? `<div class="tlcap">Items à réviser</div><div
+      class="tlrow">${its.map(lg).join("")}</div>` : ""}${fold}</div>`
+    : `<div class="tlegend${wait ? " later" : ""}">${its.map(lg).join("")}</div>`;
+  const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`).join("");
+  return {legend, body};
+}
+// bouton « Piqûre de rappel » de la légende : le texte et la légende sont redessinés sur place (lecture non coupée)
+function wireRappel() {
+  const b = $("trappel");
+  if (!b || !TEXT_OPTS) return;
+  b.onclick = () => {
+    const o = TEXT_OPTS; o.open = !o.open;
+    const p = textParts(CUR_TEXT, false, false, o.allow, o.rappel, o.open);
+    $("ttext").innerHTML = p.body; $("tlegend").outerHTML = p.legend;
+    wireRappel();
+  };
+}
+function textHtml(t, wait = false, seance = false, allow = null, rappel = null) {
+  CUR_TEXT = t;
+  TEXT_OPTS = allow ? {allow, rappel, open: false} : null;
+  const {legend, body} = textParts(t, wait, seance, allow, rappel, false);
   return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
@@ -1610,8 +1637,7 @@ function textHtml(t, wait = false, seance = false, allow = null) {
       type="button" aria-label="Écouter le texte" title="Écouter le texte">${ICON_PLAY}</button>
       <div class="reptrack" id="tptrack"><i id="tpfill"></i><b id="tpknob"></b></div><span class="reptime"
       id="tptime"></span></div></div></div>
-    <div class="ttext" id="ttext" dir="rtl" lang="he">${phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`)
-      .join("")}</div>
+    <div class="ttext" id="ttext" dir="rtl" lang="he">${body}</div>
     <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
       id="tflag" title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
       </button>${t.title_fr ? `<b class="tfrtitle">${esc(t.title_fr)}</b>` : ""}</div>
@@ -2219,8 +2245,9 @@ async function renderRessources() {
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
     const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
+    const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t, false, false,
-      allow)}</div></div>
+      allow, rappel)}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
@@ -2248,7 +2275,7 @@ async function renderRessources() {
       if (b.dataset.t) { RV.text = b.dataset.t; SE.root = null; draw(); scrollTo({top: 0}); return; }
       RV.cur = b.dataset.i; draw(); scrollTo({top: 0});
     };
-    if (texts) wireText();
+    if (texts) { wireText(); wireRappel(); }
     else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
   };
   draw();

@@ -863,6 +863,8 @@ mark.tm:hover { filter: brightness(.93); }
   margin-bottom: 6px; }
 .tlegend.ress .tlrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
 mark.tm.ci, html.dark mark.tm.ci { background: var(--tbg); border-bottom-color: var(--tc); }
+.tlegend.ress .tlfold { margin-top: 12px; }
+.tlegend.ress .tlfold .tlrow { margin-top: 10px; }
 /* ressources : le texte, à la largeur des fiches */
 .rtextw { position: relative; width: 67%; margin: 18px auto 0; }
 .rtextw .panel.exo { width: 100%; }
