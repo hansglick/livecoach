@@ -222,7 +222,7 @@ async function route() {
   $("homelink").hidden = !page || page === "menu";
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
   const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources,
-    reviser: renderReviser};
+    reviser: renderReviser, lectures: renderLectures};
   (views[page] || renderMenu)();
 }
 
@@ -423,11 +423,7 @@ async function renderReviser() {
   PR = null;
   $("view").innerHTML = `<div class="col"><div class="panel programme reviser"><h2>Items à réviser</h2>
     ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick")}
-    <a class="ppract" id="ppract" href="#/ressources">${smIcon("book")}<span>Lectures ciblées</span></a></div></div>`;
-  // lecture : Ressources > Textes, filtre « À réviser »
-  $("ppract").onclick = () => {
-    RV.mode = "textes"; RV.tfilter = "reviser"; RV.text = null;
-    localStorage.setItem("prof-rmode", "textes"); localStorage.setItem("prof-tfilter", "reviser"); };
+    <a class="ppract" id="ppract" href="#/lectures">${smIcon("book")}<span>Lectures ciblées</span></a></div></div>`;
   // tuile : « Fiche » (fiche pédagogique, comme en séance) ou « Phrases » (mise en pratique) sous la tuile
   document.querySelector(".reviser").addEventListener("click", ev => {
     const tile = ev.target.closest("[data-pick]"), pb = ev.target.closest("[data-practice]");
@@ -1654,7 +1650,7 @@ const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="tr
   fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
 // Ressources : une couleur par item surligné (palette catégorielle validée, dans l'ordre d'apparition dans le texte)
 const ITEM_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
-function phraseHtml(ph, k, pre = false, col = null) {
+function phraseHtml(ph, k, pre = false, col = null, nofiche = false) {
   // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
   const P = {conjugaison: 0, declinaison: 1, concept: 2};
   const ms = [...ph.marks].sort((x, y) => P[x.t] - P[y.t]), rs = ph.roots || [];
@@ -1671,7 +1667,7 @@ function phraseHtml(ph, k, pre = false, col = null) {
     const c = col && m ? col[m.it] : "";
     const cs = c ? ` style="--tc:${c};--tbg:color-mix(in srgb, ${c} 18%, transparent)"` : "";
     if (m) t = `<mark class="tm ${col ? "ci" : `t-${m.t}`}${pre ? " pre" : ""}"${cs} data-g="${k}:${ms.indexOf(m)}"
-      data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
+      ${nofiche ? "" : `data-home data-fiche="${esc(m.it)}"`} title="${esc(item(m.it).titre
       || item(m.it).label)}">${t}</mark>`;
     h += t;
   }
@@ -1683,7 +1679,7 @@ function phraseHtml(ph, k, pre = false, col = null) {
 // allow (Ressources) : seuls les items de ces bacs sont surlignés, une couleur par item, légende « Items à réviser » ;
 // rappel : items « piqûre de rappel », surlignés seulement quand le bouton de la légende les déplie (open)
 let TEXT_OPTS = null;
-function textParts(t, wait, seance, allow, rappel, open) {
+function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
   const its0 = ids => [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))].filter(id => ids.has(id));
   const its = allow ? its0(allow) : [...new Set(t.phrases.flatMap(ph => ph.marks.map(m => m.it)))];
   const ext = allow && rappel ? its0(rappel) : [];
@@ -1691,9 +1687,10 @@ function textParts(t, wait, seance, allow, rappel, open) {
   const phs = allow ? t.phrases.map(ph => ({...ph, marks: ph.marks.filter(m => shown.has(m.it))})) : t.phrases;
   const col = allow ? Object.fromEntries([...its, ...ext].map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]]))
     : null;
-  const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
-    data-fiche="${esc(id)}"><i${col ? ` style="background:${col[id]}"` : ""}></i>${mixed((item(id).titre
-    || item(id).label).split(" — ")[0])}</button>`;
+  const lg = id => nofiche ? `<span class="tlg"><i style="background:${col[id]}"></i>${mixed((item(id).titre
+    || item(id).label).split(" — ")[0])}</span>` : `<button type="button" class="tlg${col ? ""
+    : ` t-${item(id).type}`}" data-home data-fiche="${esc(id)}"><i${col ? ` style="background:${col[id]}"` : ""}></i>${
+    mixed((item(id).titre || item(id).label).split(" — ")[0])}</button>`;
   const fold = ext.length ? `<div class="tlfold"><button class="pfoldbtn" id="trappel" type="button"
     aria-expanded="${open}"><span>Piqûre de rappel</span>${ICON_CHEVRON}</button>${open ? `<div class="tlrow">${
     ext.map(lg).join("")}</div>` : ""}</div>` : "";
@@ -1701,7 +1698,7 @@ function textParts(t, wait, seance, allow, rappel, open) {
     ? `<div class="tlegend ress" id="tlegend">${its.length ? `<div class="tlcap">Items à réviser</div><div
       class="tlrow">${its.map(lg).join("")}</div>` : ""}${fold}</div>`
     : `<div class="tlegend${wait ? " later" : ""}">${its.map(lg).join("")}</div>`;
-  const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`).join("");
+  const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col, nofiche)}</p>`).join("");
   return {legend, body};
 }
 // bouton « Piqûre de rappel » de la légende : le texte et la légende sont redessinés sur place (lecture non coupée)
@@ -1710,15 +1707,15 @@ function wireRappel() {
   if (!b || !TEXT_OPTS) return;
   b.onclick = () => {
     const o = TEXT_OPTS; o.open = !o.open;
-    const p = textParts(CUR_TEXT, false, false, o.allow, o.rappel, o.open);
+    const p = textParts(CUR_TEXT, false, false, o.allow, o.rappel, o.open, o.nofiche);
     $("ttext").innerHTML = p.body; $("tlegend").outerHTML = p.legend;
     wireRappel();
   };
 }
-function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false) {
+function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false, nofiche = false) {
   CUR_TEXT = t;
-  TEXT_OPTS = allow ? {allow, rappel, open: openR} : null;
-  const {legend, body} = textParts(t, wait, seance, allow, rappel, openR);
+  TEXT_OPTS = allow ? {allow, rappel, open: openR, nofiche} : null;
+  const {legend, body} = textParts(t, wait, seance, allow, rappel, openR, nofiche);
   return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
@@ -2273,6 +2270,45 @@ function niceTicks(max) {
   const out = [];
   for (let v = 0; v <= max; v += step) out.push(v);
   return out;
+}
+
+// ---------- lectures ciblées (plateforme de révision) ----------
+// barre de gauche : « ← Accueil », filtre « À réviser » / « Rappel », liste des textes (leçons débloquées) qui
+// contiennent un item de ce filtre, sans chapitres ; à droite le texte, sans accès aux fiches pédagogiques
+const LV = {filter: localStorage.getItem("prof-lfilter") || "reviser", text: null};
+async function renderLectures() {
+  const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
+  const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
+  const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
+  const tall = [...tl].reverse();
+  $("homelink").hidden = true;
+  const draw = async () => {
+    const list = tall.filter(x => (x.items || []).some(i => (LV.filter === "rappel" ? rappel : allow).has(i)));
+    if (!list.some(x => x.lesson === LV.text)) LV.text = list.length ? list[0].lesson : null;
+    const t = LV.text ? await api(`/text/${encodeURIComponent(LV.text)}`) : null;
+    const row = x => `<button class="rit${x.lesson === LV.text ? " on" : ""}" type="button"
+      data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
+      </button>`;
+    $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
+      aria-label="Lectures ciblées"><button class="smtab" id="rtab" type="button"
+      aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
+      <div class="rtop"><a class="rhome" href="#/">← Accueil</a><div class="rseg" id="lfilter">${[["reviser",
+        "À réviser"], ["rappel", "Rappel"]].map(([v, lab]) => `<button data-v="${v}" type="button"
+        class="${LV.filter === v ? "on" : ""}">${lab}</button>`).join("")}</div></div>
+      <div class="rlist" id="rlist">${list.length ? list.map(row).join("")
+        : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${t ? `<div class="rtextw"><div
+      class="panel exo reading">${textHtml(t, false, false, allow, rappel, LV.filter === "rappel", true)}</div></div>
+      <div class="fanchor"></div>` : ""}</div>`;
+    $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
+      $("rmenu").classList.toggle("open", RV.menu); };
+    $("lfilter").onclick = e => { const b = e.target.closest("button");
+      if (b && b.dataset.v !== LV.filter) {
+        LV.filter = b.dataset.v; localStorage.setItem("prof-lfilter", LV.filter); draw(); } };
+    $("rlist").onclick = e => { const b = e.target.closest("[data-t]");
+      if (b) { LV.text = b.dataset.t; SE.root = null; draw(); scrollTo({top: 0}); } };
+    if (t) { wireText(); wireRappel(); }
+  };
+  draw();
 }
 
 // ---------- ressources ----------
