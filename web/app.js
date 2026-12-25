@@ -277,10 +277,11 @@ const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 // noms des chapitres dans hebrew-app (habillage d'affichage) : chaque chapitre est un jalon de la quête
 const CHAPTERS_HE = ["גור", "תלמיד", "בחור", "ותיק", "צבר"];
-// items à réviser (accueil) : insuffisants (à éprouver compris) et en cours de maîtrise (R(t) < 85 %, hors veille),
-// une tuile par fiche
-const reviseGroups = st => ({nouveau: [],
-  insuffisant: st.items.filter(x => x.bin === "insuffisant" || x.bin === "eprouver").map(x => x.id),
+// items à réviser (accueil) : à éprouver, insuffisants et en cours de maîtrise (R(t) < 85 %, hors veille), une
+// tuile par fiche ; noms propres à cet écran (REVISE_NAMES), les mêmes bacs que la page Progression
+const REVISE_NAMES = {eprouver: "Piqûre de rappel", insuffisant: "En chantier", satisfaisant: "En bonne voie"};
+const reviseGroups = st => ({nouveau: [], eprouver: st.items.filter(x => x.bin === "eprouver").map(x => x.id),
+  insuffisant: st.items.filter(x => x.bin === "insuffisant").map(x => x.id),
   satisfaisant: st.items.filter(x => x.bin === "satisfaisant").map(x => x.id)});
 const HOME_ICON = {
   prog: `<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>`,
@@ -296,7 +297,7 @@ const homeIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 async function renderMenu() {
   const st = await api("/state");
   const g = reviseGroups(st);
-  const nrev = new Set([...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
+  const nrev = new Set([...g.eprouver, ...g.insuffisant, ...g.satisfaisant].map(id => item(id).fiche.id)).size;
   const name = /^[a-z]/.test(S.me.pseudo) ? S.me.pseudo[0].toUpperCase() + S.me.pseudo.slice(1) : S.me.pseudo;
   // chapitre en cours : celui de la dernière leçon débloquée ; progression = rang de cette leçon dans le chapitre
   const last = st.last_lesson, ch = last ? +last.split(".")[0] : 0;
@@ -353,7 +354,7 @@ function streamHello(el, name, done) {
 async function renderReviser() {
   const st = await api("/state");
   $("view").innerHTML = `<div class="col"><div class="panel programme"><h2>Items à réviser</h2>
-    ${progGroups(reviseGroups(st))}
+    ${progGroups(reviseGroups(st), REVISE_NAMES)}
     <div class="verdict"><a class="btn" id="unrevise" href="#/">Retour à l'accueil</a></div></div></div>`;
 }
 
@@ -498,8 +499,8 @@ function ficheTiles(ids, click = true) {
 // corbeille (barre latérale) : les items que le prof cherche encore à faire réviser, construits comme le programme
 const PROG_GROUPS = [["nouveau", "Nouveaux"], ["eprouver", "À éprouver"], ["insuffisant", "Insuffisant"],
   ["satisfaisant", "En cours de maîtrise"]];
-function progGroups(g) {
-  const groups = PROG_GROUPS.filter(([k]) => g[k] && g[k].length).map(([k, title]) => `<section><h3>${title}</h3>
+function progGroups(g, names = {}) {
+  const groups = PROG_GROUPS.filter(([k]) => g[k] && g[k].length).map(([k, t]) => `<section><h3>${names[k] || t}</h3>
     <div class="ptiles">${ficheTiles(g[k])}</div></section>`);
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
     : `<p class="muted">Aucun item à travailler.</p>`;
