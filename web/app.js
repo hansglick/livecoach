@@ -504,12 +504,12 @@ function ficheTiles(ids, click = true) {
 // corbeille (barre latérale) : les items que le prof cherche encore à faire réviser, construits comme le programme
 const PROG_GROUPS = [["nouveau", "Nouveaux"], ["eprouver", "À éprouver"], ["insuffisant", "Insuffisant"],
   ["satisfaisant", "En cours de maîtrise"]];
-// fold : rubrique placée en dernier et repliée, dépliée par un bouton (titre, nombre de fiches, chevron)
+// fold : rubrique placée en dernier et repliée, dépliée par un bouton (titre et chevron)
 function progGroups(g, names = {}, fold = null) {
   const order = [...PROG_GROUPS.filter(([k]) => k !== fold), ...PROG_GROUPS.filter(([k]) => k === fold)];
   const groups = order.filter(([k]) => g[k] && g[k].length).map(([k, t]) => k === fold
     ? `<section class="pfold"><button class="pfoldbtn" type="button" aria-expanded="false"><span>${names[k] || t}</span>
-      <b>${new Set(g[k].map(id => item(id).fiche.id)).size}</b>${ICON_CHEVRON}</button>
+      ${ICON_CHEVRON}</button>
       <div class="ptiles" hidden>${ficheTiles(g[k])}</div></section>`
     : `<section><h3>${names[k] || t}</h3><div class="ptiles">${ficheTiles(g[k])}</div></section>`);
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
