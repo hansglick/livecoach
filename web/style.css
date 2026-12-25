@@ -1104,7 +1104,8 @@ html.dark .hgseg { background: #555; }
 .tldate { font-size: 12px; fill: var(--grey); }
 /* items à réviser : sous la tuile cliquée, « Fiche » et « Phrases » (ligne entière dans le flux des tuiles) */
 .reviser .ptile.picked { outline: 2px solid var(--ink); outline-offset: 2px; }
-.pacts { flex-basis: 100%; display: flex; gap: 10px; margin: 2px 0 6px; animation: spkpop .3s ease-out both; }
+.pacts { flex: 0 0 100%; display: flex; gap: 10px; margin: 2px 0 6px; box-sizing: border-box; }
+.pacts .pact { animation: spkpop .3s ease-out both; }
 .pact { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border: 1px solid #d6d6d6;
   border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .pact:hover, .pact.on { border-color: var(--ink); }
@@ -1123,7 +1124,8 @@ html.dark .hgseg { background: #555; }
 .pract .prrow { display: flex; align-items: center; gap: 18px; }
 .pract .prmid { flex: 1; min-width: 0; text-align: center; }
 .pract .sent { margin: 8px 0 4px; }
-.pract .prfr { font-size: calc(24px * var(--k)); font-style: italic; color: var(--grey); }
+.pract .prfr { font-size: calc(24px * var(--k)); font-style: italic; color: var(--grey); opacity: 0; }
+.pract .prfr.in { opacity: 1; transition: opacity .6s ease; }
 .prbtn { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: none;
   color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .prbtn:hover:not(:disabled) { background: rgba(127, 127, 127, .08); }

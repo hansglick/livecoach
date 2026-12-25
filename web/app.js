@@ -396,10 +396,26 @@ function practiceStep(d) {
   o.pos = Math.max(0, Math.min(o.hist.length - 1, o.pos + d));
   const x = o.cur = o.list[o.hist[o.pos]];
   closeFiches(true);  // fiche racine ouverte depuis la phrase précédente : refermée
-  $("prhe").innerHTML = sentenceHtml(x.he, x.marks, null, x.roots, "x");
-  $("prfr").textContent = x.fr;
+  // comme en séance : la phrase s'écrit caractère par caractère, puis les passages de l'item se surlignent ; la
+  // traduction apparaît ensuite en fondu (place réservée pour que l'encadré ne saute pas)
+  const he = $("prhe"), fr = $("prfr"), mid = he.parentNode, full = sentenceHtml(x.he, x.marks, null, x.roots, "x");
+  clearInterval(o.timer);
+  mid.style.minHeight = "";
+  he.innerHTML = full; fr.textContent = x.fr; fr.classList.remove("in");
+  mid.style.minHeight = `${mid.offsetHeight}px`;
+  he.innerHTML = "";
+  const n = x.he.length;
+  let k = 0;
+  o.timer = setInterval(() => {
+    k += 1;
+    if (!he.isConnected) return clearInterval(o.timer);
+    if (k < n) { he.innerHTML = esc(x.he.slice(0, k)) + '<span class="caret"></span>'; return; }
+    clearInterval(o.timer);
+    he.innerHTML = sentenceHtml(x.he, x.marks, null, x.roots, "x", true).replaceAll("<mark>", '<mark class="appear">');
+    setTimeout(() => fr.classList.add("in"), x.marks.length ? 500 : 0);
+  }, Math.min(45, 2200 / n));
   $("prprev").disabled = o.pos === 0;
-  $("prn").textContent = `${o.list.length} phrase${o.list.length > 1 ? "s" : ""} · leçon ${x.l}`;
+  $("prn").textContent = `${o.list.length} phrase${o.list.length > 1 ? "s" : ""}`;
 }
 // pastille « items à réviser » de l'accueil : écran construit comme les items à réviser de la séance
 async function renderReviser() {
@@ -408,8 +424,7 @@ async function renderReviser() {
   $("view").innerHTML = `<div class="col"><div class="panel programme reviser"><h2>Items à réviser</h2>
     ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick")}
     <a class="ppract" id="ppract" href="#/ressources">${smIcon("book")}<span>Mise en pratique des items à travers la
-      lecture</span></a>
-    <div class="verdict"><a class="btn" id="unrevise" href="#/">Retour à l'accueil</a></div></div></div>`;
+      lecture</span></a></div></div>`;
   // lecture : Ressources > Textes, filtre « À réviser »
   $("ppract").onclick = () => {
     RV.mode = "textes"; RV.tfilter = "reviser"; RV.text = null;
@@ -427,6 +442,11 @@ async function renderReviser() {
     tile.insertAdjacentHTML("afterend", `<div class="pacts"><button class="pact" type="button" data-home
       data-fiche="${esc(tile.dataset.pf)}">${ICON_BOOK}<span>Fiche</span></button><button class="pact" type="button"
       data-practice="${esc(tile.dataset.pick)}">${ICON_QUOTE}<span>Phrases</span></button></div>`);
+    // les deux boutons sous la tuile, centrés sur elle
+    const pa = tile.nextElementSibling, box = pa.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+    // largeur des boutons sans l'effet « pop » (offset* ignore la mise à l'échelle de l'animation)
+    const f = pa.firstElementChild, l = pa.lastElementChild, w = l.offsetLeft + l.offsetWidth - f.offsetLeft;
+    pa.style.paddingLeft = `${Math.max(0, Math.min(box.width - w, tr.left - box.left + tr.width / 2 - w / 2))}px`;
   });
   // piqûres de rappel : repliées, le bouton les déplie / replie
   const fb = document.querySelector(".pfoldbtn");
