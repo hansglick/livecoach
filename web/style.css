@@ -799,6 +799,20 @@ html.dark .hrev .hbul { color: var(--ink); }
   border: 0; background: var(--ink); color: var(--panel); display: grid; place-items: center; padding: 0; }
 .tplay svg { width: calc(26px * var(--k)); height: calc(26px * var(--k)); }
 .tplay:hover, .tplay.on { background: #444; }
+/* lecteur du texte (le même que pour la réponse du mode IA) : il s'ouvre sous le titre en poussant le texte vers
+   le bas, puis le bouton apparaît (pop) et la piste se déroule de gauche à droite */
+.tplayer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s ease; }
+.tplayer.open { grid-template-rows: 1fr; }
+.tpin { min-height: 0; overflow: hidden; }
+.tprow { display: flex; align-items: center; gap: 12px; width: 60%; margin: 0 auto; padding: 2px 0 18px;
+  visibility: hidden; }
+.tplayer.in .tprow { visibility: visible; }
+.tprow .reptrack { cursor: pointer; clip-path: inset(-8px 100% -8px -8px); }
+.tplayer.in .repplay { animation: spkpop .35s ease-out both; }
+.tplayer.in .reptrack { clip-path: inset(-8px -8px -8px -8px); transition: clip-path .8s ease-out .4s; }
+.tplayer .reptime { min-width: 6.5em; }
+@media (prefers-reduced-motion: reduce) { .tplayer { transition: none; }
+  .tplayer.in .repplay { animation: none; } .tplayer.in .reptrack { transition: none; } }
 /* le cadre défile, titre compris ; 24 px entre le début des lignes (à droite) et l'ascenseur */
 .tbody { max-height: 62vh; overflow-y: auto; padding: 0 24px 0 8px; scrollbar-gutter: stable; }
 .ttext { font-family: var(--he); font-size: calc(34.8px * var(--k)); line-height: 1.7; }

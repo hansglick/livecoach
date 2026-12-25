@@ -1558,6 +1558,7 @@ function drawIntro(s, bar, general, wire) {
 let CUR_TEXT = null, TEXT_AUDIO = null;
 const ICON_PLAY = svg(`<path d="M7 4v16l13-8z" fill="currentColor"/>`);
 const ICON_PAUSE = svg(`<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>`);
+const ICON_STOP = svg(`<path d="M6 6h12v12H6z" fill="currentColor"/>`);
 const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="true"><rect width="10" height="20"
   fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20"
   fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
@@ -1605,6 +1606,10 @@ function textHtml(t, wait = false, seance = false, allow = null) {
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
       aria-label="Écouter le texte">${ICON_PLAY}</button></div>
+    <div class="tplayer" id="tplayer"><div class="tpin"><div class="tprow"><button class="repplay" id="tpbtn"
+      type="button" aria-label="Écouter le texte" title="Écouter le texte">${ICON_PLAY}</button>
+      <div class="reptrack" id="tptrack"><i id="tpfill"></i><b id="tpknob"></b></div><span class="reptime"
+      id="tptime"></span></div></div></div>
     <div class="ttext" id="ttext" dir="rtl" lang="he">${phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`)
       .join("")}</div>
     <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
@@ -1617,14 +1622,42 @@ function textHtml(t, wait = false, seance = false, allow = null) {
 }
 function wireText() {
   if (TEXT_AUDIO) { TEXT_AUDIO.pause(); TEXT_AUDIO = null; }
-  const b = $("tplay");
-  if (b) b.onclick = () => {
-    if (!TEXT_AUDIO) {
-      TEXT_AUDIO = new Audio(b.dataset.audio);
-      TEXT_AUDIO.onended = () => { b.innerHTML = ICON_PLAY; b.classList.remove("on"); };
+  // lecture : le lecteur (celui de la réponse du mode IA) s'ouvre sous le titre en poussant le texte vers le bas ;
+  // pendant la lecture, le bouton du titre et celui du lecteur deviennent « stop » (arrêt sur place, reprise au
+  // même endroit), puis redeviennent « lecture »
+  const b = $("tplay"), pb = $("tpbtn"), pl = $("tplayer");
+  if (!b || !pb) return;
+  const icons = on => {
+    for (const x of [b, pb]) {
+      x.innerHTML = on ? ICON_STOP : ICON_PLAY; x.classList.toggle("on", on);
+      x.title = on ? "Arrêter la lecture" : "Écouter le texte"; x.setAttribute("aria-label", x.title);
     }
-    if (TEXT_AUDIO.paused) { TEXT_AUDIO.play().catch(() => {}); b.innerHTML = ICON_PAUSE; b.classList.add("on"); }
-    else { TEXT_AUDIO.pause(); b.innerHTML = ICON_PLAY; b.classList.remove("on"); }
+  };
+  const show = () => {
+    const a = TEXT_AUDIO, f = a && a.duration ? a.currentTime / a.duration : 0;
+    $("tpfill").style.width = $("tpknob").style.left = `${f * 100}%`;
+    if (a && a.duration) $("tptime").textContent = `${repTime(a.currentTime)} / ${repTime(a.duration)}`;
+  };
+  const audio = () => {
+    if (TEXT_AUDIO) return TEXT_AUDIO;
+    const a = TEXT_AUDIO = new Audio(b.dataset.audio);
+    a.onplay = () => icons(true);
+    a.onpause = () => icons(false);
+    a.onended = () => { a.currentTime = 0; show(); };
+    a.ontimeupdate = a.onloadedmetadata = show;
+    return a;
+  };
+  const toggle = () => { const a = audio(); if (a.paused) a.play().catch(() => {}); else a.pause(); };
+  b.onclick = () => {
+    if (!pl.classList.contains("open")) {
+      pl.classList.add("open"); setTimeout(() => pl.classList.add("in"), 450);
+    }
+    toggle();
+  };
+  pb.onclick = toggle;
+  $("tptrack").onclick = ev => {  // clic sur la piste : la lecture se place à cet endroit
+    const a = audio(), r = ev.currentTarget.getBoundingClientRect();
+    if (a.duration) { a.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * a.duration; show(); }
   };
   const f = $("tflag");
   if (f) f.onclick = () => {
