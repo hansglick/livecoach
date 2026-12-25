@@ -754,7 +754,8 @@ html.dark .hrev .hbul { color: var(--ink); }
 .col:has(> .rmenu.open) > :not(.sbar) { transform: translateX(min(400px, 92vw)); }
 .rtop { padding: 26px 26px 18px; border-bottom: 1px solid #2e2e2e; }
 .rtop .smcap { text-align: left; margin: 14px 0 12px; font-size: 13.5px; }
-.rhome { color: #bdbdbd; font-size: 17.5px; text-decoration: none; }
+.rhome { display: block; width: max-content; margin-bottom: 26px; color: #bdbdbd; font-size: 17.5px;
+  text-decoration: none; }  /* une ligne vide avant le double bouton Fiches / Textes */
 .rhome:hover { color: #fff; }
 .rseg { display: flex; width: max-content; border: 1px solid #444; border-radius: 999px; overflow: hidden; }
 .rseg button { border: 0; background: none; color: #bbb; font: inherit; font-size: 16px; padding: 6px 20px;
