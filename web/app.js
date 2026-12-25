@@ -372,7 +372,7 @@ async function openPractice(ids, btn) {
   const list = await api(`/practice?items=${encodeURIComponent(key)}`);
   PR = {key, list, hist: [], pos: -1, seen: new Set()};
   document.querySelector("#view .panel.programme").insertAdjacentHTML("afterend", `<div class="col practice"><div
-    class="panel exo pract"><div class="ptitle">Mise en pratique</div>${list.length ? `<div class="prrow"><button
+    class="panel exo pract"><div class="ptitle">En contexte</div>${list.length ? `<div class="prrow"><button
     class="prbtn" id="prprev" type="button" title="Phrase précédente" aria-label="Phrase précédente">${svg(
     `<path d="m15 6-6 6 6 6"/>`)}</button><div class="prmid"><div class="sent" dir="rtl" lang="he" id="prhe"></div>
     <div class="prfr" id="prfr"></div></div><button class="prbtn" id="prnext" type="button" title="Phrase suivante"
@@ -423,8 +423,7 @@ async function renderReviser() {
   PR = null;
   $("view").innerHTML = `<div class="col"><div class="panel programme reviser"><h2>Items à réviser</h2>
     ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick")}
-    <a class="ppract" id="ppract" href="#/ressources">${smIcon("book")}<span>Mise en pratique des items à travers la
-      lecture</span></a></div></div>`;
+    <a class="ppract" id="ppract" href="#/ressources">${smIcon("book")}<span>Lectures ciblées</span></a></div></div>`;
   // lecture : Ressources > Textes, filtre « À réviser »
   $("ppract").onclick = () => {
     RV.mode = "textes"; RV.tfilter = "reviser"; RV.text = null;

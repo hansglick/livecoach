@@ -1117,7 +1117,7 @@ html.dark .hgseg { background: #555; }
   color: var(--grey-2); font-size: 13.5px; text-decoration: none; }
 .ppract:hover { color: var(--ink); }
 .ppract svg { width: 20px; height: 20px; }
-/* encadré « Mise en pratique » : phrase comme l'énoncé d'une séance, traduction comme la réponse plausible (gris,
+/* encadré « En contexte » : phrase comme l'énoncé d'une séance, traduction comme la réponse plausible (gris,
    italique, plus petite), boutons ronds (comme les pastilles de l'accueil) de part et d'autre, centrés en hauteur */
 .practice { padding-bottom: 40px; }
 .practice .pract { max-width: 900px; margin: 18px auto 0; }  /* même largeur que la liste des items */
