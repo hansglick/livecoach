@@ -1120,7 +1120,7 @@ html.dark .hgseg { background: #555; }
 /* encadré « En contexte » : phrase comme l'énoncé d'une séance, traduction comme la réponse plausible (gris,
    italique, plus petite), boutons ronds (comme les pastilles de l'accueil) de part et d'autre, centrés en hauteur */
 .practice { padding-bottom: 40px; }
-.practice .pract { max-width: 900px; margin: 18px auto 0; }  /* même largeur que la liste des items */
+.col.practice > .panel.pract { width: 67%; margin: 18px auto 0; }  /* même largeur que la fiche (67 %) */
 .pract .prrow { display: flex; align-items: center; gap: 18px; }
 .pract .prmid { flex: 1; min-width: 0; text-align: center; }
 .pract .sent { margin: 8px 0 4px; }
@@ -1145,3 +1145,10 @@ html.dark .hgseg { background: #555; }
 .prbtn:disabled { opacity: .3; cursor: default; }
 .prbtn svg { width: 26px; height: 26px; }
 .pract .prn { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--grey-2); }
+/* plateforme de révision : liste des items de la même largeur que les fiches et les phrases (67 %) ; pas de trait
+   entre les rubriques, seul le dernier (avant « Lectures ciblées ») reste, en noir */
+.programme.reviser { max-width: none; width: 67%; }
+.reviser .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
+.reviser .progbody .sep:last-child { border-top-color: var(--ink); }
+.reviser .ppract { color: var(--ink); }
+.reviser .ppract svg { color: var(--grey-2); }
