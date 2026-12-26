@@ -281,6 +281,9 @@ function progressRing(v) {
 }
 // durée au format « 00:17 » (heures:minutes)
 // compte à rebours (temps restant de la séance en pause) : mm:ss, comme le minuteur de la séance
+// accueil, séance en pause : « Il te reste N minutes à finir » (minutes entamées arrondies au-dessus)
+const leftMsg = sec => { const m = Math.max(1, Math.ceil((sec || 0) / 60));
+  return `Il te reste ${m} minute${m > 1 ? "s" : ""} à finir`; };
 const mmss = sec => `${String(Math.floor((sec || 0) / 60)).padStart(2, "0")}:${
   String(Math.floor((sec || 0) % 60)).padStart(2, "0")}`;
 const hhmm = sec => { const m = Math.floor((sec || 0) / 60);
@@ -329,7 +332,7 @@ async function renderMenu() {
       <div class="hstack">
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance"><span class="hjt">${paused
         ? "Votre professeur vous attend !" : "Rejoignez votre Professeur"}</span></a>${paused ? `
-      <div class="hleft" title="Temps restant de la séance">${mmss(S.me.active_remaining)}</div>` : ""}</div></div>
+      <div class="hleft">${leftMsg(S.me.active_remaining)}</div>` : ""}</div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
   $("hquit").onclick = () => logout();
