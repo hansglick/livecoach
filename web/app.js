@@ -1676,7 +1676,7 @@ const FLAG_FR = `<svg viewBox="0 0 30 20" width="36" height="24" aria-hidden="tr
   fill="#ef4135"/><rect width="30" height="20" fill="none" stroke="#c8c8c8"/></svg>`;
 // Ressources : une couleur par item surligné (palette catégorielle validée, dans l'ordre d'apparition dans le texte)
 const ITEM_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
-function phraseHtml(ph, k, pre = false, col = null, nofiche = false) {
+function phraseHtml(ph, k, pre = false, col = null) {
   // une marque par caractère : conjugaison, puis déclinaison, puis concept quand des passages se chevauchent
   const P = {conjugaison: 0, declinaison: 1, concept: 2};
   const ms = [...ph.marks].sort((x, y) => P[x.t] - P[y.t]), rs = ph.roots || [];
@@ -1693,7 +1693,7 @@ function phraseHtml(ph, k, pre = false, col = null, nofiche = false) {
     const c = col && m ? col[m.it] : "";
     const cs = c ? ` style="--tc:${c};--tbg:color-mix(in srgb, ${c} 18%, transparent)"` : "";
     if (m) t = `<mark class="tm ${col ? "ci" : `t-${m.t}`}${pre ? " pre" : ""}"${cs} data-g="${k}:${ms.indexOf(m)}"
-      ${nofiche ? "" : `data-home data-fiche="${esc(m.it)}"`} title="${esc(item(m.it).titre
+      data-home data-fiche="${esc(m.it)}" title="${esc(item(m.it).titre
       || item(m.it).label)}">${t}</mark>`;
     h += t;
   }
@@ -1724,7 +1724,7 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
     ? `<div class="tlegend ress" id="tlegend">${its.length ? `<div class="tlcap">Items à réviser</div><div
       class="tlrow">${its.map(lg).join("")}</div>` : ""}${fold}</div>`
     : `<div class="tlegend${wait ? " later" : ""}">${its.map(lg).join("")}</div>`;
-  const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col, nofiche)}</p>`).join("");
+  const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`).join("");
   return {legend, body};
 }
 // bouton « Piqûre de rappel » de la légende : le texte et la légende sont redessinés sur place (lecture non coupée)
@@ -2302,7 +2302,8 @@ function niceTicks(max) {
 
 // ---------- lectures ciblées (plateforme de révision) ----------
 // barre de gauche : « ← Accueil », filtre « À réviser » / « Rappel », liste des textes (leçons débloquées) qui
-// contiennent un item de ce filtre, sans chapitres ; à droite le texte, sans accès aux fiches pédagogiques
+// contiennent un item de ce filtre, sans chapitres ; à droite le texte (un mot surligné ouvre sa fiche pédagogique
+// puis, s'il en a une, sa fiche racine ; la légende n'est pas cliquable)
 const LV = {filter: localStorage.getItem("prof-lfilter") || "reviser", text: null};
 async function renderLectures() {
   const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
