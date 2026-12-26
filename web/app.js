@@ -1803,12 +1803,12 @@ function wireText() {
     const box = $("tfr"), show = box.hidden;
     box.hidden = !show; f.setAttribute("aria-pressed", show); f.classList.toggle("on", show);
     f.parentNode.classList.toggle("open", show);  // drapeau seul à gauche ; ouvert : drapeau + titre au milieu
-    if (show) { const tb = $("tbody"); tb.scrollTo({top: box.offsetTop - tb.offsetTop - 8, behavior: "smooth"}); }
+    if (show) box.scrollIntoView({behavior: "smooth", block: "nearest"});
   };
 }
 // surlignage des passages, un par un du premier au dernier (le soulignement se trace de droite à gauche, puis le fond
-// se colore, comme les aides de la traduction assistée) ; le cadre défile pour montrer chaque passage, puis revient
-// au début du texte
+// se colore, comme les aides de la traduction assistée) ; la page défile pour montrer chaque passage hors de l'écran,
+// puis revient au début du texte
 function highlightText(onEnd) {
   const tb = $("tbody"), groups = [];
   document.querySelectorAll("#ttext mark.tm.pre").forEach(m => {
@@ -1816,16 +1816,18 @@ function highlightText(onEnd) {
     if (g && g[0].dataset.g === m.dataset.g) g.push(m); else groups.push([m]);
   });
   const step = Math.max(250, Math.min(550, 9000 / (groups.length || 1)));
-  let i = 0;
+  let i = 0, moved = false;
   const next = () => {
     if (!tb.isConnected) return;
     if (i >= groups.length) {
-      SE.introTimer = setTimeout(() => { tb.scrollTo({top: 0, behavior: "smooth"}); onEnd(); }, 500);
+      SE.introTimer = setTimeout(() => {
+        if (moved) tb.closest(".panel").scrollIntoView({behavior: "smooth", block: "start"});
+        onEnd(); }, 500);
       return;
     }
-    const g = groups[i++], r = g[0].getBoundingClientRect(), b = tb.getBoundingClientRect();
-    const out = r.top < b.top + 20 || r.bottom > b.bottom - 20;
-    if (out) tb.scrollTo({top: tb.scrollTop + r.top - b.top - tb.clientHeight / 3, behavior: "smooth"});
+    const g = groups[i++], r = g[0].getBoundingClientRect();
+    if (r.top < 20 || r.bottom > innerHeight - 20) {
+      moved = true; scrollBy({top: r.top - innerHeight / 3, behavior: "smooth"}); }
     SE.introTimer = setTimeout(() => {
       g.forEach(m => m.classList.add("on"));
       SE.introTimer = setTimeout(next, step);
