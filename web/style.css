@@ -986,11 +986,11 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 .repaud { display: none; align-items: center; gap: 12px; width: 50%; margin-top: 14px; visibility: hidden; }
 .rep.stopped .repaud, .rep.done .repaud { display: flex; }
 .repaud.in { visibility: visible; }
-.repaud .reptrack { clip-path: inset(-8px 100% -8px -8px); }
-.repaud.in .repplay { animation: spkpop .35s ease-out both; }
-.repaud.in .reptrack { clip-path: inset(-8px -8px -8px -8px); transition: clip-path .8s ease-out .4s; }
-.rep.done .repaud.in .repplay { animation: none; }
-.rep.done .repaud.in .reptrack { transition: none; }
+/* dévoilement : un simple balayage de gauche à droite du bloc bouton lecture + piste + durée (0,8 s) ; le micro
+   rangé à gauche (30 px) reste visible */
+.rep.docked .repaud { visibility: visible; clip-path: inset(-12px calc(100% - 30px) -12px -12px); }
+.rep.docked .repaud.in { clip-path: inset(-12px -12px -12px -12px); transition: clip-path .8s ease-out; }
+.rep.done .repaud.in { transition: none; }
 .reptime { min-width: 6.5em; }
 /* bouton lecture : un simple triangle noir pointé vers la droite (pause : deux barres noires) */
 .repplay { width: 32px; height: 32px; border: 0; background: none; color: var(--ink); display: grid;

@@ -1045,7 +1045,7 @@ function repRecord() {
   if (box.classList.contains("rec") || box.classList.contains("busy")) return;
   repDock(false, false);
   if (REP_AUDIO) { REP_AUDIO.pause(); REP_AUDIO.currentTime = 0; }
-  clearInterval(SE.repTimer); clearInterval(SE.repTimer2); SE.rep = null;
+  clearInterval(SE.repTimer); clearTimeout(SE.repTimer2); SE.rep = null;
   box.classList.remove("done", "stopped"); box.style.height = "";
   box.closest(".evalp")?.classList.remove("evshow");
   $("reptxt").textContent = ""; $("reptxt").style.minHeight = ""; $("repaud").classList.remove("in");
@@ -1095,24 +1095,22 @@ function repStop() {
     }, 600);
   }, 300);
 }
-// dévoilement de la piste : le bouton lecture apparaît (pop), puis le trait se déroule de gauche à droite, puis la
-// durée s'écrit caractère par caractère
+// dévoilement de la piste : balayage de gauche à droite du bloc bouton lecture + piste + durée
 function repShowAudio() {
   const aud = $("repaud"); if (!aud) return;
   aud.classList.add("in");
   // l'encadré Réponse remonte en haut de l'écran : l'encadré Évaluation (remarques du prof) devient visible dessous
   const rp = aud.closest(".evalp");
   if (rp) scrollTo({top: rp.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
-  setTimeout(() => {
-    const t = $("reptime"); if (!t) return;
-    const full = `0:00 / ${repTime(REP_DUR)}`; let k = 0;
-    SE.repTimer2 = setInterval(() => {
-      k += 1;
-      if (!t.isConnected) return clearInterval(SE.repTimer2);
-      t.textContent = full.slice(0, k);
-      if (k >= full.length) { clearInterval(SE.repTimer2); repPart(); }
-    }, 45);
-  }, 1250);
+  // la durée est écrite d'emblée (puis corrigée si la piste n'est pas encore chargée) : le balayage (CSS, 0,8 s)
+  // dévoile bouton, piste et durée ensemble
+  const setT = () => { const t = $("reptime"); if (t) t.textContent = `0:00 / ${repTime(REP_DUR)}`; };
+  setT();
+  if (!REP_DUR) {
+    const iv = setInterval(() => { if (!$("reptime") || REP_DUR) { setT(); clearInterval(iv); } }, 100);
+    setTimeout(() => clearInterval(iv), 15000);
+  }
+  SE.repTimer2 = setTimeout(() => { if (aud.isConnected) repPart(); }, 800);
 }
 // fin d'une des deux parties (verbatim, piste) ; les deux finies : la réponse est affichée
 function repPart() {
