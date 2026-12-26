@@ -1017,7 +1017,12 @@ function repMount() {
   // le même bouton enregistre (micro) puis arrête (carré rouge) ; la mention dessous suit
   $("recmic").onclick = () => $("rep").classList.contains("rec") ? repStop() : repRecord();
   $("repplay").onclick = repPlay;
-  if (done) repDock(true, false);
+  // écran redessiné (ampoule, programme, changement de mode…) après l'enregistrement : la réponse est remise en place
+  // directement, et la suite (rubrique Évaluation, réponse plausible, « next ») aussi
+  if (done) {
+    repDock(true, false);
+    if (SE.iaDone === repKey(s)) iaRestore(); else iaFinish();
+  }
   repProgress(REP_AUDIO && REP_AUDIO.duration ? REP_AUDIO.currentTime / REP_AUDIO.duration : 0);
 }
 // après un enregistrement, le micro (réduit de moitié) quitte le centre et se range à gauche du bouton lecture de la
@@ -1062,6 +1067,7 @@ function repStop() {
   const box = $("rep"), mic = $("repmic"), txt = $("reptxt"), b = $("recmic");
   if (!box.classList.contains("rec")) return;
   box.classList.remove("rec"); box.classList.add("busy");
+  SE.rep = {key: repKey(SE.s)};  // réponse enregistrée : un redessin l'affiche aussitôt en entier
   $("reclbl").textContent = REC_LBL[0];
   b.setAttribute("aria-label", "Enregistrer la réponse"); b.title = "Enregistrer la réponse";
   repLoad().catch(() => {});
@@ -1130,6 +1136,26 @@ function iaFinish() {
   if (ans && $("answer")) return showAnswer({answer: ans}, body, "/skip");
   const b = $("nextbtn"); $("ianext").classList.add("in"); iaScroll(); b.disabled = false;
   b.onclick = () => { b.disabled = true; post("/skip", body); };
+}
+// après un redessin : remet la réponse plausible déjà affichée et rebranche « next » (attente de showAnswer, ou
+// passage direct sans note) ; si showAnswer est encore en train d'écrire, il trouvera lui-même le nouveau bouton
+function iaRestore() {
+  const s = SE.s, b = $("nextbtn"), ia = $("ianext");
+  if (!s || !b || !ia) return;
+  if (SE.answerWait) {
+    const ans = s.exercise ? s.exercise.answer : {he: s.vocab_q.he, fr: s.vocab_q.fr, roots: s.vocab_q.roots};
+    const box = $("answer");
+    if (box && ans) {
+      box.classList.add("open", "on"); box.style.height = "auto";
+      $("anshe").innerHTML = sentenceHtml(ans.he, [], null, ans.roots, "a"); $("ansfr")?.classList.add("sweep");
+    }
+    ia.classList.add("in"); b.disabled = false;
+    b.onclick = () => { b.disabled = true; SE.answerWait(); };
+  } else if (!SE.busy) {
+    const body = s.exercise ? {exercise_id: s.exercise.id} : {question_id: s.vocab_q.id};
+    ia.classList.add("in"); b.disabled = false;
+    b.onclick = () => { b.disabled = true; post("/skip", body); };
+  }
 }
 // la fenêtre a grandi (réponse plausible, « next ») : on descend juste assez pour la voir en entier, sans faire
 // sortir le haut de la rubrique Réponse
