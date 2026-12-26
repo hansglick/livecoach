@@ -1029,6 +1029,11 @@ html.dark .reptrack { background: #4a4a4a; }
   transition: background .25s, border-radius .25s, transform .5s ease; }
 .reclbl { transition: opacity .5s ease; }
 .rep.stopped:not(.rec) .reclbl, .rep.done:not(.rec) .reclbl { opacity: 0; }
+/* micro rangé à gauche du bouton lecture : sa vraie taille devient la moitié (plus de mise à l'échelle) ; la place
+   de la mention disparaît */
+.rep.docked .repaud .recmic { width: 24px; height: 24px; transform: none; flex: none; }
+.rep.docked .repaud .recmic svg { width: 15px; height: 15px; }
+.rep.docked .repmic { display: none; }
 @keyframes recglow { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .5); }
   70% { box-shadow: 0 0 0 24px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
 @media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; }

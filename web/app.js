@@ -1017,11 +1017,30 @@ function repMount() {
   // le même bouton enregistre (micro) puis arrête (carré rouge) ; la mention dessous suit
   $("recmic").onclick = () => $("rep").classList.contains("rec") ? repStop() : repRecord();
   $("repplay").onclick = repPlay;
+  if (done) repDock(true, false);
   repProgress(REP_AUDIO && REP_AUDIO.duration ? REP_AUDIO.currentTime / REP_AUDIO.duration : 0);
+}
+// après un enregistrement, le micro (réduit de moitié) quitte le centre et se range à gauche du bouton lecture de la
+// piste (déplacement animé) ; il revient au centre pour un nouvel enregistrement
+function repDock(on, anim = true) {
+  const b = $("recmic"), box = $("rep");
+  if (!b || !box) return;
+  const r0 = b.getBoundingClientRect();
+  if (on) $("repaud").prepend(b); else $("repmic").prepend(b);
+  box.classList.toggle("docked", on);
+  if (!anim) return;
+  const r1 = b.getBoundingClientRect();
+  b.style.transition = "none";
+  b.style.transform = `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px, ${
+    r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})`;
+  b.getBoundingClientRect();
+  b.style.transition = "transform .5s ease"; b.style.transform = "";
+  setTimeout(() => { b.style.transition = ""; }, 550);
 }
 function repRecord() {
   const box = $("rep");
   if (box.classList.contains("rec") || box.classList.contains("busy")) return;
+  repDock(false, false);
   if (REP_AUDIO) { REP_AUDIO.pause(); REP_AUDIO.currentTime = 0; }
   clearInterval(SE.repTimer); SE.rep = null;
   box.classList.remove("done", "stopped"); box.style.height = "";
@@ -1074,6 +1093,7 @@ function repStop() {
 function repShowAudio() {
   const aud = $("repaud"); if (!aud) return;
   aud.classList.add("in");
+  repDock(true);
   // l'encadré Réponse remonte en haut de l'écran : l'encadré Évaluation (remarques du prof) devient visible dessous
   const rp = aud.closest(".evalp");
   if (rp) scrollTo({top: rp.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
