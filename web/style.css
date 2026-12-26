@@ -958,17 +958,13 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
    l'enregistrement la pastille rougit et pulse, le carré d'arrêt à sa droite ; arrêté : la fenêtre grandit vers le bas
    pendant que le micro glisse à sa place, puis la réponse s'écrit en haut et la piste se dévoile dessous */
 .repp { margin-top: 14px; }
-/* mode IA : rubrique Réponse en tête de la fenêtre Évaluation, séparée par un trait fin ; « next » seul en bas */
-/* mode IA : sous la réponse, un trait centré de la moitié de la largeur, puis la rubrique « Évaluation » ; les deux
-   n'apparaissent (fondu) qu'une fois la réponse affichée (verbatim + piste) */
-.evalp.ia .repsep { border: 0; border-top: 1px solid var(--ink); width: 50%; margin: 18px auto 14px; }
-/* le trait noir se trace de gauche à droite (0,9 s, comme une main qui ralentit en fin de geste), puis « Évaluation »
-   monte de quelques pixels en apparaissant */
-.evalp.ia .repsep { clip-path: inset(0 100% 0 0); transition: clip-path .9s cubic-bezier(.3, .1, .3, 1); }
+/* mode IA : rubrique Réponse en tête de la fenêtre Évaluation, puis la rubrique « Évaluation » (sans trait entre les
+   deux), qui n'apparaît qu'une fois la réponse affichée (verbatim + piste) : elle monte de quelques pixels en
+   apparaissant ; « next » seul en bas */
+.evalp.ia .repsep { display: none; }
 .evalp.ia .repsep + .ptitle { opacity: 0; transform: translateY(6px);
   transition: opacity .4s ease-out, transform .4s ease-out; }
-.evalp.ia.evshow .repsep { clip-path: inset(0 0 0 0); }
-.evalp.ia.evshow .repsep + .ptitle { opacity: 1; transform: none; transition-delay: .9s; }
+.evalp.ia.evshow .repsep + .ptitle { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .evalp.ia .repsep, .evalp.ia .repsep + .ptitle { transition: none; } }
 .evalp.ia .anssep { display: none; }
 .evalp .ianext { display: none; text-align: center; margin-top: 18px; }
@@ -1034,6 +1030,7 @@ html.dark .reptrack { background: #4a4a4a; }
 .rep.docked .repaud .recmic { width: 24px; height: 24px; transform: none; flex: none; }
 .rep.docked .repaud .recmic svg { width: 15px; height: 15px; }
 .rep.docked .repmic { display: none; }
+.rep.docked .repaud .recmic { visibility: visible; }  /* visible avant la piste */
 @keyframes recglow { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .5); }
   70% { box-shadow: 0 0 0 24px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
 @media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; }

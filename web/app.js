@@ -1028,14 +1028,17 @@ function repDock(on, anim = true) {
   const r0 = b.getBoundingClientRect();
   if (on) $("repaud").prepend(b); else $("repmic").prepend(b);
   box.classList.toggle("docked", on);
-  if (!anim) return;
+  if (anim) repFly(b, r0);
+}
+// déplacement animé du micro, en ligne droite, de son ancienne place r0 à sa place actuelle
+function repFly(b, r0) {
   const r1 = b.getBoundingClientRect();
   b.style.transition = "none";
   b.style.transform = `translate(${r0.left + r0.width / 2 - r1.left - r1.width / 2}px, ${
     r0.top + r0.height / 2 - r1.top - r1.height / 2}px) scale(${r0.width / r1.width})`;
   b.getBoundingClientRect();
-  b.style.transition = "transform .5s ease"; b.style.transform = "";
-  setTimeout(() => { b.style.transition = ""; }, 550);
+  b.style.transition = "transform .55s cubic-bezier(.4, 0, .2, 1)"; b.style.transform = "";
+  setTimeout(() => { b.style.transition = ""; }, 600);
 }
 function repRecord() {
   const box = $("rep");
@@ -1063,15 +1066,16 @@ function repStop() {
   b.setAttribute("aria-label", "Enregistrer la réponse"); b.title = "Enregistrer la réponse";
   repLoad().catch(() => {});
   setTimeout(() => {
-    const h0 = box.offsetHeight, y0 = mic.getBoundingClientRect().top;
+    const h0 = box.offsetHeight, m0 = b.getBoundingClientRect();
     txt.textContent = REP_FAKE;                 // mesure de la place finale de la réponse
     box.classList.add("stopped");
-    const th = txt.offsetHeight, h1 = box.offsetHeight, y1 = mic.getBoundingClientRect().top;
+    repDock(true, false);                       // le micro va tout de suite à gauche du (futur) bouton lecture
+    const th = txt.offsetHeight, h1 = box.offsetHeight;
     txt.style.minHeight = `${th}px`; txt.textContent = "";
-    box.style.height = `${h0}px`; mic.style.transform = `translateY(${y0 - y1}px)`;
-    box.getBoundingClientRect();
+    box.style.height = `${h0}px`;
+    repFly(b, m0);
     box.classList.add("grow");
-    box.style.height = `${h1}px`; mic.style.transform = "";
+    box.style.height = `${h1}px`;
     setTimeout(() => {
       box.classList.remove("grow"); box.style.height = "";
       const n = REP_FAKE.length; let k = 0;
@@ -1093,7 +1097,6 @@ function repStop() {
 function repShowAudio() {
   const aud = $("repaud"); if (!aud) return;
   aud.classList.add("in");
-  repDock(true);
   // l'encadré Réponse remonte en haut de l'écran : l'encadré Évaluation (remarques du prof) devient visible dessous
   const rp = aud.closest(".evalp");
   if (rp) scrollTo({top: rp.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
