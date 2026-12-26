@@ -1022,6 +1022,12 @@ html.dark .reptrack { background: #4a4a4a; }
 .rep.rec .recmic { background: #d62828; border-radius: 7px; transform: scale(.75);
   animation: recglow 1.6s ease-out infinite; }
 .rep.rec .recmic svg { opacity: 0; }
+/* une réponse enregistrée : le micro rétrécit de moitié et « Enregistrer ma réponse » s'efface (en même temps, 0,5 s) ;
+   pendant un nouvel enregistrement, le carré rouge et sa mention reviennent */
+.rep.stopped:not(.rec) .recmic, .rep.done:not(.rec) .recmic { transform: scale(.5);
+  transition: background .25s, border-radius .25s, transform .5s ease; }
+.reclbl { transition: opacity .5s ease; }
+.rep.stopped:not(.rec) .reclbl, .rep.done:not(.rec) .reclbl { opacity: 0; }
 @keyframes recglow { 0% { box-shadow: 0 0 0 0 rgba(214, 40, 40, .5); }
   70% { box-shadow: 0 0 0 24px rgba(214, 40, 40, 0); } 100% { box-shadow: 0 0 0 0 rgba(214, 40, 40, 0); } }
 @media (prefers-reduced-motion: reduce) { .rep.rec .recmic { animation: none; } .repaud.in { transition: none; }
