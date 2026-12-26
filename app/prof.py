@@ -275,8 +275,9 @@ def intro_step(conn, uid, sid):
             break
         eid = intro.get("eid")
         if eid:
-            r = conn.execute("SELECT result FROM exercises WHERE id = ?", (eid,)).fetchone()
-            if r and r[0] is None:
+            # encore en attente : ni noté, ni passé sans note (mode IA)
+            r = conn.execute("SELECT result, answered_at FROM exercises WHERE id = ?", (eid,)).fetchone()
+            if r and r[0] is None and r[1] is None:
                 out = ("exercise", eid)
                 break
             intro["step"], intro["eid"] = step + 1, None
