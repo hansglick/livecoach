@@ -331,7 +331,7 @@ async function renderMenu() {
         aria-label="שלום ${esc(name)}, מה שלומך?"></h1>
       <div class="hstack">
       <a class="hjoin${paused ? " paused" : ""}" href="#/seance"><span class="hjt">${paused
-        ? "Votre professeur vous attend !" : "Rejoignez votre Professeur"}</span></a>${paused ? `
+        ? "Votre professeur vous attend !" : "Rejoignez votre Professeur !"}</span></a>${paused ? `
       <div class="hleft">${leftMsg(S.me.active_remaining)}</div>` : ""}</div></div>
     <button class="hquit" id="hquit" type="button" title="Déconnexion" aria-label="Déconnexion">${smIcon("door")}
     </button></div>`;
