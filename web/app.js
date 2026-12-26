@@ -997,6 +997,7 @@ function repMount() {
   // mode IA : une seule fenêtre, rubrique Réponse puis rubrique Évaluation (sans smileys) ; le bouton « next » passe
   // à la suite sans note
   ev.classList.add("ia");
+  ev.classList.toggle("evshow", !!done);  // rubrique Évaluation : seulement une fois la réponse affichée
   $("vrow")?.remove();
   ev.insertAdjacentHTML("beforeend", `<div class="ianext" id="ianext"><button
     class="nextbtn" id="nextbtn" type="button" aria-label="Question suivante" disabled>${ICON_CHEVRON}</button><span
@@ -1024,6 +1025,7 @@ function repRecord() {
   if (REP_AUDIO) { REP_AUDIO.pause(); REP_AUDIO.currentTime = 0; }
   clearInterval(SE.repTimer); SE.rep = null;
   box.classList.remove("done", "stopped"); box.style.height = "";
+  box.closest(".evalp")?.classList.remove("evshow");
   $("reptxt").textContent = ""; $("reptxt").style.minHeight = ""; $("repaud").classList.remove("in");
   $("reptime").textContent = "";
   repProgress(0);
@@ -1089,6 +1091,8 @@ function repShowAudio() {
 // mode IA, enregistrement terminé : la réponse plausible s'écrit (comme après une évaluation), puis le bouton
 // « next » apparaît et passe à la suite sans note (aucune métrique modifiée)
 function iaFinish() {
+  // réponse affichée (verbatim + piste) : le trait et la rubrique « Évaluation » apparaissent
+  document.querySelector("#view .evalp.ia")?.classList.add("evshow");
   const s = SE.s, key = s && repKey(s);
   if (!key || SE.past || SE.iaDone === key) return;
   SE.iaDone = key;

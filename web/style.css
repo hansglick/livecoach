@@ -959,7 +959,11 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
    pendant que le micro glisse à sa place, puis la réponse s'écrit en haut et la piste se dévoile dessous */
 .repp { margin-top: 14px; }
 /* mode IA : rubrique Réponse en tête de la fenêtre Évaluation, séparée par un trait fin ; « next » seul en bas */
-.evalp.ia .repsep { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }
+/* mode IA : sous la réponse, un trait centré de la moitié de la largeur, puis la rubrique « Évaluation » ; les deux
+   n'apparaissent (fondu) qu'une fois la réponse affichée (verbatim + piste) */
+.evalp.ia .repsep { border: 0; border-top: 1px solid var(--line); width: 50%; margin: 18px auto 14px; }
+.evalp.ia .repsep, .evalp.ia .repsep + .ptitle { opacity: 0; transition: opacity .5s ease; }
+.evalp.ia.evshow .repsep, .evalp.ia.evshow .repsep + .ptitle { opacity: 1; }
 .evalp.ia .anssep { display: none; }
 .evalp .ianext { display: none; text-align: center; margin-top: 18px; }
 .evalp .ianext.in { display: block; animation: spkpop .35s ease-out both; }
