@@ -952,8 +952,8 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 @media (prefers-reduced-motion: reduce) { .evalp .atiles .ptile.dot, .evalp .atiles .ptile.dot .lbl
   { transition: none; } }
 /* lecture : « J'ai lu, continuer », fond blanc et texte noir (comme « Commencez! ») */
-#readgo, #unbasket { background: #fff; color: #141414; border-color: #141414; }
-#readgo:hover, #unbasket:hover { background: #f2f2f2; }
+#readgo, #introgo, #unbasket { background: #fff; color: #141414; border-color: #141414; }
+#readgo:hover, #introgo:hover, #unbasket:hover { background: #f2f2f2; }
 /* mode IA (maquette) : fenêtre « Réponse » ; micro blanc dans une pastille noire, au milieu ; pendant
    l'enregistrement la pastille rougit et pulse, le carré d'arrêt à sa droite ; arrêté : la fenêtre grandit vers le bas
    pendant que le micro glisse à sa place, puis la réponse s'écrit en haut et la piste se dévoile dessous */
