@@ -962,8 +962,13 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 /* mode IA : sous la réponse, un trait centré de la moitié de la largeur, puis la rubrique « Évaluation » ; les deux
    n'apparaissent (fondu) qu'une fois la réponse affichée (verbatim + piste) */
 .evalp.ia .repsep { border: 0; border-top: 1px solid var(--line); width: 50%; margin: 18px auto 14px; }
-.evalp.ia .repsep, .evalp.ia .repsep + .ptitle { opacity: 0; transition: opacity .5s ease; }
-.evalp.ia.evshow .repsep, .evalp.ia.evshow .repsep + .ptitle { opacity: 1; }
+/* le trait se dessine de gauche à droite (0,6 s), puis « Évaluation » monte de quelques pixels en apparaissant */
+.evalp.ia .repsep { clip-path: inset(0 100% 0 0); transition: clip-path .6s ease-in-out; }
+.evalp.ia .repsep + .ptitle { opacity: 0; transform: translateY(6px);
+  transition: opacity .4s ease-out, transform .4s ease-out; }
+.evalp.ia.evshow .repsep { clip-path: inset(0 0 0 0); }
+.evalp.ia.evshow .repsep + .ptitle { opacity: 1; transform: none; transition-delay: .6s; }
+@media (prefers-reduced-motion: reduce) { .evalp.ia .repsep, .evalp.ia .repsep + .ptitle { transition: none; } }
 .evalp.ia .anssep { display: none; }
 .evalp .ianext { display: none; text-align: center; margin-top: 18px; }
 .evalp .ianext.in { display: block; animation: spkpop .35s ease-out both; }
