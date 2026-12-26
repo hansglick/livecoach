@@ -834,16 +834,17 @@ html.dark .hrev .hbul { color: var(--ink); }
 .tplay.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 @media (prefers-reduced-motion: reduce) { .tplay.pop { animation: none; } }
 /* séance : la fenêtre Texte se dévoile de haut en bas, comme une fiche */
-.exo.reading.covered { clip-path: inset(0 0 100% 0); }
-.exo.reading.uncover { animation: unveil 2.4s cubic-bezier(.45, 0, .25, 1) both; }
+/* (découpe élargie à droite pour ne pas couper la légende, placée hors de l'encadré) */
+.exo.reading.covered { clip-path: inset(0 -100vw 100% 0); }
+.exo.reading.uncover { animation: unveilR 2.4s cubic-bezier(.45, 0, .25, 1) both; }
+@keyframes unveilR { from { clip-path: inset(0 -100vw 100% 0); } to { clip-path: inset(0 -100vw -100vh 0); } }
 /* puis chaque passage se surligne : balayage commun (fond + liseré de 3 px), de droite à gauche */
 .ttext mark.tm.pre { --hb: var(--tbg); --hl: var(--tc); --lw: 3px; }
 .ttext mark.tm.pre.on { animation: hsweep .6s ease-out forwards; }
 mark.tm.t-conjugaison { --tc: var(--c-conj); --tbg: rgba(107, 63, 212, .16); }
 mark.tm.t-declinaison { --tc: var(--c-decl); --tbg: rgba(232, 116, 28, .17); }
 mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
-@media (prefers-reduced-motion: reduce) { .exo.reading.uncover { animation: none; }
-  .ttext mark.tm.pre.on { animation: none; background-size: 100% 3px; background-color: var(--tbg); } }
+@media (prefers-reduced-motion: reduce) { .exo.reading.uncover { animation: none; } }
 .tflag button { border: 0; background: none; padding: 6px; border-radius: 6px; line-height: 0; opacity: .85; }
 .tflag button:hover, .tflag button.on { opacity: 1; background: var(--bg); }
 .tflag svg { width: calc(42px * var(--k)); height: auto; }
@@ -853,21 +854,26 @@ mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
    comme Progression) */
 mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; border-bottom: 3px solid; }
 mark.tm:hover { filter: brightness(.93); }
-.tlegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 16px; padding-top: 12px;
-  border-top: 1px solid var(--line); font-size: calc(17px * var(--k)); }
+/* légende hors de l'encadré, à droite : la colonne va de la 1re ligne du texte (top posé en JS) au bas de l'encadré ;
+   son contenu reste collé en haut de l'écran pendant le défilement. Sur un écran étroit, elle déborde à droite,
+   masquée (#view coupe le débordement) : elle revient quand la barre latérale se replie. */
+.exo.reading { position: relative; }
+#view { overflow-x: clip; }
+.tlegend { position: absolute; left: calc(100% + 28px); top: 0; bottom: 0; font-size: 16px; text-align: left;
+  width: clamp(150px, calc((100vw - 100%) / 2 - 56px), 260px); }
+.tlegend .tlin { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: flex-start;
+  gap: 4px; }
+.tlegend .tlg { align-items: flex-start; font-size: 15px; line-height: 1.35; }
+.tlegend .tlg i { margin-top: 3px; }
+.tlegend hr { align-self: stretch; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.tlegend .tlcap { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
+  margin-bottom: 2px; }
 .tlg { border: 0; background: none; color: var(--ink); display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 2px; text-align: left; }
 .tlg:hover { text-decoration: underline; }
 .tlg i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
 .tlg.on { text-decoration: underline; }
-/* Ressources : légende « Items à réviser » (titre gris, petites majuscules), une couleur de surlignage par item */
-.tlegend.ress { display: block; text-align: center; }
-.tlegend.ress .tlcap { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
-  margin-bottom: 6px; }
-.tlegend.ress .tlrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
 mark.tm.ci, html.dark mark.tm.ci { background: var(--tbg); border-bottom-color: var(--tc); }
-.tlegend.ress .tlfold { margin-top: 12px; }
-.tlegend.ress .tlfold .tlrow { margin-top: 10px; }
 /* ressources : le texte, à la largeur des fiches */
 .rtextw { position: relative; width: 67%; margin: 18px auto 0; }
 .rtextw .panel.exo { width: 100%; }

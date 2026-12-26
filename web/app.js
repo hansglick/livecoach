@@ -1713,17 +1713,19 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
   const phs = allow ? t.phrases.map(ph => ({...ph, marks: ph.marks.filter(m => shown.has(m.it))})) : t.phrases;
   const col = allow ? Object.fromEntries([...its, ...ext].map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]]))
     : null;
-  const lg = id => nofiche ? `<span class="tlg"><i style="background:${col[id]}"></i>${mixed((item(id).titre
-    || item(id).label).split(" — ")[0])}</span>` : `<button type="button" class="tlg${col ? ""
-    : ` t-${item(id).type}`}" data-home data-fiche="${esc(id)}"><i${col ? ` style="background:${col[id]}"` : ""}></i>${
-    mixed((item(id).titre || item(id).label).split(" — ")[0])}</button>`;
-  const fold = ext.length ? `<div class="tlfold"><button class="pfoldbtn" id="trappel" type="button"
-    aria-expanded="${open}"><span>Piqûre de rappel</span>${ICON_CHEVRON}</button>${open ? `<div class="tlrow">${
-    ext.map(lg).join("")}</div>` : ""}</div>` : "";
-  const legend = seance || !(its.length || ext.length) ? "" : col
-    ? `<div class="tlegend ress" id="tlegend">${its.length ? `<div class="tlcap">Items à réviser</div><div
-      class="tlrow">${its.map(lg).join("")}</div>` : ""}${fold}</div>`
-    : `<div class="tlegend${wait ? " later" : ""}">${its.map(lg).join("")}</div>`;
+  const lab = id => `<span>${mixed((item(id).titre || item(id).label).split(" — ")[0])}</span>`;
+  const lg = id => nofiche ? `<span class="tlg"><i style="background:${col[id]}"></i>${lab(id)}</span>`
+    : `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home data-fiche="${esc(id)}"><i${
+    col ? ` style="background:${col[id]}"` : ""}></i>${lab(id)}</button>`;
+  // légende hors de l'encadré, à droite, à la hauteur de la 1re ligne du texte, puis collée en haut de l'écran
+  // pendant le défilement ; rubriques (« Items à réviser », « Piqûre de rappel » repliable) séparées par un trait,
+  // un item par ligne ; en séance, les items seuls
+  const fold = ext.length ? `${its.length ? "<hr>" : ""}<button class="pfoldbtn" id="trappel" type="button"
+    aria-expanded="${open}"><span>Piqûre de rappel</span>${ICON_CHEVRON}</button>${open ? ext.map(lg).join("") : ""}`
+    : "";
+  const legend = !(its.length || ext.length) ? "" : `<div class="tlegend${wait ? " later" : ""}" id="tlegend"><div
+    class="tlin">${col ? `${its.length ? `<div class="tlcap">Items à réviser</div>${its.map(lg).join("")}` : ""}${fold}`
+    : its.map(lg).join("")}</div></div>`;
   const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`).join("");
   return {legend, body};
 }
@@ -1735,7 +1737,7 @@ function wireRappel() {
     const o = TEXT_OPTS; o.open = !o.open;
     const p = textParts(CUR_TEXT, false, false, o.allow, o.rappel, o.open, o.nofiche);
     $("ttext").innerHTML = p.body; $("tlegend").outerHTML = p.legend;
-    wireRappel();
+    placeLegend(); wireRappel();
   };
 }
 function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false, nofiche = false) {
@@ -1759,8 +1761,16 @@ function textHtml(t, wait = false, seance = false, allow = null, rappel = null, 
         esc(ph.fr.slice(ph.sf || 0))}</p>`).join("")}</div></div>
     </div>${legend}`;
 }
+// la légende commence à la hauteur de la 1re ligne du texte (recalculé quand le lecteur pousse le texte)
+function placeLegend() {
+  const lg = $("tlegend"), tx = $("ttext");
+  if (lg && tx) lg.style.top = `${tx.offsetTop}px`;
+}
 function wireText() {
   if (TEXT_AUDIO) { TEXT_AUDIO.pause(); TEXT_AUDIO = null; }
+  placeLegend();
+  const plr = $("tplayer");
+  if (plr) plr.addEventListener("transitionend", placeLegend);
   // lecture : le lecteur (celui de la réponse du mode IA) s'ouvre sous le titre en poussant le texte vers le bas ;
   // pendant la lecture, le bouton du titre et celui du lecteur deviennent « stop » (arrêt sur place, reprise au
   // même endroit), puis redeviennent « lecture »
