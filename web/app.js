@@ -716,15 +716,28 @@ function drawBasket(s, bar, wire) {
     <div class="verdict"><button class="btn" id="unbasket" type="button">Retour à la séance</button></div></div></div>`;
   wire();
   $("unbasket").onclick = () => basketToggle(s);
-  // clic sur une tuile : la fiche s'ouvre (gestion commune) et, sous la tuile, les statistiques de l'item (de tous
-  // ses sous-items pour une tuile qui en regroupe) : réussites / évaluations dans la séance, taux de réussite dans la
-  // séance, maîtrise R(t) sur tout le parcours
+  // clic sur une tuile : d'abord, sous la tuile, les statistiques de l'item (de tous ses sous-items pour une tuile
+  // qui en regroupe) : réussites / évaluations dans la séance, taux de réussite dans la séance, maîtrise R(t) sur tout
+  // le parcours ; 3 s plus tard, la fiche s'ouvre (gestion commune, relancée par un clic simulé). Un second clic
+  // referme tout.
+  let pending = null;
   document.querySelector("#view .panel.programme").addEventListener("click", e => {
     const tile = e.target.closest(".ptile[data-fiche]");
     if (!tile) return;
-    const was = tile.classList.contains("on");
+    if (tile.dataset.go) { delete tile.dataset.go; return; }  // clic simulé : la fiche s'ouvre
+    clearTimeout(SE.statTimer);
+    const was = tile.classList.contains("on"), wasPending = pending === tile;
+    pending = null;
     document.querySelectorAll("#view .pstats").forEach(x => x.remove());
-    if (was) return;
+    if (was && !wasPending) return;  // fiche ouverte : la gestion commune la referme
+    e.stopPropagation();
+    closeFiches();
+    if (wasPending) return;
+    tile.classList.add("on"); pending = tile;
+    SE.statTimer = setTimeout(() => {
+      if (!tile.isConnected || pending !== tile) return;
+      pending = null; tile.classList.remove("on"); tile.dataset.go = "1"; tile.click();
+    }, 3000);
     const ids = tile.dataset.ids.split(","), st = s.item_stats || {};
     const n = ids.reduce((a, id) => a + ((st[id] || [])[0] || 0), 0);
     const ok = ids.reduce((a, id) => a + ((st[id] || [])[1] || 0), 0);
