@@ -222,10 +222,18 @@ table.t tr.sel td { background: #faf8ff; }
 @keyframes tintC { 50% { background: #fff4e0; border-color: #f2c98a; } }
 @media (prefers-reduced-motion: reduce) { .tools.later .icon.arrive { animation: none; opacity: 1; }
   .exo .tools .icon.nudge, .exo .tools .icon.nudge::before { animation: none; } }
-/* surlignage du passage à modifier, une fois la phrase écrite */
-mark.appear { animation: hl .5s ease-out both; }
-@keyframes hl { from { background: transparent; border-bottom-color: transparent; } }
-@media (prefers-reduced-motion: reduce) { mark.appear { animation: none; } }
+/* SURLIGNAGE, animation commune à toute l'app : le bloc entier (fond coloré + liseré inférieur plus saturé) balaie le
+   mot dans le sens de l'écriture, de droite à gauche en hébreu (par défaut), de gauche à droite en français / anglais
+   (--hpos: left). Le liseré est dessiné dans le fond (bordure transparente, même place), pour balayer avec lui.
+   Variables : --hb fond, --hl liseré, --lw épaisseur du liseré, --hpos point de départ. */
+mark.appear, .exo .instr.intro mark, .ttext mark.tm.pre, .hhello .hgname, .pract .sent mark {
+  border-bottom-color: transparent !important; background: linear-gradient(to bottom, var(--hb)
+    calc(100% - var(--lw, 2px)), var(--hl) 0) var(--hpos, right) / 0% 100% no-repeat border-box; }
+@keyframes hsweep { to { background-size: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { mark.appear, .exo .instr.intro mark, .ttext mark.tm.pre.on,
+  .hhello .hgname.hl, .pract .sent mark.on { animation: none !important; background-size: 100% 100% !important; } }
+/* énoncé d'exercice : passage à modifier, une fois la phrase écrite */
+mark.appear { --hb: var(--orange-bg); --hl: var(--orange); animation: hsweep .6s ease-out both; }
 .instr .tchip { font-size: 15px; }
 .vocab .consigne .dot { width: 9px; height: 9px; }
 .exo .verdict { margin-top: 66px; }
@@ -272,18 +280,16 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .exo .frs { font-size: calc(52px * var(--k)); line-height: 1.5; margin: 14px 0; }
 .exo .qfr { font-size: calc(25.5px * var(--k)); }
 /* arrivée de l'exercice : « surligné » et le nouveau pronom s'animent 1 s après l'affichage */
-/* surlignage : le fond orange balaie le mot de gauche à droite, puis le trait se pose */
-.exo .instr.intro mark { background: linear-gradient(var(--orange-bg), var(--orange-bg)) left / 0% 100% no-repeat;
-  border-bottom-color: transparent; animation: sweep .6s ease-out 1s forwards; }
-@keyframes sweep { 60% { border-bottom-color: transparent; }
-  to { background-size: 100% 100%; border-bottom-color: var(--orange); } }
+/* surlignage (consigne en français) : balayage commun, de gauche à droite */
+.exo .instr.intro mark { --hb: var(--orange-bg); --hl: var(--orange); --hpos: left;
+  animation: hsweep .6s ease-out 1s both; }
 /* pronom : les lettres se colorient de gauche à droite (balayage), sans changement de taille */
 .g-m { --gc: #1d5fd1; } .g-f { --gc: #d63384; } .g-n { --gc: var(--ink); }
 .exo .instr.intro b[class^="g-"] { color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(to right, var(--gc) 50%, var(--grey) 50%); background-size: 200% 100%;
   background-position: 100% 0; animation: colorsweep .6s linear 1s forwards; }
 @keyframes colorsweep { to { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .exo .instr.intro mark, .exo .instr.intro b { animation: none; }
+@media (prefers-reduced-motion: reduce) { .exo .instr.intro b { animation: none; }
   .exo .instr.intro b[class^="g-"] { background-position: 0 0; } }
 /* focus concept : aides sous les mots de la phrase française */
 .frs.withhints { line-height: 2.3; }
@@ -830,12 +836,9 @@ html.dark .hrev .hbul { color: var(--ink); }
 /* séance : la fenêtre Texte se dévoile de haut en bas, comme une fiche */
 .exo.reading.covered { clip-path: inset(0 0 100% 0); }
 .exo.reading.uncover { animation: unveil 2.4s cubic-bezier(.45, 0, .25, 1) both; }
-/* puis chaque passage se surligne : soulignement tracé de droite à gauche, puis fond coloré */
-.ttext mark.tm.pre { border-bottom-color: transparent;
-  background: linear-gradient(var(--tc), var(--tc)) right bottom / 0 3px no-repeat; }
-.ttext mark.tm.pre.on { animation: tmdraw .35s ease-out forwards, tmtint .3s ease-out .3s forwards; }
-@keyframes tmdraw { to { background-size: 100% 3px; } }
-@keyframes tmtint { to { background-color: var(--tbg); } }
+/* puis chaque passage se surligne : balayage commun (fond + liseré de 3 px), de droite à gauche */
+.ttext mark.tm.pre { --hb: var(--tbg); --hl: var(--tc); --lw: 3px; }
+.ttext mark.tm.pre.on { animation: hsweep .6s ease-out forwards; }
 mark.tm.t-conjugaison { --tc: var(--c-conj); --tbg: rgba(107, 63, 212, .16); }
 mark.tm.t-declinaison { --tc: var(--c-decl); --tbg: rgba(232, 116, 28, .17); }
 mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
@@ -1031,12 +1034,10 @@ html.dark .reptrack { background: #4a4a4a; }
 .hhello.typing { white-space: nowrap; }
 /* prénom surligné comme un passage d'exercice : le fond orange balaie le prénom (gauche → droite en lettres latines,
    droite → gauche en hébreu), puis le trait se pose */
-.hhello .hgname { padding: 0 2px; border-bottom: 2px solid transparent; background: linear-gradient(var(--orange-bg),
-  var(--orange-bg)) left / 0% 100% no-repeat; }
-.hhello .hgname.rtl { background-position: right; }
-.hhello .hgname.hl { animation: sweep .6s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .hhello .hgname.hl { animation: none; background-size: 100% 100%;
-  border-bottom-color: var(--orange); } }
+.hhello .hgname { padding: 0 2px; border-bottom: 2px solid transparent; --hb: var(--orange-bg); --hl: var(--orange);
+  --hpos: left; }
+.hhello .hgname.rtl { --hpos: right; }
+.hhello .hgname.hl { animation: hsweep .6s ease-out forwards; }
 .hjoin { display: block; text-align: center; background: #111; color: #fff; border-radius: 10px; padding: 16px 34px;
   font-size: 22px; font-weight: 600; }
 .hjoin:hover { background: #333; }
@@ -1130,12 +1131,9 @@ html.dark .hgseg { background: #555; }
   border-left: 2px solid var(--grey); margin: 0 -1px; }
 /* pendant l'écriture : surlignage pas encore là, astérisques invisibles (leur place est gardée) */
 .pract .sent.streaming .rstar { visibility: hidden; }
-/* surlignage comme le prénom de l'accueil : fond orange qui se remplit de droite à gauche, puis le trait */
-.pract .sent mark { border-bottom-color: transparent;
-  background: linear-gradient(var(--orange-bg), var(--orange-bg)) right / 0% 100% no-repeat; }
-.pract .sent mark.on { animation: sweep .6s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .pract .sent mark.on { animation: none; background-size: 100% 100%;
-  border-bottom-color: var(--orange); } }
+/* surlignage : balayage commun, de droite à gauche */
+.pract .sent mark { --hb: var(--orange-bg); --hl: var(--orange); }
+.pract .sent mark.on { animation: hsweep .6s ease-out forwards; }
 .pract .prfr { font-size: calc(24px * var(--k)); font-style: italic; color: var(--grey); opacity: 0; }
 .pract .prfr.in { opacity: 1; transition: opacity .6s ease; }
 .prbtn { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: none;
