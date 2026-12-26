@@ -215,7 +215,8 @@ def intro_info(conn, uid, sid):
 
 
 def intro_exercise(conn, uid, sid, g, kind, rng=random):
-    """Exercice d'introduction sur un item de la fiche (à tour de rôle) : focus, ou création si l'item en a."""
+    """Exercice d'introduction sur un item de la fiche (à tour de rôle) : focus, ou création si l'item en a. Seulement
+    sur une phrase pas encore servie dans la séance ; sinon None (l'étape est sautée)."""
     t = now(conn, uid)
     ll = last_lesson(conn, uid)
     ok_lesson = lambda x: LI[SENTENCES[x]["l"]] <= ll
@@ -236,9 +237,10 @@ def intro_exercise(conn, uid, sid, g, kind, rng=random):
                 cands = fams[fam]
             else:
                 cands = [x for x in FOCUS_SIDS[it] if ok_lesson(x)]
+            cands = [x for x in cands if x not in used]  # jamais deux fois la même phrase dans la séance
             if not cands:
                 continue
-            sent = rng.choice([x for x in cands if x not in used] or cands)
+            sent = rng.choice(cands)
             ex = exercises.creation(sent, it, rng) if want == "creation" else exercises.focus(sent, it, rng, fam)
             ex["item"] = it
             ex["bin"] = "insuffisant"
