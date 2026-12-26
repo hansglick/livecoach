@@ -613,7 +613,7 @@ function ficheTiles(ids, click = true) {
     // clic : la fiche s'ouvre sous le programme, comme en séance
     if (!click) return `<span class="ptile t-${item(g[0]).type}">${mixed(head)}${n}</span>`;
     return `<button class="ptile t-${item(g[0]).type}" type="button" data-home data-fiche="${esc(g[0])}"
-      title="Ouvrir la fiche">${mixed(head)}${n}</button>`;
+      data-ids="${esc(g.join(","))}" title="Ouvrir la fiche">${mixed(head)}${n}</button>`;
   }).join("");
 }
 
@@ -716,6 +716,27 @@ function drawBasket(s, bar, wire) {
     <div class="verdict"><button class="btn" id="unbasket" type="button">Retour à la séance</button></div></div></div>`;
   wire();
   $("unbasket").onclick = () => basketToggle(s);
+  // clic sur une tuile : la fiche s'ouvre (gestion commune) et, sous la tuile, les statistiques de l'item (de tous
+  // ses sous-items pour une tuile qui en regroupe) : réussites / évaluations dans la séance, taux de réussite dans la
+  // séance, maîtrise R(t) sur tout le parcours
+  document.querySelector("#view .panel.programme").addEventListener("click", e => {
+    const tile = e.target.closest(".ptile[data-fiche]");
+    if (!tile) return;
+    const was = tile.classList.contains("on");
+    document.querySelectorAll("#view .pstats").forEach(x => x.remove());
+    if (was) return;
+    const ids = tile.dataset.ids.split(","), st = s.item_stats || {};
+    const n = ids.reduce((a, id) => a + ((st[id] || [])[0] || 0), 0);
+    const ok = ids.reduce((a, id) => a + ((st[id] || [])[1] || 0), 0);
+    const rs = ids.map(id => (st[id] || [])[2]).filter(x => x != null);
+    const r = rs.length ? Math.round(100 * rs.reduce((a, x) => a + x, 0) / rs.length) : null;
+    tile.insertAdjacentHTML("afterend", `<div class="pstats">${homeIcon("prog")}<span><b>${nb(ok)} / ${n}</b>
+      réussites dans la séance</span><span><b>${n ? `${Math.round(100 * ok / n)} %` : "–"}</b> de réussite</span>
+      <span>maîtrise <b>${r === null ? "–" : `${r} %`}</b></span></div>`);
+    const pa = tile.nextElementSibling, box = pa.getBoundingClientRect(), tr = tile.getBoundingClientRect();
+    const f = pa.firstElementChild, l = pa.lastElementChild, w = l.offsetLeft + l.offsetWidth - f.offsetLeft;
+    pa.style.paddingLeft = `${Math.max(0, Math.min(box.width - w, tr.left - box.left + tr.width / 2 - w / 2))}px`;
+  });
 }
 
 // Programme présenté en début de séance : une rubrique par groupe (titres des fiches vidéos des items, avec la tuile

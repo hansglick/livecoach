@@ -472,6 +472,19 @@ def basket(conn, uid, s, t):
     return groups
 
 
+def item_stats(conn, uid, sid, t):
+    """Pour le programme de la séance : {item: [évaluations dans la séance, somme des notes, R(t) actuel]}, pour les
+    items évalués dans la séance ou présents dans le programme."""
+    ev = {r[0]: [r[1], r[2] or 0] for r in conn.execute(
+        "SELECT item_id, COUNT(*), SUM(success) FROM evaluations WHERE session_id = ? AND user_id = ? GROUP BY item_id",
+        (sid, uid))}
+    out = {}
+    for st in conn.execute("SELECT * FROM item_state WHERE user_id = ?", (uid,)):
+        n, ok = ev.get(st["item_id"], [0, 0])
+        out[st["item_id"]] = [n, ok, round(r_of(dict(st), t), 3)]
+    return out
+
+
 def session_view(conn, uid, sid):
     s = conn.execute("SELECT * FROM sessions WHERE id = ? AND user_id = ?", (sid, uid)).fetchone()
     t = now(conn, uid)
@@ -484,6 +497,7 @@ def session_view(conn, uid, sid):
     return {"id": sid, "status": s["status"], "started_at": s["started_at"], "duration": s["duration"],
             "remaining": max(0.0, s["duration"] - (clock_now(s, t) - s["started_at"])) if begun else s["duration"],
             "begun": begun, "programme": None if begun else programme(conn, s), "basket": basket(conn, uid, s, t),
+            "item_stats": item_stats(conn, uid, sid, t),
             "revue": json.loads(s["intro"] or "{}").get("revue", 0) > 3,
             "next_lesson": intro_info(conn, uid, sid),
             "lessons_added": json.loads(s["lessons_added"]),
