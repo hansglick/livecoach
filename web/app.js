@@ -997,6 +997,7 @@ function repMount() {
   // mode IA : une seule fenêtre, rubrique Réponse puis rubrique Évaluation (sans smileys) ; le bouton « next » passe
   // à la suite sans note
   ev.classList.add("ia");
+  const evt = ev.querySelector(".ptitle"); if (evt) evt.textContent = "Commentaires";  // rubrique des remarques du prof
   ev.classList.toggle("evshow", !!done);  // rubrique Évaluation : seulement une fois la réponse affichée
   $("vrow")?.remove();
   ev.insertAdjacentHTML("beforeend", `<div class="ianext" id="ianext"><button
