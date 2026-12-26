@@ -1045,7 +1045,7 @@ function repRecord() {
   if (box.classList.contains("rec") || box.classList.contains("busy")) return;
   repDock(false, false);
   if (REP_AUDIO) { REP_AUDIO.pause(); REP_AUDIO.currentTime = 0; }
-  clearInterval(SE.repTimer); SE.rep = null;
+  clearInterval(SE.repTimer); clearInterval(SE.repTimer2); SE.rep = null;
   box.classList.remove("done", "stopped"); box.style.height = "";
   box.closest(".evalp")?.classList.remove("evshow");
   $("reptxt").textContent = ""; $("reptxt").style.minHeight = ""; $("repaud").classList.remove("in");
@@ -1078,6 +1078,9 @@ function repStop() {
     box.style.height = `${h1}px`;
     setTimeout(() => {
       box.classList.remove("grow"); box.style.height = "";
+      // le verbatim s'écrit pendant que la piste se dévoile ; la suite (rubrique Évaluation, « next ») attend les deux
+      SE.repWait = 2;
+      repShowAudio();
       const n = REP_FAKE.length; let k = 0;
       SE.repTimer = setInterval(() => {
         k += 1;
@@ -1087,7 +1090,7 @@ function repStop() {
         clearInterval(SE.repTimer);
         txt.textContent = REP_FAKE;
         SE.rep = {key: repKey(SE.s)};
-        repShowAudio();
+        repPart();
       }, 45);
     }, 600);
   }, 300);
@@ -1103,13 +1106,18 @@ function repShowAudio() {
   setTimeout(() => {
     const t = $("reptime"); if (!t) return;
     const full = `0:00 / ${repTime(REP_DUR)}`; let k = 0;
-    SE.repTimer = setInterval(() => {
+    SE.repTimer2 = setInterval(() => {
       k += 1;
-      if (!t.isConnected) return clearInterval(SE.repTimer);
+      if (!t.isConnected) return clearInterval(SE.repTimer2);
       t.textContent = full.slice(0, k);
-      if (k >= full.length) { clearInterval(SE.repTimer); $("rep")?.classList.remove("busy"); iaFinish(); }
+      if (k >= full.length) { clearInterval(SE.repTimer2); repPart(); }
     }, 45);
   }, 1250);
+}
+// fin d'une des deux parties (verbatim, piste) ; les deux finies : la réponse est affichée
+function repPart() {
+  if (--SE.repWait > 0) return;
+  $("rep")?.classList.remove("busy"); iaFinish();
 }
 // mode IA, enregistrement terminé : la réponse plausible s'écrit (comme après une évaluation), puis le bouton
 // « next » apparaît et passe à la suite sans note (aucune métrique modifiée)
