@@ -986,11 +986,13 @@ mark.tm.t-concept, html.dark mark.tm.t-concept { background: rgba(0, 168, 136, .
 .repaud { display: none; align-items: center; gap: 12px; width: 50%; margin-top: 14px; visibility: hidden; }
 .rep.stopped .repaud, .rep.done .repaud { display: flex; }
 .repaud.in { visibility: visible; }
-/* dévoilement : un simple balayage de gauche à droite du bloc bouton lecture + piste + durée (0,8 s) ; le micro
-   rangé à gauche (30 px) reste visible */
-.rep.docked .repaud { visibility: visible; clip-path: inset(-12px calc(100% - 30px) -12px -12px); }
-.rep.docked .repaud.in { clip-path: inset(-12px -12px -12px -12px); transition: clip-path .8s ease-out; }
-.rep.done .repaud.in { transition: none; }
+/* dévoilement : un simple balayage de gauche à droite du bloc bouton lecture + piste + durée (0,8 s) ; le micro,
+   rangé à gauche hors de ce bloc, n'est pas coupé (il arrive en glissant) */
+.repbody { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.rep.docked .repaud { visibility: visible; }
+.rep.docked .repbody { clip-path: inset(-12px 100% -12px -12px); }
+.rep.docked .repaud.in .repbody { clip-path: inset(-12px -12px -12px -12px); transition: clip-path .8s ease-out; }
+.rep.done .repaud.in .repbody { transition: none; }
 .reptime { min-width: 6.5em; }
 /* bouton lecture : un simple triangle noir pointé vers la droite (pause : deux barres noires) */
 .repplay { width: 32px; height: 32px; border: 0; background: none; color: var(--ink); display: grid;
@@ -1024,6 +1026,8 @@ html.dark .reptrack { background: #4a4a4a; }
 .rep.stopped:not(.rec) .recmic, .rep.done:not(.rec) .recmic { transform: scale(.5);
   transition: background .25s, border-radius .25s, transform .5s ease; }
 .reclbl { transition: opacity .5s ease; }
+/* entre l'arrêt et le départ du micro (0,3 s), il garde la taille du carré rouge : il rétrécit ensuite en glissant */
+.rep.busy:not(.stopped) .recmic { transform: scale(.75); }
 .rep.stopped:not(.rec) .reclbl, .rep.done:not(.rec) .reclbl { opacity: 0; }
 /* micro rangé à gauche du bouton lecture : sa vraie taille devient la moitié (plus de mise à l'échelle) ; la place
    de la mention disparaît */

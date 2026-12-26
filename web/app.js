@@ -1005,10 +1005,10 @@ function repMount() {
   ev.insertAdjacentHTML("afterbegin", `<div class="ptitle">Réponse</div>
     <div class="rep${done ? " done" : ""}" id="rep"><p class="reptxt${rtl ? " he" : ""}" id="reptxt"
       dir="${rtl ? "rtl" : "ltr"}">${done ? esc(REP_FAKE) : ""}</p>
-      <div class="repaud${done ? " in" : ""}" id="repaud"><button class="repplay" id="repplay"
-        type="button" aria-label="Écouter la réponse" title="Écouter la réponse">${ICON_PLAY}</button>
+      <div class="repaud${done ? " in" : ""}" id="repaud"><div class="repbody"><button class="repplay"
+        id="repplay" type="button" aria-label="Écouter la réponse" title="Écouter la réponse">${ICON_PLAY}</button>
         <div class="reptrack" id="reptrack"><i id="repfill"></i><b id="repknob"></b></div>
-        <span class="reptime" id="reptime">${done ? `0:00 / ${repTime(REP_DUR)}` : ""}</span></div>
+        <span class="reptime" id="reptime">${done ? `0:00 / ${repTime(REP_DUR)}` : ""}</span></div></div>
       <div class="repmic" id="repmic"><button class="recmic" id="recmic" type="button"
         aria-label="Enregistrer la réponse"
         title="Enregistrer la réponse">${ICON_MIC}</button><span class="reclbl" id="reclbl"
