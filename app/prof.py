@@ -7,8 +7,8 @@ import math
 import time
 
 from . import exercises, texts
-from .course import (CREA_SIDS, FAM_SIDS, FOCUS_SIDS, ITEM_ORDER, ITEMS, LESSONS, LI, NEW_ITEMS, SENTENCES, VOCAB,
-                     VOCAB_BY_ID, sentence_items)
+from .course import (CREA_SIDS, FAM_SIDS, FOCUS_SIDS, ITEM_ORDER, ITEMS, LESSONS, LI, NEW_ITEMS, SENTENCES, SPECIAL,
+                     VOCAB, VOCAB_BY_ID, sentence_items)
 from .db import dumps
 from .tracking import (DAY, RHO, S_INITIAL, M_INITIAL, SEUIL_MAITRISE, SEUIL_RETOUR, SEUIL_SATISFAISANT, bin_of,
                        bin_state, recall, update)
@@ -117,9 +117,25 @@ def veille_back(st, t):
     return bool(st["mastered"] and st["n_eval"]) and r_of(st, t) < SEUIL_RETOUR
 
 
+# Items « special » (exercices trop rares ou dispersés, voir course.intro_lesson) : une séance sur trois. Un tel item
+# pratiqué dans une séance (au moins un exercice) n'est pas proposé dans les SPECIAL_REST séances suivantes.
+SPECIAL_REST = 2
+
+
+def resting(conn, uid, sid):
+    """Items « special » au repos pour la séance sid : pratiqués dans l'une des SPECIAL_REST séances précédentes."""
+    prev = [r[0] for r in conn.execute("SELECT id FROM sessions WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT ?",
+                                       (uid, sid, SPECIAL_REST))]
+    if not prev:
+        return set()
+    marks = ",".join("?" * len(prev))
+    done = {r[0] for r in conn.execute(f"SELECT DISTINCT item_id FROM exercises WHERE session_id IN ({marks})", prev)}
+    return done & SPECIAL
+
+
 def candidates(sts, t, taken):
-    """Items sous 85 % pas encore dans la séance, par priorité : anciens items de veille repassés sous 50 %, puis les
-    autres ; dans chaque classe, R le plus faible d'abord (jamais évalué : 0)."""
+    """Items sous 85 % pas encore dans la séance (taken : déjà dans la séance ou au repos), par priorité : anciens items
+    de veille repassés sous 50 %, puis les autres ; dans chaque classe, R le plus faible d'abord (jamais évalué : 0)."""
     xs = [it for it in ITEM_ORDER if it in sts and it not in taken and to_practice(sts[it], t)]
     return sorted(xs, key=lambda it: (not veille_back(sts[it], t), r_of(sts[it], t)))
 
@@ -148,7 +164,7 @@ def fill(conn, uid, sid, intro, t, announce, lessons=True):
     queue = intro.setdefault("queue", [])
     queued = {it for g in queue for it in g["items"]}
     room = MAXIP - occupied(sts, pool, stopped, queued, t)
-    cands = candidates(sts, t, set(pool) | queued)
+    cands = candidates(sts, t, set(pool) | queued | resting(conn, uid, sid))
     take = cands[:max(0, room)]
     added = [it for it in take if sts[it]["n_eval"]]
     back = sum(1 for it in take if veille_back(sts[it], t))
@@ -211,7 +227,7 @@ def intro_info(conn, uid, sid):
     nl = next_lesson(last_lesson(conn, uid))
     return {"lesson": LESSONS[nl] if nl is not None else None,
             "room": max(0, MAXIP - occupied(sts, pool, stopped, queued, t)),
-            "waiting": len(candidates(sts, t, set(pool) | queued)), "active": bool(queued)}
+            "waiting": len(candidates(sts, t, set(pool) | queued | resting(conn, uid, sid))), "active": bool(queued)}
 
 
 def intro_exercise(conn, uid, sid, g, kind, rng=random):

@@ -60,15 +60,13 @@ for sid, c in CREATION.items():
         CREA_SIDS[it].append(sid)
 
 
-# Leçon d'introduction de chaque item (choix du user, 2026-12-25). Si la fenêtre de INTRO_WINDOW leçons qui commence
-# à la leçon de première apparition contient déjà INTRO_MIN_EX phrases d'exercice de l'item (7 réussites d'affilée
-# font passer M de 0 à 87 %), l'item garde cette leçon. Sinon, on compte ses phrases dans toutes les fenêtres de
-# INTRO_WINDOW leçons consécutives ; l'item est introduit à la leçon qui ouvre la fenêtre la plus riche (la plus
-# ancienne en cas d'égalité). Seules les fenêtres qui commencent par une leçon contenant une
-# phrase de l'item comptent, pour qu'il y ait au moins un exercice au moment de l'introduction. La leçon de première
-# apparition dans le cours reste dans « lesson_cours ».
+# Leçon d'introduction : une fenêtre de INTRO_WINDOW leçons glisse dans le cours ; sa première position se termine à
+# la leçon où l'item apparaît (« lesson_cours »). L'item est introduit à la dernière leçon de la première fenêtre qui
+# cumule au moins 7 exercices de l'item (focus et création), sinon 6, puis 5, puis 4. Sous 4 exercices dans toutes les
+# fenêtres, l'item garde sa leçon d'apparition et reçoit le tag « special » : ses exercices sont trop rares ou trop
+# dispersés, le prof ne le propose qu'une séance sur trois (voir prof.resting).
 INTRO_WINDOW = 10
-INTRO_MIN_EX = 7
+INTRO_THRESHOLDS = (7, 6, 5, 4)
 
 
 def item_sids(it):
@@ -80,20 +78,25 @@ def item_sids(it):
 
 
 def intro_lesson(it):
+    """(indice de la leçon d'introduction, special)."""
     per = [0] * len(LESSONS)
     for sid in item_sids(it):
         per[LI[SENTENCES[sid]["l"]]] += 1
     first = LI[ITEMS[it]["lesson_cours"]]
-    starts = [li for li in range(len(LESSONS)) if per[li]]
-    if not starts or sum(per[first:first + INTRO_WINDOW]) >= INTRO_MIN_EX:
-        return first
-    return min(starts, key=lambda li: (-sum(per[li:li + INTRO_WINDOW]), li))
+    win = [sum(per[max(0, li - INTRO_WINDOW + 1):li + 1]) for li in range(len(LESSONS))]
+    for k in INTRO_THRESHOLDS:
+        li = next((li for li in range(first, len(LESSONS)) if win[li] >= k), None)
+        if li is not None:
+            return li, False
+    return first, True
 
 
 for x in C["items"]:
     x.setdefault("lesson_cours", x["lesson"])
 for x in C["items"]:
-    x["lesson"] = LESSONS[intro_lesson(x["id"])]
+    li, x["special"] = intro_lesson(x["id"])
+    x["lesson"] = LESSONS[li]
+SPECIAL = {x["id"] for x in C["items"] if x["special"]}
 
 # Items nouveaux par leçon (leçon d'introduction ci-dessus)
 NEW_ITEMS = [[] for _ in LESSONS]

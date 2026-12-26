@@ -599,12 +599,14 @@ const ctrHe = v => v.replace(/^Utilise (?:le mot |le verbe |l['’]expression is
 // tuiles d'items pédagogiques (une par fiche vidéo, colorée selon le type, regroupées par type) : programme de la
 // séance et introduction de la lecture
 const TYPE_ORDER = ["conjugaison", "declinaison", "concept", "interrogatif"];
-function ficheTiles(ids, click = true) {
+// star : un astérisque précède le nom des items « special » (exercices rares ou dispersés, une séance sur trois)
+function ficheTiles(ids, click = true, star = false) {
   const byFiche = new Map();
   ids = [...ids].sort((a, b) => TYPE_ORDER.indexOf(item(a).type) - TYPE_ORDER.indexOf(item(b).type));
   for (const id of ids) { const f = item(id).fiche.id; byFiche.set(f, [...byFiche.get(f) || [], id]); }
   return [...byFiche.values()].map(g => {
-    const [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
+    let [head, sub] = (item(g[0]).titre || item(g[0]).label).split(" — ");
+    if (star && g.some(id => item(id).special)) head = `*${head}`;
     const n = sub && g.length > 1 ? ` <span class="nsub">(x${g.length} sous-items)</span>` : "";
     // pastille (réponse d'une traduction libre) : disque de la couleur du type ; le clic la déplie en tuile (nom de
     // l'item) et ouvre la fiche sous l'évaluation, un second clic la replie et ferme la fiche
@@ -629,8 +631,8 @@ function progGroups(g, names = {}, fold = null, tiles = true) {
   const groups = order.filter(([k]) => g[k] && g[k].length).map(([k, t]) => k === fold
     ? `<section class="pfold"><button class="pfoldbtn" type="button" aria-expanded="false"><span>${names[k] || t}</span>
       ${ICON_CHEVRON}</button>
-      <div class="ptiles" hidden>${ficheTiles(g[k], tiles)}</div></section>`
-    : `<section><h3>${names[k] || t}</h3><div class="ptiles">${ficheTiles(g[k], tiles)}</div></section>`);
+      <div class="ptiles" hidden>${ficheTiles(g[k], tiles, true)}</div></section>`
+    : `<section><h3>${names[k] || t}</h3><div class="ptiles">${ficheTiles(g[k], tiles, true)}</div></section>`);
   return groups.length ? `<div class="progbody">${groups.join('<hr class="sep">')}<hr class="sep"></div>`
     : `<p class="muted">Aucun item à travailler.</p>`;
 }
