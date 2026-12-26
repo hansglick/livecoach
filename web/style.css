@@ -1091,7 +1091,7 @@ html.dark .reptrack { background: #4a4a4a; }
 @keyframes shineJ { 0%, 90% { left: -120%; } 100% { left: 160%; } }
 @media (prefers-reduced-motion: reduce) { .hjoin.paused::before { animation: none; } }
 /* séance en pause : temps restant sous la tuile, à droite, en noir */
-.hleft { margin-top: 8px; text-align: right; color: var(--ink); font-size: 15px; font-weight: 600;
+.hleft { margin-top: 8px; text-align: right; color: var(--grey); font-size: 15px; font-style: italic;
   font-variant-numeric: tabular-nums; }
 html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
 .hstack { display: grid; width: max-content; }
