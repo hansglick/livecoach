@@ -563,23 +563,15 @@ async function renderNiveau(intro = true) {
   fr.querySelector(".lvlist").onchange = e => { if (e.target.name === "lvl") { V.pick = +e.target.value; paint(); } };
   $("lvval").onclick = () => { if (V.pick != null) levelConfirm(lv[V.pick]); };
 }
-// animation d'ouverture (choix du user, 2026-12-27, démo comparée) : titre streamé lettre par lettre (chaque lettre
-// a déjà sa place), sous-titre qui monte en apparaissant, frise tracée de haut en bas ; à chaque encoche, la carte
-// sort de l'encoche (glissement depuis la gauche + fondu) ; flèche, צבר, triangle orange,
+// animation d'ouverture (choix du user, 2026-12-28, démo comparée) : frise tracée de haut en bas ; à chaque encoche,
+// la carte sort de l'encoche (glissement depuis la gauche + fondu) ; puis le bloc titre + sous-titre monte en
+// apparaissant ; flèche, צבר, triangle orange,
 // puis le contour du bouton « Changer de niveau » se dessine avant son cadenas et son texte. Seulement à l'ouverture
 // de la page ; les animations ne laissent rien derrière elles (fill backwards).
 function levelIntro(geo) {
   const A = (el, kf, o) => el.animate(kf, {fill: "backwards", easing: "ease", ...o});
-  const h = $("lvt"), fr = $("lvfrise");
-  h.innerHTML = [...h.textContent].map(c => `<span aria-hidden="true">${c === " " ? "&nbsp;" : esc(c)}</span>`)
-    .join("");
+  const fr = $("lvfrise");
   let t = 200;
-  [...h.children].forEach((c, i) => A(c, [{opacity: 0}, {opacity: 0}], {duration: t + i * 35}));
-  t += h.children.length * 35 + 150;
-  // sous-titre : d'un bloc, il monte de quelques pixels en apparaissant
-  A($("lvsub"), [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}],
-    {delay: t, duration: 600, easing: "ease-out"});
-  t += 700;
   const D = 2000;
   A($("lvline"), [{clipPath: "inset(0 0 100% 0)"}, {clipPath: "inset(0 0 0 0)"}],
     {delay: t, duration: D, easing: "linear"});
@@ -592,6 +584,9 @@ function levelIntro(geo) {
       {delay: at + 180, duration: 520, easing: "cubic-bezier(.2,.7,.2,1)"});
   });
   t += D;
+  // titre et sous-titre, d'un bloc, une fois les cartes affichées : ils montent de quelques pixels en apparaissant
+  A(document.querySelector(".lvhead"), [{opacity: 0, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
+    {delay: t + 300, duration: 600, easing: "ease-out"});
   A($("lvarrow"), [{opacity: 0, transform: "translateY(-4px)"}, {opacity: 1, transform: "none"}],
     {delay: t - 60, duration: 200});
   A($("lvend"), [{opacity: 0}, {opacity: 1}], {delay: t + 120, duration: 400});
