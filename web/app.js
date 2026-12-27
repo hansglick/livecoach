@@ -576,22 +576,35 @@ function levelIntro(geo) {
   let t = 200;
   [...h.children].forEach((c, i) => A(c, [{opacity: 0}, {opacity: 0}], {duration: t + i * 35}));
   t += h.children.length * 35 + 150;
-  A($("lvsub"), [{clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0 0 0)"}],
-    {delay: t, duration: 900, easing: "ease-in-out"});
-  t += 1000;
-  const D = 2000;
+  // sous-titre : ses lignes se découvrent l'une après l'autre
+  const sub = $("lvsub");
+  sub.innerHTML = sub.innerHTML.split(/<br\s*\/?>/).map(l => `<span class="lvsl">${l}</span>`).join("");
+  [...sub.children].forEach(l => {
+    A(l, [{clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0 0 0)"}], {delay: t, duration: 650,
+      easing: "ease-in-out"});
+    t += 650;
+  });
+  t += 150;
+  const D = 2400;
   A($("lvline"), [{clipPath: "inset(0 0 100% 0)"}, {clipPath: "inset(0 0 0 0)"}],
     {delay: t, duration: D, easing: "linear"});
   const notches = [...fr.querySelectorAll(".lvnotch")];
   [...fr.querySelectorAll(".lvcard")].forEach((c, i) => {
-    const at = t + (geo.pts[i][1] - geo.top) / geo.len * D, op = getComputedStyle(c).opacity;
-    A(notches[i], [{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {delay: at, duration: 220, easing: "ease-out"});
-    A(c, [{opacity: 0, transform: "translateX(-28px)"}, {opacity: op, transform: "none"}],
-      {delay: at + 180, duration: 520, easing: "cubic-bezier(.2,.7,.2,1)"});
-    A(c.querySelector("input"), [{transform: "scale(1)", boxShadow: "0 0 0 0 rgba(107,63,212,.45)"},
+    // l'encoche se prolonge jusqu'au bouton rond, qui apparaît en pulsant : c'est le signal de la sortie de la
+    // carte (cadre et contenu glissent depuis la gauche, le bouton rond reste au bout de l'encoche)
+    const at = t + (geo.pts[i][1] - geo.top) / geo.len * D, cs = getComputedStyle(c);
+    A(notches[i], [{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {delay: at, duration: 260, easing: "ease-out"});
+    A(c, [{opacity: 0}, {opacity: 0}], {duration: at + 200});
+    A(c.querySelector("input"), [{transform: "scale(0)", boxShadow: "0 0 0 0 rgba(107,63,212,.45)"},
       {transform: "scale(1.35)", boxShadow: "0 0 0 6px rgba(107,63,212,.25)", offset: .45},
-      {transform: "scale(1)", boxShadow: "0 0 0 10px rgba(107,63,212,0)"}], {delay: at + 560, duration: 560,
-      fill: "none"});
+      {transform: "scale(1)", boxShadow: "0 0 0 10px rgba(107,63,212,0)"}], {delay: at + 200, duration: 560});
+    const out = at + 560;
+    A(c, [{borderColor: "transparent", backgroundColor: "transparent"},
+      {borderColor: cs.borderTopColor, backgroundColor: cs.backgroundColor}],
+      {delay: out, duration: 520, easing: "ease-out"});
+    [...c.children].filter(x => x.tagName !== "INPUT").forEach(x => A(x,
+      [{opacity: 0, transform: "translateX(-28px)"}, {opacity: 1, transform: "none"}],
+      {delay: out, duration: 520, easing: "cubic-bezier(.2,.7,.2,1)"}));
   });
   t += D;
   A($("lvarrow"), [{opacity: 0, transform: "translateY(-4px)"}, {opacity: 1, transform: "none"}],
