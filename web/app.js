@@ -493,8 +493,7 @@ async function renderNiveau() {
   const V = {edit: false, pick: null};
   $("view").innerHTML = `<div class="lvpage"><section class="panel lvwin" id="lvwin">
     <div class="lvhead"><h1 id="lvt">Les milestones du cours</h1>
-      <p class="lvsub" id="lvsub" hidden>Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis
-        tout ce qui le précède dans le cours.</p></div>
+      <p class="lvsub" id="lvsub"></p></div>
     <div class="lvfrise" id="lvfrise">
       <fieldset class="lvlist"><legend class="sr">Niveau</legend>${lv.map(x => `<label class="lvcard" data-i="${x.i}">
         <input type="radio" name="lvl" value="${x.i}" disabled>
@@ -515,7 +514,10 @@ async function renderNiveau() {
   const fr = $("lvfrise"), cards = [...fr.querySelectorAll(".lvcard")];
   const paint = () => {
     $("lvt").textContent = V.edit ? "Changer de niveau" : "Les milestones du cours";
-    $("lvsub").hidden = !V.edit;
+    $("lvsub").textContent = V.edit ? "Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis tout "
+      + "ce qui le précède dans le cours." : "Le cours se découpe en grandes étapes, de Débutant à Sabra. Chacune "
+      + "d'elles propose un résumé des compétences supposées acquises une fois atteinte ; le triangle orange indique "
+      + "ton niveau actuel.";
     cards.forEach((c, i) => {
       const x = lv[i], active = V.edit ? x.open : x.reached, radio = c.querySelector("input");
       c.classList.toggle("dim", !active); c.classList.toggle("on", V.edit && V.pick === i);
