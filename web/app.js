@@ -514,10 +514,10 @@ async function renderNiveau() {
   const fr = $("lvfrise"), cards = [...fr.querySelectorAll(".lvcard")];
   const paint = () => {
     $("lvt").textContent = V.edit ? "Changer de niveau" : "Les milestones du cours";
-    $("lvsub").textContent = V.edit ? "Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis tout "
-      + "ce qui le précède dans le cours." : "Le cours se découpe en grandes étapes, de Débutant à Sabra. Chacune "
-      + "d'elles propose un résumé des compétences supposées acquises une fois atteinte ; le triangle orange indique "
-      + "ton niveau actuel.";
+    $("lvsub").innerHTML = V.edit ? "Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis tout "
+      + "ce qui le précède dans le cours." : "Le cours se découpe en grandes étapes, de Débutant à Sabra.<br>Chacune "
+      + "d'elles propose un résumé des compétences supposées acquises une fois atteinte ;<br>le triangle orange "
+      + "indique ton niveau actuel.";
     cards.forEach((c, i) => {
       const x = lv[i], active = V.edit ? x.open : x.reached, radio = c.querySelector("input");
       c.classList.toggle("dim", !active); c.classList.toggle("on", V.edit && V.pick === i);
