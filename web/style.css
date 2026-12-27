@@ -1224,6 +1224,8 @@ html.dark .hgseg { background: #555; }
   border: 1.5px solid var(--violet); background: var(--panel); color: var(--violet); border-radius: 999px;
   font: inherit; cursor: pointer; white-space: nowrap; }
 .lvtoggle svg { width: 18px; height: 18px; }
+.lvtrace { position: absolute; overflow: visible; pointer-events: none; }
+.lvtrace rect { fill: none; stroke: var(--violet); stroke-width: 1.5; }
 .lvvalw { flex: none; overflow: hidden; width: 0; opacity: 0; transition: width .45s ease, opacity .45s ease; }
 .lvbtns.edit .lvvalw { width: 124px; opacity: 1; }
 .lvval { margin-left: 12px; height: 44px; width: 112px; border: 1.5px solid #c9b8f2; background: #c9b8f2; color: #fff;

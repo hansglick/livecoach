@@ -477,7 +477,7 @@ const LOCK_OPEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const LOCK_SHUT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
   stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/>
   <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-async function renderNiveau() {
+async function renderNiveau(intro = true) {
   const st = await api("/state");
   const L = S.course.lessons, li = l => L.indexOf(l), last = st.last_lesson ? li(st.last_lesson) : -1;
   const total = S.course.items.length;
@@ -513,7 +513,10 @@ async function renderNiveau() {
     </div></section></div>`;
   const fr = $("lvfrise"), cards = [...fr.querySelectorAll(".lvcard")];
   const paint = () => {
-    $("lvt").textContent = V.edit ? "Changer de niveau" : "Les milestones du cours";
+    const tt = V.edit ? "Changer de niveau" : "Les milestones du cours";
+    if ($("lvt").getAttribute("aria-label") !== tt) {
+      $("lvt").textContent = tt; $("lvt").setAttribute("aria-label", tt);
+    }
     $("lvsub").innerHTML = V.edit ? "Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis tout "
       + "ce qui le précède dans le cours." : "Le cours se découpe en grandes étapes, de Débutant à Sabra.<br>Chacune "
       + "d'elles propose un résumé des compétences supposées acquises une fois atteinte ;<br>le triangle orange "
@@ -534,12 +537,14 @@ async function renderNiveau() {
     place();
   };
   // positions de la frise, mesurées sur les boutons ronds des cartes
+  let geo = null;
   const place = () => {
     if (!fr.isConnected) return;
     const f = fr.getBoundingClientRect();
     const pts = cards.map(c => { const b = c.querySelector("input").getBoundingClientRect();
       return [b.left + b.width / 2 - f.left, b.top + b.height / 2 - f.top]; });
     const y0 = pts[0][1], end = f.height - 116;
+    geo = {pts, top: y0 - 24, len: end - y0 + 24};
     const y1 = k + 1 < pts.length ? pts[k + 1][1] : end, cur = pts[k][1] + frac * (y1 - pts[k][1]);
     Object.assign($("lvline").style, {top: `${y0 - 24}px`, height: `${end - y0 + 24}px`});
     fr.querySelectorAll(".lvnotch").forEach((n, i) => Object.assign(n.style,
@@ -551,12 +556,66 @@ async function renderNiveau() {
     $("lvcurl").style.top = `${cur - 10}px`;
   };
   paint();
+  if (intro && !matchMedia("(prefers-reduced-motion: reduce)").matches) levelIntro(geo);
   document.fonts?.ready.then(place);
   removeEventListener("resize", S.lvPlace || place); S.lvPlace = place; addEventListener("resize", place);
   $("lvtoggle").onclick = () => { V.edit = !V.edit; V.pick = null; paint(); };
   fr.querySelector(".lvlist").onchange = e => { if (e.target.name === "lvl") { V.pick = +e.target.value; paint(); } };
   $("lvval").onclick = () => { if (V.pick != null) levelConfirm(lv[V.pick]); };
 }
+// animation d'ouverture (choix du user, 2026-12-27, démo comparée) : titre streamé lettre par lettre (chaque lettre
+// a déjà sa place), sous-titre découvert de gauche à droite, frise tracée de haut en bas ; à chaque encoche, la carte
+// sort de l'encoche (glissement depuis la gauche + fondu) et son bouton rond pulse ; flèche, צבר, triangle orange,
+// puis le contour du bouton « Changer de niveau » se dessine avant son cadenas et son texte. Seulement à l'ouverture
+// de la page ; les animations ne laissent rien derrière elles (fill backwards).
+function levelIntro(geo) {
+  const A = (el, kf, o) => el.animate(kf, {fill: "backwards", easing: "ease", ...o});
+  const h = $("lvt"), fr = $("lvfrise");
+  h.innerHTML = [...h.textContent].map(c => `<span aria-hidden="true">${c === " " ? "&nbsp;" : esc(c)}</span>`)
+    .join("");
+  let t = 200;
+  [...h.children].forEach((c, i) => A(c, [{opacity: 0}, {opacity: 0}], {duration: t + i * 35}));
+  t += h.children.length * 35 + 150;
+  A($("lvsub"), [{clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0 0 0)"}],
+    {delay: t, duration: 900, easing: "ease-in-out"});
+  t += 1000;
+  const D = 2000;
+  A($("lvline"), [{clipPath: "inset(0 0 100% 0)"}, {clipPath: "inset(0 0 0 0)"}],
+    {delay: t, duration: D, easing: "linear"});
+  const notches = [...fr.querySelectorAll(".lvnotch")];
+  [...fr.querySelectorAll(".lvcard")].forEach((c, i) => {
+    const at = t + (geo.pts[i][1] - geo.top) / geo.len * D, op = getComputedStyle(c).opacity;
+    A(notches[i], [{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {delay: at, duration: 220, easing: "ease-out"});
+    A(c, [{opacity: 0, transform: "translateX(-28px)"}, {opacity: op, transform: "none"}],
+      {delay: at + 180, duration: 520, easing: "cubic-bezier(.2,.7,.2,1)"});
+    A(c.querySelector("input"), [{transform: "scale(1)", boxShadow: "0 0 0 0 rgba(107,63,212,.45)"},
+      {transform: "scale(1.35)", boxShadow: "0 0 0 6px rgba(107,63,212,.25)", offset: .45},
+      {transform: "scale(1)", boxShadow: "0 0 0 10px rgba(107,63,212,0)"}], {delay: at + 560, duration: 560,
+      fill: "none"});
+  });
+  t += D;
+  A($("lvarrow"), [{opacity: 0, transform: "translateY(-4px)"}, {opacity: 1, transform: "none"}],
+    {delay: t - 60, duration: 200});
+  A($("lvend"), [{opacity: 0}, {opacity: 1}], {delay: t + 120, duration: 400});
+  A($("lvcur"), [{opacity: 0, transform: "translateX(-10px)"}, {opacity: 1, transform: "none"}],
+    {delay: t + 350, duration: 450});
+  A($("lvcurl"), [{opacity: 0}, {opacity: 1}], {delay: t + 450, duration: 450});
+  t += 700;
+  // contour tracé : un tracé SVG par-dessus le bord du bouton, retiré à la fin
+  const b = $("lvtoggle"), w = b.offsetWidth, hh = b.offsetHeight;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "lvtrace");
+  Object.assign(svg.style, {left: `${b.offsetLeft}px`, top: `${b.offsetTop}px`, width: `${w}px`, height: `${hh}px`});
+  svg.innerHTML = `<rect x=".75" y=".75" width="${w - 1.5}" height="${hh - 1.5}" rx="${(hh - 1.5) / 2}"
+    pathLength="1"/>`;
+  $("lvbtns").append(svg);
+  A(b, [{borderColor: "transparent"}, {borderColor: "transparent"}], {duration: t + 900});
+  A(svg, [{opacity: 0}, {opacity: 0}], {duration: t});
+  A(svg.firstChild, [{strokeDasharray: 1, strokeDashoffset: 1}, {strokeDasharray: 1, strokeDashoffset: 0}],
+    {delay: t, duration: 900, easing: "ease-in-out"}).finished.then(() => svg.remove(), () => svg.remove());
+  [...b.children].forEach(c => A(c, [{opacity: 0}, {opacity: 1}], {delay: t + 750, duration: 400}));
+}
+
 // confirmation (fenêtre de l'app, pas de boîte du navigateur) puis changement de niveau
 function levelConfirm(x) {
   const ch = x.i;  // nombre de chapitres acquis
@@ -588,7 +647,7 @@ function levelConfirm(x) {
       $("lvderr").textContent = e.message || "Le changement de niveau a échoué.";
       $("lvdyes").disabled = false; return;
     }
-    close(); renderNiveau();
+    close(); renderNiveau(false);
   };
 }
 
