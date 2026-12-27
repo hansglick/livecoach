@@ -517,10 +517,9 @@ async function renderNiveau(intro = true) {
     if ($("lvt").getAttribute("aria-label") !== tt) {
       $("lvt").textContent = tt; $("lvt").setAttribute("aria-label", tt);
     }
-    $("lvsub").innerHTML = V.edit ? "Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis tout "
-      + "ce qui le précède dans le cours." : "Le cours se découpe en grandes étapes, de Débutant à Sabra.<br>Chacune "
-      + "d'elles propose un résumé des compétences supposées acquises une fois atteinte ;<br>le triangle orange "
-      + "indique ton niveau actuel.";
+    $("lvsub").textContent = V.edit ? "Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis "
+      + "tout ce qui le précède dans le cours." : "";
+    $("lvsub").hidden = !V.edit;
     cards.forEach((c, i) => {
       const x = lv[i], active = V.edit ? x.open : x.reached, radio = c.querySelector("input");
       c.classList.toggle("dim", !active); c.classList.toggle("on", V.edit && V.pick === i);
