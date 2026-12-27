@@ -1099,6 +1099,7 @@ html.dark .hjoin:not(.paused) { background: #ececec; color: #141414; }
    une puce pleine et une puce vide (noir jusqu'à la progression, gris ensuite), nom du jalon en hébreu */
 .hgoal { position: absolute; top: 20px; left: 24px; height: 54px; display: flex; align-items: center; gap: 10px;
   padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; direction: ltr; }
+a.hgoal { color: var(--ink); } a.hgoal:hover { border-color: var(--ink); }
 .hgpct { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hgnm { font-size: 18px; font-weight: 600; line-height: 1; }
 .hgseg { position: relative; width: 60px; height: 2px; margin: 0 6px; background: #d4d4d4; }
@@ -1185,3 +1186,57 @@ html.dark .hgseg { background: #555; }
   font-size: 14px; color: var(--grey); animation: spkpop .3s ease-out both; }
 .pstats svg { width: 20px; height: 20px; color: var(--ink); flex: none; }
 .pstats b { color: var(--ink); font-weight: 600; }
+
+/* ---------- milestones du cours / changer de niveau ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.lvpage { display: flex; justify-content: center; padding: 8px 24px 40px; }
+.lvwin { width: 1000px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 24px; }
+.lvhead { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-height: 52px; }
+.lvhead h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.lvsub { margin: 0; color: var(--grey); font-style: italic; font-size: 14px; }
+.lvfrise { position: relative; padding: 8px 0 140px 180px; }
+.lvlist { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lvcard { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: 1px solid var(--line);
+  background: var(--panel); border-radius: 8px; transition: opacity .3s, background-color .3s; }
+.lvcard input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--violet); flex: none; }
+.lvcard.dim { opacity: .45; background: #f3f3f3; }
+.lvcard.pickable { cursor: pointer; }
+.lvcard.on { border: 2px solid var(--violet); background: var(--violet-bg); padding: 13px 15px; }
+.lvtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lvname { display: flex; align-items: baseline; gap: 10px; }
+.lvname .he { font-size: 22px; font-weight: 600; line-height: 1.25; }
+.lvname i { font-size: 16px; color: var(--grey); }
+.lvcan { font-size: 14px; color: #3d3d3d; margin-top: 4px; }
+.lvpct { flex: 0 0 96px; text-align: right; display: flex; flex-direction: column; }
+.lvpct b { font-size: 18px; font-weight: 600; } .lvpct small { font-size: 12px; color: var(--grey); }
+.lvline { position: absolute; left: 145px; width: 2px; background: var(--ink); }
+.lvnotch { position: absolute; left: 139px; height: 2px; background: var(--ink); z-index: 2; }
+.lvarrow { position: absolute; left: 139px; width: 14px; height: 12px; fill: var(--ink); }
+.lvend { position: absolute; left: 86px; width: 120px; display: flex; justify-content: center; align-items: baseline;
+  gap: 8px; font-size: 14px; white-space: nowrap; }
+.lvend b { font-weight: 700; } .lvend i { color: var(--grey); }
+.lvcur { position: absolute; left: 127px; width: 12px; height: 14px; fill: var(--orange); }
+.lvcurl { position: absolute; left: 0; width: 120px; text-align: right; font-size: 13px; font-weight: 600;
+  color: var(--orange); white-space: nowrap; }
+/* boutons : bloc centré ; « Valider » s'ouvre à droite (largeur, opacité) et pousse « Annuler » vers la gauche */
+.lvbtns { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; }
+.lvtoggle { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px;
+  border: 1.5px solid var(--violet); background: var(--panel); color: var(--violet); border-radius: 999px;
+  font: inherit; cursor: pointer; white-space: nowrap; }
+.lvtoggle svg { width: 18px; height: 18px; }
+.lvvalw { flex: none; overflow: hidden; width: 0; opacity: 0; transition: width .45s ease, opacity .45s ease; }
+.lvbtns.edit .lvvalw { width: 124px; opacity: 1; }
+.lvval { margin-left: 12px; height: 44px; width: 112px; border: 1.5px solid #c9b8f2; background: #c9b8f2; color: #fff;
+  border-radius: 999px; font: inherit; transition: background-color .3s, border-color .3s; }
+.lvval.ready { border-color: var(--violet); background: var(--violet); cursor: pointer; }
+.lvdlgw { position: fixed; inset: 0; z-index: 100; background: rgba(20, 20, 20, .35); display: grid;
+  place-items: center; }
+.lvdlg { width: 540px; max-width: calc(100vw - 32px); background: var(--panel); border-radius: 12px;
+  padding: 28px 32px 26px; display: flex; flex-direction: column; gap: 12px; }
+.lvdlg h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.35; }
+.lvdlg p { margin: 0; } .lvdlg .ptitle { margin: 0; }
+.lvdlg ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #3d3d3d;
+  font-size: 14px; }
+.lvdbtns { display: flex; justify-content: flex-end; gap: 10px; }
+html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdlg ul { color: var(--grey); }
+@media (prefers-reduced-motion: reduce) { .lvvalw, .lvval, .lvcard { transition: none; } }

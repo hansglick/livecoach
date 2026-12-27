@@ -129,6 +129,20 @@ class Days(BaseModel):
     days: float
 
 
+class Level(BaseModel):
+    lesson: str
+
+
+# changer de niveau : repartir du début d'un chapitre (leçons précédentes ouvertes, leurs items acquis)
+@app.post("/api/level")
+def level(a: Level, uid=Depends(user_id), c=Depends(conn)):
+    try:
+        n = prof.set_level(c, uid, a.lesson)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"items": n, "last_lesson": prof.LESSONS[prof.last_lesson(c, uid)]}
+
+
 @app.post("/api/dev/advance")
 def advance(d: Days, uid=Depends(user_id), c=Depends(conn)):
     if not DEV:

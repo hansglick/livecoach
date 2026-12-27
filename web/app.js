@@ -222,7 +222,7 @@ async function route() {
   $("homelink").hidden = !page || page === "menu";
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + page));
   const views = {menu: renderMenu, seance: renderSeance, parcours: renderParcours, ressources: renderRessources,
-    reviser: renderReviser, lectures: renderLectures};
+    reviser: renderReviser, lectures: renderLectures, niveau: renderNiveau};
   (views[page] || renderMenu)();
 }
 
@@ -318,9 +318,10 @@ async function renderMenu() {
   const pct = last ? Math.round(100 * (chLessons.indexOf(last) + 1) / chLessons.length) : 0;
   const paused = !!S.me.active_session;
   $("view").innerHTML = `<div class="home hwin">
-    <div class="hgoal" role="img" aria-label="Progression vers ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %">
+    <a class="hgoal" href="#/niveau" title="Les milestones du cours"
+      aria-label="Progression vers ${esc(CHAPTERS_HE[ch] || "")} : ${pct} %. Ouvrir les milestones du cours">
       <b class="hgpct">${pct} %</b><span class="hgseg"><span style="width:${pct}%"></span></span><span
-        class="hgnm he" lang="he">${CHAPTERS_HE[ch] || ""}</span></div>
+        class="hgnm he" lang="he">${CHAPTERS_HE[ch] || ""}</span></a>
     <div class="hpills">
       <a class="hpill" href="#/parcours" title="Progression" aria-label="Progression">${homeIcon("prog")}</a>
       <a class="hpill" href="#/ressources" title="Ressources" aria-label="Ressources">${smIcon("book")}</a>
@@ -447,6 +448,148 @@ function practiceStep(d) {
   $("prn").textContent = `${o.list.length} phrase${o.list.length > 1 ? "s" : ""}`;
 }
 // pastille « items à réviser » de l'accueil : écran construit comme les items à réviser de la séance
+// ---------- milestones du cours / changer de niveau ----------
+// Ouvert par la pastille de progression de l'accueil. Les cinq niveaux, chacun au début d'un chapitre ; à gauche, la
+// frise : une encoche par niveau jusqu'au bouton rond de sa carte, le triangle orange au niveau actuel, la flèche
+// vers צבר (fin du cours). En consultation, les niveaux pas encore atteints sont grisés ; « Changer de niveau »
+// (cadenas ouvert) les rend sélectionnables (« Annuler » : cadenas fermé), « Valider » ouvre la confirmation.
+// On ne redescend jamais : seuls les niveaux dont la leçon n'est pas encore ouverte se choisissent.
+const LEVELS = [
+  {he: "", fr: "Débutant", lesson: "0.01", can: "Tu sais lire et écrire l’hébreu, mais tu commences tout juste la "
+    + "langue. Le prof part du présent des verbes les plus simples, des mots interrogatifs et des premières "
+    + "prépositions."},
+  {he: "גור", fr: "Faux débutant", lesson: "1.01", can: "Tu conjugues au présent dans les cinq grandes familles de "
+    + "verbes et tu as abordé le passé. Tu sais compter, comparer, dire ton âge et employer les prépositions "
+    + "déclinées courantes (à moi, avec moi…)."},
+  {he: "תלמיד", fr: "Intermédiaire", lesson: "2.01", can: "Tu racontes au passé dans toutes les familles de verbes "
+    + "et tu abordes le futur. Tu dis l’heure, tu exprimes le devoir ou le regret, et tu emploies la plupart des "
+    + "prépositions déclinées (chez moi, entre nous…)."},
+  {he: "בחור", fr: "Confirmé", lesson: "3.01", can: "Tu parles au futur et à l’impératif, y compris aux formes "
+    + "passives. Tu nuances ce que tu dis : obligation, réciprocité, cause, envie, relatives et connecteurs "
+    + "logiques."},
+  {he: "ותיק", fr: "Avancé", lesson: "4.01", can: "Tu maîtrises presque toute la grammaire du cours, jusqu’aux "
+    + "formes verbales rares et au passage de l’actif au passif. Il te reste la fin du parcours pour consolider."},
+];
+const ORDINALS = ["premier", "deuxième", "troisième", "quatrième", "cinquième"];
+const LOCK_OPEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+  stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/>
+  <path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
+const LOCK_SHUT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+  stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/>
+  <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+async function renderNiveau() {
+  const st = await api("/state");
+  const L = S.course.lessons, li = l => L.indexOf(l), last = st.last_lesson ? li(st.last_lesson) : -1;
+  const total = S.course.items.length;
+  const lv = LEVELS.map((x, i) => {
+    const at = li(x.lesson), n = S.course.items.filter(it => li(it.lesson) < at).length;
+    return {...x, i, at, n, pct: Math.round(100 * n / total), reached: at <= last + 1, open: at > last + 1};
+  });
+  // niveau actuel : entre le dernier niveau atteint et le suivant, au prorata des leçons ouvertes (comme la pastille
+  // de l'accueil) ; au-delà d'Avancé, entre Avancé et la fin du cours
+  const k = Math.max(0, lv.filter(x => x.at <= Math.max(last, 0)).length - 1);
+  const nextAt = k + 1 < lv.length ? lv[k + 1].at : L.length;
+  const frac = Math.min(1, Math.max(0, (last - lv[k].at + 1) / (nextAt - lv[k].at)));
+  const V = {edit: false, pick: null};
+  $("view").innerHTML = `<div class="lvpage"><section class="panel lvwin" id="lvwin">
+    <div class="lvhead"><h1 id="lvt">Les milestones du cours</h1>
+      <p class="lvsub" id="lvsub" hidden>Choisis le niveau d'où tu veux repartir. Le prof considérera comme acquis
+        tout ce qui le précède dans le cours.</p></div>
+    <div class="lvfrise" id="lvfrise">
+      <fieldset class="lvlist"><legend class="sr">Niveau</legend>${lv.map(x => `<label class="lvcard" data-i="${x.i}">
+        <input type="radio" name="lvl" value="${x.i}" disabled>
+        <span class="lvtxt"><span class="lvname">${x.he ? `<span class="he" lang="he">${x.he}</span>` : ""}<i>${
+          x.fr}</i></span><span class="lvcan">${x.can}</span></span>
+        <span class="lvpct"><b>${x.pct} %</b><small>des items acquis</small></span></label>`).join("")}</fieldset>
+      <div class="lvline" id="lvline" aria-hidden="true"></div>
+      ${lv.map(x => `<div class="lvnotch" data-n="${x.i}" aria-hidden="true"></div>`).join("")}
+      <svg class="lvarrow" id="lvarrow" viewBox="0 0 14 12" aria-hidden="true"><path d="M0 0 L14 0 L7 12 Z"/></svg>
+      <div class="lvend" id="lvend"><b class="he" lang="he">צבר</b><i>Sabra</i></div>
+      <svg class="lvcur" id="lvcur" viewBox="0 0 12 14" role="img" aria-label="Ton niveau actuel">
+        <path d="M0 0 L12 7 L0 14 Z"/></svg>
+      <span class="lvcurl" id="lvcurl">Ton niveau actuel</span>
+      <div class="lvbtns" id="lvbtns"><button class="lvtoggle" id="lvtoggle" type="button">${LOCK_OPEN}
+        <span>Changer de niveau</span></button><div class="lvvalw" id="lvvalw" aria-hidden="true"><button
+        class="lvval" id="lvval" type="button" disabled tabindex="-1">Valider</button></div></div>
+    </div></section></div>`;
+  const fr = $("lvfrise"), cards = [...fr.querySelectorAll(".lvcard")];
+  const paint = () => {
+    $("lvt").textContent = V.edit ? "Changer de niveau" : "Les milestones du cours";
+    $("lvsub").hidden = !V.edit;
+    cards.forEach((c, i) => {
+      const x = lv[i], active = V.edit ? x.open : x.reached, radio = c.querySelector("input");
+      c.classList.toggle("dim", !active); c.classList.toggle("on", V.edit && V.pick === i);
+      c.classList.toggle("pickable", V.edit && x.open);
+      radio.disabled = !(V.edit && x.open); radio.checked = V.edit && V.pick === i;
+    });
+    $("lvtoggle").innerHTML = V.edit ? `${LOCK_SHUT}<span>Annuler</span>`
+      : `${LOCK_OPEN}<span>Changer de niveau</span>`;
+    $("lvbtns").classList.toggle("edit", V.edit);
+    $("lvvalw").setAttribute("aria-hidden", !V.edit);
+    const val = $("lvval");
+    val.disabled = !V.edit || V.pick == null; val.tabIndex = V.edit ? 0 : -1;
+    val.classList.toggle("ready", V.pick != null);
+    place();
+  };
+  // positions de la frise, mesurées sur les boutons ronds des cartes
+  const place = () => {
+    if (!fr.isConnected) return;
+    const f = fr.getBoundingClientRect();
+    const pts = cards.map(c => { const b = c.querySelector("input").getBoundingClientRect();
+      return [b.left + b.width / 2 - f.left, b.top + b.height / 2 - f.top]; });
+    const y0 = pts[0][1], end = f.height - 116;
+    const y1 = k + 1 < pts.length ? pts[k + 1][1] : end, cur = pts[k][1] + frac * (y1 - pts[k][1]);
+    Object.assign($("lvline").style, {top: `${y0 - 24}px`, height: `${end - y0 + 24}px`});
+    fr.querySelectorAll(".lvnotch").forEach((n, i) => Object.assign(n.style,
+      {top: `${pts[i][1] - 1}px`, width: `${pts[i][0] - 139}px`}));
+    $("lvarrow").style.top = `${end - 2}px`;
+    $("lvend").style.top = `${end + 14}px`;
+    $("lvbtns").style.top = `${end + 56}px`;
+    $("lvcur").style.top = `${cur - 7}px`;
+    $("lvcurl").style.top = `${cur - 10}px`;
+  };
+  paint();
+  document.fonts?.ready.then(place);
+  removeEventListener("resize", S.lvPlace || place); S.lvPlace = place; addEventListener("resize", place);
+  $("lvtoggle").onclick = () => { V.edit = !V.edit; V.pick = null; paint(); };
+  fr.querySelector(".lvlist").onchange = e => { if (e.target.name === "lvl") { V.pick = +e.target.value; paint(); } };
+  $("lvval").onclick = () => { if (V.pick != null) levelConfirm(lv[V.pick]); };
+}
+// confirmation (fenêtre de l'app, pas de boîte du navigateur) puis changement de niveau
+function levelConfirm(x) {
+  const ch = x.i;  // nombre de chapitres acquis
+  const chaps = ch === 1 ? "du premier chapitre" : `des ${["", "", "deux", "trois", "quatre"][ch]} premiers chapitres`;
+  const box = document.createElement("div");
+  box.className = "lvdlgw";
+  box.innerHTML = `<div class="lvdlg" role="dialog" aria-modal="true" aria-labelledby="lvdt">
+    <p class="ptitle">Changer de niveau</p>
+    <h2 id="lvdt">Repartir du niveau ${x.he ? `<span class="he" lang="he">${x.he}</span> · ` : ""}${x.fr} ?</h2>
+    <p>Le prof partira du principe que tu connais <b>${x.pct} % des items du cours</b> (${x.n} sur
+      ${S.course.items.length}) : tous ceux ${chaps}.</p>
+    <ul><li>Les leçons ${chaps} s'ouvrent, avec leur vocabulaire et leurs textes : tu reprends à la première leçon du ${
+      ORDINALS[ch]} chapitre.</li>
+      <li>Ces items comptent comme maîtrisés, puis s'oublient avec le temps : le prof te les fera revoir en piqûre de
+        rappel.</li>
+      <li>On ne peut pas revenir à un niveau inférieur.</li></ul>
+    <p class="err" id="lvderr"></p>
+    <div class="lvdbtns"><button class="btn ghost" id="lvdno" type="button">Annuler</button>
+      <button class="btn violet" id="lvdyes" type="button">Confirmer</button></div></div>`;
+  document.body.append(box);
+  const close = () => box.remove();
+  $("lvdno").onclick = close;
+  box.onclick = e => { if (e.target === box) close(); };
+  box.onkeydown = e => { if (e.key === "Escape") close(); };
+  $("lvdyes").focus();
+  $("lvdyes").onclick = async () => {
+    $("lvdyes").disabled = true;
+    try { await api("/level", {lesson: x.lesson}); } catch (e) {
+      $("lvderr").textContent = e.message || "Le changement de niveau a échoué.";
+      $("lvdyes").disabled = false; return;
+    }
+    close(); renderNiveau();
+  };
+}
+
 async function renderReviser() {
   const st = await api("/state");
   PR = null;
