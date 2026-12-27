@@ -140,7 +140,8 @@ def level(a: Level, uid=Depends(user_id), c=Depends(conn)):
         n = prof.set_level(c, uid, a.lesson)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return {"items": n, "last_lesson": prof.LESSONS[prof.last_lesson(c, uid)]}
+    ll = prof.last_lesson(c, uid)
+    return {"items": n, "last_lesson": prof.LESSONS[ll] if ll >= 0 else None}
 
 
 @app.post("/api/dev/advance")

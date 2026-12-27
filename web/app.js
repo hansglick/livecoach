@@ -453,7 +453,7 @@ function practiceStep(d) {
 // frise : une encoche par niveau jusqu'au bouton rond de sa carte, le triangle orange au niveau actuel, la flèche
 // vers צבר (fin du cours). En consultation, les niveaux pas encore atteints sont grisés ; « Changer de niveau »
 // (cadenas ouvert) les rend sélectionnables (« Annuler » : cadenas fermé), « Valider » ouvre la confirmation.
-// On ne redescend jamais : seuls les niveaux dont la leçon n'est pas encore ouverte se choisissent.
+// On peut monter ou descendre : tous les niveaux se choisissent, sauf celui d'où l'élève repartirait déjà.
 const LEVELS = [
   {he: "", fr: "Débutant", lesson: "0.01", can: "Tu sais lire et écrire l’hébreu, mais tu commences tout juste la "
     + "langue. Le prof part du présent des verbes les plus simples, des mots interrogatifs et des premières "
@@ -483,7 +483,8 @@ async function renderNiveau(intro = true) {
   const total = S.course.items.length;
   const lv = LEVELS.map((x, i) => {
     const at = li(x.lesson), n = S.course.items.filter(it => li(it.lesson) < at).length;
-    return {...x, i, at, n, pct: Math.round(100 * n / total), reached: at <= last + 1, open: at > last + 1};
+    return {...x, i, at, n, pct: Math.round(100 * n / total), reached: at <= last + 1, open: at !== last + 1,
+      down: at <= last};
   });
   // niveau actuel : entre le dernier niveau atteint et le suivant, au prorata des leçons ouvertes (comme la pastille
   // de l'accueil) ; au-delà d'Avancé, entre Avancé et la fin du cours
@@ -560,7 +561,11 @@ async function renderNiveau(intro = true) {
   removeEventListener("resize", S.lvPlace || place); S.lvPlace = place; addEventListener("resize", place);
   $("lvtoggle").onclick = () => { V.edit = !V.edit; V.pick = null; paint(); };
   fr.querySelector(".lvlist").onchange = e => { if (e.target.name === "lvl") { V.pick = +e.target.value; paint(); } };
-  $("lvval").onclick = () => { if (V.pick != null) levelConfirm(lv[V.pick]); };
+  $("lvval").onclick = () => {
+    if (V.pick == null) return;
+    const x = lv[V.pick], lost = st.items.filter(it => li(S.course.itemById[it.id]?.lesson) >= x.at).length;
+    levelConfirm(x, lost);
+  };
 }
 // animation d'ouverture (choix du user, 2026-12-28, démo comparée) : frise tracée de haut en bas ; à chaque encoche,
 // la carte sort de l'encoche (glissement depuis la gauche + fondu) ; puis le bloc titre + sous-titre monte en
@@ -609,21 +614,33 @@ function levelIntro(geo) {
 }
 
 // confirmation (fenêtre de l'app, pas de boîte du navigateur) puis changement de niveau
-function levelConfirm(x) {
+function levelConfirm(x, lost) {
   const ch = x.i;  // nombre de chapitres acquis
   const chaps = ch === 1 ? "du premier chapitre" : `des ${["", "", "deux", "trois", "quatre"][ch]} premiers chapitres`;
+  const known = ch ? `<p>Le prof partira du principe que tu connais <b>${x.pct} % des items du cours</b> (${x.n} sur
+      ${S.course.items.length}) : tous ceux ${chaps}.</p>` : "<p>Le prof reprendra le cours depuis le début.</p>";
+  const bullets = x.down ? [
+    ch ? `Tu reprends à la première leçon du ${ORDINALS[ch]} chapitre ; les leçons suivantes se rouvriront au fil
+      des séances.` : "Tu reprends à la toute première leçon ; les suivantes se rouvriront au fil des séances.",
+    `${lost ? `<b>${lost} item${lost > 1 ? "s" : ""}</b> de ces leçons repart${lost > 1 ? "ent" : ""} de zéro : ta
+      progression sur ${lost > 1 ? "eux" : "lui"} est effacée.` : "Aucun item déjà travaillé n'est effacé."}`,
+    ...(ch ? [`Les items ${chaps} comptent comme maîtrisés, puis s'oublient avec le temps : le prof te les fera
+      revoir en piqûre de rappel.`] : []),
+    "Tu pourras de nouveau changer de niveau plus tard.",
+  ] : [
+    `Les leçons ${chaps} s'ouvrent, avec leur vocabulaire et leurs textes : tu reprends à la première leçon du ${
+      ORDINALS[ch]} chapitre.`,
+    "Ces items comptent comme maîtrisés, puis s'oublient avec le temps : le prof te les fera revoir en piqûre de "
+      + "rappel.",
+    "Tu pourras de nouveau changer de niveau plus tard.",
+  ];
   const box = document.createElement("div");
   box.className = "lvdlgw";
   box.innerHTML = `<div class="lvdlg" role="dialog" aria-modal="true" aria-labelledby="lvdt">
     <p class="ptitle">Changer de niveau</p>
     <h2 id="lvdt">Repartir du niveau ${x.he ? `<span class="he" lang="he">${x.he}</span> · ` : ""}${x.fr} ?</h2>
-    <p>Le prof partira du principe que tu connais <b>${x.pct} % des items du cours</b> (${x.n} sur
-      ${S.course.items.length}) : tous ceux ${chaps}.</p>
-    <ul><li>Les leçons ${chaps} s'ouvrent, avec leur vocabulaire et leurs textes : tu reprends à la première leçon du ${
-      ORDINALS[ch]} chapitre.</li>
-      <li>Ces items comptent comme maîtrisés, puis s'oublient avec le temps : le prof te les fera revoir en piqûre de
-        rappel.</li>
-      <li>On ne peut pas revenir à un niveau inférieur.</li></ul>
+    ${known}
+    <ul>${bullets.map(b => `<li>${b}</li>`).join("")}</ul>
     <p class="err" id="lvderr"></p>
     <div class="lvdbtns"><button class="btn ghost" id="lvdno" type="button">Annuler</button>
       <button class="btn violet" id="lvdyes" type="button">Confirmer</button></div></div>`;

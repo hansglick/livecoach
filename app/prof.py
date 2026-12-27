@@ -156,24 +156,33 @@ def open_lesson(conn, uid, li, t, sid):
 
 
 # ---------- niveau ----------
-# Changer de niveau (choix du user, 2026-12-27) : l'élève chevronné repart du début d'un chapitre. Les leçons qui
-# précèdent s'ouvrent ; leurs items (leçon d'introduction antérieure) passent à R = 99 %, comptés comme déjà maîtrisés,
-# avec une stabilité tirée entre LEVEL_S jours pour qu'ils ne reviennent pas tous en même temps. Ils s'oublient
-# ensuite comme les autres (veille, puis piqûre de rappel). On ne redescend jamais.
-LEVELS = ("1.01", "2.01", "3.01", "4.01")  # Faux débutant, Intermédiaire, Confirmé, Avancé
+# Changer de niveau (choix du user, 2026-12-27/28) : l'élève repart du début d'un chapitre, en montant ou en
+# descendant. Les leçons qui précèdent sont ouvertes ; leurs items (leçon d'introduction antérieure) passent à
+# R = 99 %, comptés comme déjà maîtrisés, avec une stabilité tirée entre LEVEL_S jours pour qu'ils ne reviennent pas
+# tous en même temps ; ils s'oublient ensuite comme les autres (veille, puis piqûre de rappel). En descendant, les
+# leçons à partir du niveau choisi se referment et leurs items repartent de zéro (état effacé) : ils reviendront
+# avec leurs leçons, au fil des séances.
+LEVELS = ("0.01", "1.01", "2.01", "3.01", "4.01")  # Débutant, Faux débutant, Intermédiaire, Confirmé, Avancé
 LEVEL_M = 0.99
 LEVEL_S = (20.0, 60.0)
 
 
 def set_level(conn, uid, lesson, rng=random):
-    """Ouvre les leçons avant lesson et marque leurs items comme acquis. Renvoie le nombre d'items marqués."""
+    """Repart de lesson : leçons précédentes ouvertes et leurs items acquis ; en descendant, leçons suivantes
+    refermées et leurs items effacés. Renvoie le nombre d'items marqués comme acquis."""
     if lesson not in LEVELS:
         raise ValueError("niveau inconnu")
     target, ll = LI[lesson], last_lesson(conn, uid)
-    if target <= ll + 1:
-        raise ValueError("niveau déjà atteint")
+    if target == ll + 1:
+        raise ValueError("c'est déjà ton niveau")
     t = now(conn, uid)
     known = [it for li in range(target) for it in NEW_ITEMS[li]]
+    dropped = set()
+    if target <= ll:
+        dropped = {it for li in range(target, len(LESSONS)) for it in NEW_ITEMS[li]}
+        conn.executemany("DELETE FROM item_state WHERE user_id = ? AND item_id = ?", [(uid, it) for it in dropped])
+        conn.execute("DELETE FROM user_lessons WHERE user_id = ? AND lesson_idx >= ?", (uid, target))
+        conn.execute("UPDATE users SET last_lesson = ? WHERE id = ?", (target - 1, uid))
     for li in range(ll + 1, target):
         open_lesson(conn, uid, li, t, None)
     for it in known:
@@ -181,17 +190,27 @@ def set_level(conn, uid, lesson, rng=random):
                      "VALUES (?, ?, ?, ?, ?, ?, 1, 1) ON CONFLICT (user_id, item_id) DO UPDATE SET m = excluded.m, "
                      "s = excluded.s, last_at = excluded.last_at, n_eval = MAX(n_eval, 1), mastered = 1",
                      (uid, it, LEVEL_M, rng.uniform(*LEVEL_S), t, t))
-    # séance en cours : les fiches de ces items ne sont plus à présenter
+    # séance en cours : les fiches des items acquis ne sont plus à présenter ; les items effacés quittent le programme
+    # et leur exercice en attente est abandonné
     done = set(known)
-    for r in conn.execute("SELECT id FROM sessions WHERE user_id = ? AND status != 'done'", (uid,)).fetchall():
+    for r in conn.execute("SELECT id, pool, stopped FROM sessions WHERE user_id = ? AND status != 'done'",
+                          (uid,)).fetchall():
+        if dropped:
+            pool = {k: v for k, v in json.loads(r["pool"] or "{}").items() if k not in dropped}
+            stopped = [k for k in json.loads(r["stopped"] or "[]") if k not in dropped]
+            conn.execute("UPDATE sessions SET pool = ?, stopped = ? WHERE id = ?", (dumps(pool), dumps(stopped), r[0]))
+            conn.executemany("UPDATE exercises SET answered_at = ? WHERE session_id = ? AND item_id = ? "
+                             "AND result IS NULL AND answered_at IS NULL", [(t, r[0], it) for it in dropped])
         intro = get_intro(conn, r[0])
         q = intro.get("queue") or []
-        keep = [g for g in q if not set(g["items"]) <= done]
+        keep = [g for g in q if not set(g["items"]) <= done and not set(g["items"]) & dropped]
         if len(keep) != len(q):
             if q and keep[:1] != q[:1]:
                 intro["step"], intro["eid"] = 0, None
             intro["queue"] = keep
             put_intro(conn, r[0], intro)
+        if dropped:
+            maybe_fill(conn, uid, r[0])  # places libérées : le prof complète la séance (nouvelles leçons comprises)
     return len(known)
 
 
