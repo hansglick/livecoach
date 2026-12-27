@@ -40,6 +40,9 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE TABLE IF NOT EXISTS readings (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, session_id INTEGER NOT NULL, lesson TEXT NOT NULL,
   item_id TEXT NOT NULL, created_at REAL NOT NULL, done_at REAL);
+CREATE TABLE IF NOT EXISTS level_saves (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, at REAL NOT NULL, last_lesson INTEGER NOT NULL,
+  lessons TEXT NOT NULL, items TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_eval_user ON evaluations(user_id, item_id, at);
 CREATE INDEX IF NOT EXISTS idx_ex_session ON exercises(session_id);
 """

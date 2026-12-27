@@ -511,6 +511,9 @@ async function renderNiveau(intro = true) {
       <div class="lvbtns" id="lvbtns"><button class="lvtoggle" id="lvtoggle" type="button">${LOCK_OPEN}
         <span>Changer de niveau</span></button><div class="lvvalw" id="lvvalw" aria-hidden="true"><button
         class="lvval" id="lvval" type="button" disabled tabindex="-1">Valider</button></div></div>
+      <div class="lvsaves" id="lvsaves" hidden><div class="lvslist" id="lvslist" hidden></div>
+        <button class="lvsbtn" id="lvsbtn" type="button" aria-expanded="false" aria-controls="lvslist">${FLOPPY}
+        <span>Mes sauvegardes</span></button></div>
     </div></section></div>`;
   const fr = $("lvfrise"), cards = [...fr.querySelectorAll(".lvcard")];
   const paint = () => {
@@ -530,6 +533,8 @@ async function renderNiveau(intro = true) {
     $("lvtoggle").innerHTML = V.edit ? `${LOCK_SHUT}<span>Annuler</span>`
       : `${LOCK_OPEN}<span>Changer de niveau</span>`;
     $("lvbtns").classList.toggle("edit", V.edit);
+    $("lvsaves").hidden = !V.edit;
+    if (!V.edit) { $("lvslist").hidden = true; $("lvsbtn").setAttribute("aria-expanded", "false"); }
     $("lvvalw").setAttribute("aria-hidden", !V.edit);
     const val = $("lvval");
     val.disabled = !V.edit || V.pick == null; val.tabIndex = V.edit ? 0 : -1;
@@ -551,7 +556,7 @@ async function renderNiveau(intro = true) {
       {top: `${pts[i][1] - 1}px`, width: `${pts[i][0] - 139}px`}));
     $("lvarrow").style.top = `${end - 2}px`;
     $("lvend").style.top = `${end + 14}px`;
-    $("lvbtns").style.top = `${end + 56}px`;
+    $("lvbtns").style.top = $("lvsaves").style.top = `${end + 56}px`;
     $("lvcur").style.top = `${cur - 7}px`;
     $("lvcurl").style.top = `${cur - 10}px`;
   };
@@ -561,6 +566,21 @@ async function renderNiveau(intro = true) {
   removeEventListener("resize", S.lvPlace || place); S.lvPlace = place; addEventListener("resize", place);
   $("lvtoggle").onclick = () => { V.edit = !V.edit; V.pick = null; paint(); };
   fr.querySelector(".lvlist").onchange = e => { if (e.target.name === "lvl") { V.pick = +e.target.value; paint(); } };
+  // sauvegardes : chargées à l'ouverture de la liste, une par ligne (date, part du cours ouverte)
+  $("lvsbtn").onclick = async () => {
+    const box = $("lvslist"), open = box.hidden;
+    $("lvsbtn").setAttribute("aria-expanded", String(open));
+    if (!open) { box.hidden = true; return; }
+    box.innerHTML = `<p class="lvsnone">Chargement…</p>`; box.hidden = false;
+    const sv = await api("/level/saves").catch(() => null);
+    box.innerHTML = !sv ? `<p class="lvsnone">Les sauvegardes n'ont pas pu être chargées.</p>`
+      : !sv.length ? `<p class="lvsnone">Aucune sauvegarde pour l'instant : une sauvegarde est faite avant chaque
+        changement de niveau.</p>`
+      : `<ul>${sv.map(x => `<li><button type="button" data-id="${x.id}"><span>${esc(saveDate(x.at))}</span>
+        <b>${x.pct} % du cours</b></button></li>`).join("")}</ul>`;
+    box.onclick = e => { const b = e.target.closest("[data-id]");
+      if (b) restoreConfirm(sv.find(x => x.id === +b.dataset.id)); };
+  };
   $("lvval").onclick = () => {
     if (V.pick == null) return;
     const x = lv[V.pick], lost = st.items.filter(it => li(S.course.itemById[it.id]?.lesson) >= x.at).length;
@@ -613,6 +633,43 @@ function levelIntro(geo) {
   [...b.children].forEach(c => A(c, [{opacity: 0}, {opacity: 1}], {delay: t + 750, duration: 400}));
 }
 
+const FLOPPY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+  stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+  <path d="M7 3v5h8V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>`;
+const saveDate = at => new Date(at * 1000).toLocaleString("fr-FR", {day: "numeric", month: "long", year: "numeric",
+  hour: "2-digit", minute: "2-digit"});
+// fenêtre de l'app commune aux deux confirmations (changement de niveau, retour à une sauvegarde)
+function lvDialog(title, body, run) {
+  const box = document.createElement("div");
+  box.className = "lvdlgw";
+  box.innerHTML = `<div class="lvdlg" role="dialog" aria-modal="true" aria-labelledby="lvdt">
+    <p class="ptitle">Changer de niveau</p><h2 id="lvdt">${title}</h2>${body}
+    <p class="err" id="lvderr"></p>
+    <div class="lvdbtns"><button class="btn ghost" id="lvdno" type="button">Annuler</button>
+      <button class="btn violet" id="lvdyes" type="button">Confirmer</button></div></div>`;
+  document.body.append(box);
+  const close = () => box.remove();
+  $("lvdno").onclick = close;
+  box.onclick = e => { if (e.target === box) close(); };
+  box.onkeydown = e => { if (e.key === "Escape") close(); };
+  $("lvdyes").focus();
+  $("lvdyes").onclick = async () => {
+    $("lvdyes").disabled = true;
+    try { await run(); } catch (e) {
+      $("lvderr").textContent = e.message || "L'opération a échoué.";
+      $("lvdyes").disabled = false; return;
+    }
+    close(); renderNiveau(false);
+  };
+}
+function restoreConfirm(x) {
+  lvDialog(`Revenir à l'état du ${esc(saveDate(x.at))} ?`, `<p>Tes items et tes leçons ouvertes reprennent
+    exactement l'état qu'ils avaient à cette date (<b>${x.pct} % du cours</b>, ${x.items} items).</p>
+    <ul><li>Ton état actuel est sauvegardé avant : tu pourras y revenir.</li>
+      <li>Si une séance est ouverte, le prof l'ajuste aussitôt (il peut ouvrir les leçons suivantes).</li></ul>`,
+    () => api("/level/restore", {id: x.id}));
+}
+
 // confirmation (fenêtre de l'app, pas de boîte du navigateur) puis changement de niveau
 function levelConfirm(x, lost) {
   const ch = x.i;  // nombre de chapitres acquis
@@ -634,30 +691,8 @@ function levelConfirm(x, lost) {
       + "rappel.",
     "Tu pourras de nouveau changer de niveau plus tard.",
   ];
-  const box = document.createElement("div");
-  box.className = "lvdlgw";
-  box.innerHTML = `<div class="lvdlg" role="dialog" aria-modal="true" aria-labelledby="lvdt">
-    <p class="ptitle">Changer de niveau</p>
-    <h2 id="lvdt">Repartir du niveau ${x.he ? `<span class="he" lang="he">${x.he}</span> · ` : ""}${x.fr} ?</h2>
-    ${known}
-    <ul>${bullets.map(b => `<li>${b}</li>`).join("")}</ul>
-    <p class="err" id="lvderr"></p>
-    <div class="lvdbtns"><button class="btn ghost" id="lvdno" type="button">Annuler</button>
-      <button class="btn violet" id="lvdyes" type="button">Confirmer</button></div></div>`;
-  document.body.append(box);
-  const close = () => box.remove();
-  $("lvdno").onclick = close;
-  box.onclick = e => { if (e.target === box) close(); };
-  box.onkeydown = e => { if (e.key === "Escape") close(); };
-  $("lvdyes").focus();
-  $("lvdyes").onclick = async () => {
-    $("lvdyes").disabled = true;
-    try { await api("/level", {lesson: x.lesson}); } catch (e) {
-      $("lvderr").textContent = e.message || "Le changement de niveau a échoué.";
-      $("lvdyes").disabled = false; return;
-    }
-    close(); renderNiveau(false);
-  };
+  lvDialog(`Repartir du niveau ${x.he ? `<span class="he" lang="he">${x.he}</span> · ` : ""}${x.fr} ?`,
+    `${known}<ul>${bullets.map(b => `<li>${b}</li>`).join("")}</ul>`, () => api("/level", {lesson: x.lesson}));
 }
 
 async function renderReviser() {

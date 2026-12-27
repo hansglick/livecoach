@@ -176,6 +176,7 @@ def set_level(conn, uid, lesson, rng=random):
     if target == ll + 1:
         raise ValueError("c'est déjà ton niveau")
     t = now(conn, uid)
+    save_state(conn, uid, t)
     known = [it for li in range(target) for it in NEW_ITEMS[li]]
     dropped = set()
     if target <= ll:
@@ -190,9 +191,14 @@ def set_level(conn, uid, lesson, rng=random):
                      "VALUES (?, ?, ?, ?, ?, ?, 1, 1) ON CONFLICT (user_id, item_id) DO UPDATE SET m = excluded.m, "
                      "s = excluded.s, last_at = excluded.last_at, n_eval = MAX(n_eval, 1), mastered = 1",
                      (uid, it, LEVEL_M, rng.uniform(*LEVEL_S), t, t))
-    # séance en cours : les fiches des items acquis ne sont plus à présenter ; les items effacés quittent le programme
-    # et leur exercice en attente est abandonné
-    done = set(known)
+    sync_sessions(conn, uid, set(known), dropped, t)
+    return len(known)
+
+
+def sync_sessions(conn, uid, done, dropped, t):
+    """Après un changement de niveau ou un retour à un état sauvegardé, pour les séances ouvertes : les fiches des
+    items acquis (done) ne sont plus à présenter, les items effacés (dropped) quittent le programme et leur exercice
+    en attente est abandonné ; le prof complète aussitôt les places libérées."""
     for r in conn.execute("SELECT id, pool, stopped FROM sessions WHERE user_id = ? AND status != 'done'",
                           (uid,)).fetchall():
         if dropped:
@@ -211,7 +217,51 @@ def set_level(conn, uid, lesson, rng=random):
             put_intro(conn, r[0], intro)
         if dropped:
             maybe_fill(conn, uid, r[0])  # places libérées : le prof complète la séance (nouvelles leçons comprises)
-    return len(known)
+
+
+# Sauvegardes (choix du user, 2026-12-28) : avant chaque changement de niveau ou retour en arrière, l'état complet de
+# l'élève est gardé (items : M, S, dernière évaluation… ; leçons ouvertes ; dernière leçon), pour pouvoir y revenir.
+SAVES_MAX = 30
+
+
+def save_state(conn, uid, t):
+    items = [dict(r) for r in conn.execute("SELECT item_id, m, s, last_at, added_at, n_eval, mastered FROM item_state "
+                                           "WHERE user_id = ?", (uid,))]
+    lessons = [list(r) for r in conn.execute("SELECT lesson_idx, added_at, session_id FROM user_lessons "
+                                             "WHERE user_id = ?", (uid,))]
+    conn.execute("INSERT INTO level_saves (user_id, at, last_lesson, lessons, items) VALUES (?, ?, ?, ?, ?)",
+                 (uid, t, last_lesson(conn, uid), dumps(lessons), dumps(items)))
+    conn.execute("DELETE FROM level_saves WHERE user_id = ? AND id NOT IN (SELECT id FROM level_saves "
+                 "WHERE user_id = ? ORDER BY id DESC LIMIT ?)", (uid, uid, SAVES_MAX))
+
+
+def list_saves(conn, uid):
+    """Sauvegardes, la plus récente d'abord : date, dernière leçon ouverte, part des items du cours ouverts."""
+    out = []
+    for r in conn.execute("SELECT * FROM level_saves WHERE user_id = ? ORDER BY id DESC", (uid,)):
+        n = len(json.loads(r["items"]))
+        out.append({"id": r["id"], "at": r["at"], "last_lesson": LESSONS[r["last_lesson"]] if r["last_lesson"] >= 0
+                    else None, "items": n, "pct": round(100 * n / len(ITEMS))})
+    return out
+
+
+def restore_state(conn, uid, save_id):
+    r = conn.execute("SELECT * FROM level_saves WHERE id = ? AND user_id = ?", (save_id, uid)).fetchone()
+    if not r:
+        raise ValueError("sauvegarde introuvable")
+    t = now(conn, uid)
+    save_state(conn, uid, t)  # l'état quitté reste lui aussi récupérable
+    items, lessons = json.loads(r["items"]), json.loads(r["lessons"])
+    before = {x[0] for x in conn.execute("SELECT item_id FROM item_state WHERE user_id = ?", (uid,))}
+    conn.execute("DELETE FROM item_state WHERE user_id = ?", (uid,))
+    conn.executemany("INSERT INTO item_state (user_id, item_id, m, s, last_at, added_at, n_eval, mastered) "
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [(uid, x["item_id"], x["m"], x["s"], x["last_at"],
+                                                          x["added_at"], x["n_eval"], x["mastered"]) for x in items])
+    conn.execute("DELETE FROM user_lessons WHERE user_id = ?", (uid,))
+    conn.executemany("INSERT INTO user_lessons VALUES (?, ?, ?, ?)", [(uid, *x) for x in lessons])
+    conn.execute("UPDATE users SET last_lesson = ? WHERE id = ?", (r["last_lesson"], uid))
+    done = {x["item_id"] for x in items if x["mastered"] or x["n_eval"]}
+    sync_sessions(conn, uid, done, before - {x["item_id"] for x in items}, t)
 
 
 def fill(conn, uid, sid, intro, t, announce, lessons=True):

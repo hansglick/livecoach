@@ -144,6 +144,26 @@ def level(a: Level, uid=Depends(user_id), c=Depends(conn)):
     return {"items": n, "last_lesson": prof.LESSONS[ll] if ll >= 0 else None}
 
 
+class Restore(BaseModel):
+    id: int
+
+
+# sauvegardes de l'état de l'élève, prises avant chaque changement de niveau ; retour à l'une d'elles
+@app.get("/api/level/saves")
+def level_saves(uid=Depends(user_id), c=Depends(conn)):
+    return prof.list_saves(c, uid)
+
+
+@app.post("/api/level/restore")
+def level_restore(a: Restore, uid=Depends(user_id), c=Depends(conn)):
+    try:
+        prof.restore_state(c, uid, a.id)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    ll = prof.last_lesson(c, uid)
+    return {"last_lesson": prof.LESSONS[ll] if ll >= 0 else None}
+
+
 @app.post("/api/dev/advance")
 def advance(d: Days, uid=Depends(user_id), c=Depends(conn)):
     if not DEV:
