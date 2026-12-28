@@ -1328,7 +1328,4 @@ html:has(.smenu.open) .stoc { transform: translateX(112px); }
 #stlist button.on i { background: var(--violet); border-color: var(--violet); }
 #stlist li.new { animation: stin .35s ease-out; }
 @keyframes stin { from { opacity: 0; transform: translateX(-8px); } }
-/* sommaire déplié : les encadrés rétrécissent (centrés) pour ne pas passer sous lui */
-html.has-toc #view .col > :is(.panel, .fichewrap, .verdict), html.has-toc #view .homefiche > .fichewrap {
-  max-width: calc(100% - 510px); margin-left: auto; margin-right: auto; }
 @media (prefers-reduced-motion: reduce) { .stoc, .stbody, #stlist li.new { transition: none; animation: none; } }

@@ -230,8 +230,8 @@ async function route() {
 // en séance, à gauche des encadrés : une frise (trait violet pâle, une pastille par encadré, dans l'ordre de la page),
 // fixe pendant le défilement ; « Sommaire » à la hauteur du petit titre du premier encadré. Il suit les encadrés
 // affichés (une fiche fermée disparaît du sommaire), la pastille de l'encadré en haut de l'écran est violette, un clic
-// place l'encadré en haut de l'écran ; repliable (seul « Sommaire » reste). Déplié, les encadrés rétrécissent pour
-// lui laisser la place.
+// place l'encadré en haut de l'écran ; repliable (seul « Sommaire » reste). Les encadrés gardent leur largeur : à la
+// grande taille de texte, le sommaire déplié peut les chevaucher.
 let TOC_SIG = "", TOC_RAF = 0;
 const TOC_FOLD = () => !!localStorage.getItem("prof-toc-fold");
 function tocEl() {
@@ -274,13 +274,11 @@ function tocEntries() {
 function tocSync(force = false) {
   const t = tocEl(), es = S.onSeance ? tocEntries() : [];
   const fold = TOC_FOLD();
-  document.documentElement.classList.toggle("has-toc", es.length > 0 && !fold);
   t.hidden = !es.length;
   t.classList.toggle("folded", fold);
   $("sthead").setAttribute("aria-expanded", !fold);
   if (!es.length) { TOC_SIG = ""; return; }
-  // « Sommaire » à la hauteur du petit titre du premier encadré (page en haut) ; replié (les encadrés reprennent toute
-  // la largeur), sur la ligne de « ← Accueil »
+  // « Sommaire » à la hauteur du petit titre du premier encadré (page en haut) ; replié, sur la ligne de « ← Accueil »
   const p0 = fold ? $("homelink") : es[0][0].querySelector(".ptitle") || es[0][0];
   t.style.top = `${Math.max(12, p0.getBoundingClientRect().top + scrollY)}px`;
   const sig = es.map(e => e.slice(1).join("|")).join("¦");
