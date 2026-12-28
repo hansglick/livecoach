@@ -788,10 +788,10 @@ html.dark .hrev .hbul { color: var(--ink); }
   background: #fff; transition: transform .2s ease; }
 .rtoggle button.on i { transform: translateX(22px); }
 @media (prefers-reduced-motion: reduce) { .rtoggle button i { transition: none; } }
-/* milestones (textes), ouverts ou repliés : sans soulignement, centrés ; écart avec la 1re puce doublé */
+/* milestones (textes et fiches), ouverts ou repliés : sans soulignement, centrés ; écart avec la 1re puce doublé */
 .rcap.rms { padding-bottom: 12px; text-align: center; }
-.rchap[data-tc] { justify-content: center; }
-.rchap[data-tc] .rn { margin-left: 12px; }
+.rchap:is([data-tc], [data-c]) { justify-content: center; }
+.rchap:is([data-tc], [data-c]) .rn { margin-left: 12px; }
 .rlist { flex: 1; overflow-y: auto; padding: 8px 12px 24px; scrollbar-color: #555 #111; }
 .rlist::-webkit-scrollbar { width: 12px; } .rlist::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
 .rcap { color: #8c8c8c; font-size: 16px; padding: 20px 10px 6px; margin: 0; }

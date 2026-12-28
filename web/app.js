@@ -2847,8 +2847,7 @@ const NOMOTION = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // textes rangés par milestone (chapitre 0 → גור, 1 → תלמיד, … 4 → צבר) et numérotés pour l'élève dans leur ordre
 // d'apparition au sein du milestone, sur deux chiffres (5e texte de גור : « 05 »)
-const MILESTONE_HE = ["גור", "תלמיד", "בחור", "ותיק", "צבר"];
-const milestone = lesson => `<bdi lang="he">${MILESTONE_HE[+lesson.split(".")[0]] || ""}</bdi>`;
+const milestone = lesson => `<bdi lang="he">${CHAPTERS_HE[+lesson.split(".")[0]] || ""}</bdi>`;
 function textNums(tl) {
   const n = {}, out = {};
   for (const x of tl) {
@@ -2911,7 +2910,6 @@ async function renderLectures() {
 // Barre latérale noire rétractable (languette, comme en séance) : la liste des fiches de l'élève ; le chapitre en
 // cours est déplié, les chapitres précédents sont repliés derrière un « + ». La fiche choisie s'affiche comme en
 // séance (même largeur, rubriques pédagogiques seules). Tri « Par bac » : groupes par bac, sans repli.
-const CHAPTERS = {0: "Faux Débutants", 1: "Intermédiaires", 2: "Intermédiaires Avancés", 3: "Avancés", 4: "Avancés +"};
 // Sélecteur « Fiches | Textes » en haut de la barre : les textes des leçons ouvertes, du plus récent au plus ancien,
 // repliés par chapitre comme les fiches ; le texte s'affiche à la largeur des fiches, passages à réviser surlignés.
 const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("prof-rmenu") !== "0",
@@ -2950,30 +2948,38 @@ async function renderRessources() {
   const items = [...st.items].reverse(), chap = x => (item(x.id).lesson || "0").split(".")[0];
   const cur = items.length ? chap(items[0]) : "0";
   if (!RV.cur && items.length) RV.cur = items[0].id;
+  // comme les textes : fiches rangées par milestone, numérotées pour l'élève dans leur ordre d'apparition au sein
+  // du milestone (« 05 »), puce + numéro en italique + titre (+ R(t) à droite)
+  const inum = {}, icnt = {};
+  for (const x of st.items) {
+    const c = chap(x);
+    icnt[c] = (icnt[c] || 0) + 1; inum[x.id] = String(icnt[c]).padStart(2, "0");
+  }
   const row = x => `<button class="rit${x.id === RV.cur ? " on" : ""}" type="button" data-i="${esc(x.id)}"><span
-    class="idx">${esc(item(x.id).index)}</span><span class="rlab">${mixed(item(x.id).label)}</span><span
-    class="rpct">${pct(x.r)}</span></button>`;
+    class="rdot" aria-hidden="true"></span><span class="tnum">${inum[x.id]}</span><span
+    class="rlab">${mixed(item(x.id).label.replace(/^\d+\.\d+[a-z]?\s*·\s*/, ""))}</span><span
+    class="rpct">${pct(x.r)}</span></button>`;  // titre sans l'identifiant de leçon (« 1.43 · »)
+  const fcount = `<p class="rcount">${items.length} fiche${items.length > 1 ? "s" : ""}</p>`;
   const list = () => {
     if (RV.sort === "bac") return BINS.map(([k, n]) => [n, items.filter(x => x.bin === k)]).filter(g => g[1].length)
-      .map(([n, xs]) => `<div class="rcap">${esc(n)}</div>${xs.map(row).join("")}`).join("");
+      .map(([n, xs]) => `<div class="rcap">${esc(n)}</div>${xs.map(row).join("")}`).join("") + fcount;
     const byChap = {};
     for (const x of items) (byChap[chap(x)] ||= []).push(x);
-    let h = `<div class="rcap">Chapitre ${cur} · ${esc(CHAPTERS[cur] || "")}</div>${(byChap[cur] || []).map(row)
-      .join("")}`;
+    let h = `<div class="rcap rms">MILESTONE ${milestone(cur)}</div>${(byChap[cur] || []).map(row).join("")}`;
     for (const c of Object.keys(byChap).filter(c => c !== cur).sort().reverse()) {
       const o = RV.open[c], n = byChap[c].length;
-      h += `<button class="rchap" type="button" data-c="${c}"><span class="rpm">${o ? "−" : "+"}</span><span>Chapitre
-        ${c} · ${esc(CHAPTERS[c] || "")}</span><span class="rn">${n} fiche${n > 1 ? "s" : ""}</span></button>${o
+      h += `<button class="rchap" type="button" data-c="${c}"><span class="rpm">${o ? "−" : "+"}</span><span
+        class="rms">MILESTONE ${milestone(c)}</span><span class="rn">${n} fiche${n > 1 ? "s" : ""}</span></button>${o
         ? byChap[c].map(row).join("") : ""}`;
     }
-    return h;
+    return h + fcount;
   };
   const draw = async () => {
     const sc = document.querySelector("#rlist")?.scrollTop || 0, texts = RV.mode === "textes";
     tcur = tlist.length ? tchap(tlist[0]) : "0";
     if (!tlist.some(x => x.lesson === RV.text)) RV.text = tlist.length ? tlist[0].lesson : null;
     const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
-    const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
+    const n = texts ? tlist.length : items.length;
     const first = intro && (texts ? !!t : !!RV.cur), shown = pick && (texts ? !!t : !!RV.cur);
     intro = false; pick = false;
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
@@ -2992,7 +2998,6 @@ async function renderRessources() {
       <div class="rtoggle" id="mode"><span data-v="fiches">Fiches</span><button type="button" role="switch"
         aria-checked="${texts}" aria-label="Afficher les textes" class="${texts ? "on" : ""}"><i></i></button><span
         data-v="textes">Textes</span></div></div>
-      ${texts ? "" : `<div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>`}
       ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
       </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
         : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>${content}</div>`;
