@@ -2813,8 +2813,8 @@ async function renderLectures() {
     if (!list.some(x => x.lesson === LV.text)) LV.text = list.length ? list[0].lesson : null;
     const t = LV.text ? await api(`/text/${encodeURIComponent(LV.text)}`) : null;
     const row = x => `<button class="rit${x.lesson === LV.text ? " on" : ""}" type="button"
-      data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
-      </button>`;
+      data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
+      <span class="rlab">${mixed(x.title)}</span></button>`;
     const first = intro && t, shown = pick && t; intro = false; pick = false;
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Lectures ciblées"><button class="smtab" id="rtab" type="button"
@@ -2822,8 +2822,8 @@ async function renderLectures() {
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a><div class="rseg" id="lfilter">${[["reviser",
         "À réviser"], ["rappel", "Rappel"]].map(([v, lab]) => `<button data-v="${v}" type="button"
         class="${LV.filter === v ? "on" : ""}">${lab}</button>`).join("")}</div></div>
-      <div class="rlist" id="rlist">${list.length ? list.map(row).join("")
-        : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${t ? `<div class="rtextw"><div
+      <div class="rlist" id="rlist">${list.length ? list.map(row).join("") + `<p class="rcount">${list.length}
+        texte${list.length > 1 ? "s" : ""}</p>` : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${t ? `<div class="rtextw"><div
       class="panel exo reading${first || shown ? " covered" : ""}">${textHtml(t, false, false, allow, rappel,
       LV.filter === "rappel", true, textTag(LV.text, nums))}</div></div>
       <div class="fanchor"></div>` : ""}</div>`;
