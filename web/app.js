@@ -2710,18 +2710,16 @@ const CHAPTERS = {0: "Faux Débutants", 1: "Intermédiaires", 2: "Intermédiaire
 // Sélecteur « Fiches | Textes » en haut de la barre : les textes des leçons ouvertes, du plus récent au plus ancien,
 // repliés par chapitre comme les fiches ; le texte s'affiche à la largeur des fiches, passages à réviser surlignés.
 const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("prof-rmenu") !== "0",
-  mode: localStorage.getItem("prof-rmode") || "fiches", text: null, topen: {},
-  tfilter: localStorage.getItem("prof-tfilter") || "tous"};
+  mode: localStorage.getItem("prof-rmode") || "fiches", text: null, topen: {}};
 async function renderRessources() {
   const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
   const tall = [...tl].reverse(), tchap = x => x.lesson.split(".")[0];
-  // filtre des textes : tous, ceux qui contiennent un item à réviser (en chantier, en bonne voie), ou une piqûre de
-  // rappel
+  // surlignage : items à réviser (en chantier, en bonne voie) ; piqûres de rappel sur demande dans la légende
   const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
   const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
-  const tsel = () => RV.tfilter === "tous" ? tall
-    : tall.filter(x => (x.items || []).some(i => (RV.tfilter === "rappel" ? rappel : allow).has(i)));
-  let tlist = tsel(), tcur = "0";
+  // tous les textes des leçons ouvertes : les filtres « À réviser » / « Rappel » sont dans la plateforme de révision
+  const tlist = tall;
+  let tcur = "0";
   const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
     data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
     </button>`;
@@ -2763,14 +2761,14 @@ async function renderRessources() {
   };
   const draw = async () => {
     const sc = document.querySelector("#rlist")?.scrollTop || 0, texts = RV.mode === "textes";
-    tlist = tsel(); tcur = tlist.length ? tchap(tlist[0]) : "0";
+    tcur = tlist.length ? tchap(tlist[0]) : "0";
     if (!tlist.some(x => x.lesson === RV.text)) RV.text = tlist.length ? tlist[0].lesson : null;
     const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
     const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t, false, false,
-      allow, rappel, RV.tfilter === "rappel")}</div></div>
+      allow, rappel, false)}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
@@ -2779,10 +2777,8 @@ async function renderRessources() {
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
       ${seg("mode", [["fiches", "Fiches"], ["textes", "Textes"]], RV.mode)}
       <div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>
-      ${texts ? seg("tfilter", [["tous", "Tous"], ["reviser", "À réviser"], ["rappel", "Rappel"]], RV.tfilter)
-        : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
-      </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list() : texts && tall.length
-        ? `<p class="rcap">Aucun texte ne contient ces items.</p>`
+      ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
+      </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
         : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>${content}</div>`;
     $("rlist").scrollTop = sc;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
@@ -2792,9 +2788,6 @@ async function renderRessources() {
         RV.mode = b.dataset.v; localStorage.setItem("prof-rmode", RV.mode); draw(); } };
     if ($("sort")) $("sort").onclick = e => { const b = e.target.closest("button");
       if (b) { RV.sort = b.dataset.v; draw(); } };
-    if ($("tfilter")) $("tfilter").onclick = e => { const b = e.target.closest("button");
-      if (b && b.dataset.v !== RV.tfilter) {
-        RV.tfilter = b.dataset.v; localStorage.setItem("prof-tfilter", RV.tfilter); draw(); } };
     $("rlist").onclick = e => {
       const b = e.target.closest("button");
       if (!b) return;
