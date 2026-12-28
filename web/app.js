@@ -830,36 +830,48 @@ function popTiles(tiles, t) {
 // arrivée sur « Items à réviser » : titre écrit lettre à lettre ; chaque rubrique glisse, puis ses tuiles (pop),
 // puis « Piqûre de rappel » glisse un peu depuis la gauche en apparaissant, puis le trait noir et « Lectures
 // ciblées » se dévoilent ensemble de gauche à droite
-function reviserIntro() {
+// arrivée des items à réviser (plateforme de révision) et du programme de la séance (root : leur fenêtre)
+function reviserIntro(root = document.querySelector(".reviser")) {
   const A = (el, kf, o) => el.animate(kf, {fill: "backwards", ...o});
+  const slide = [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}];
   // titre écrit lettre à lettre : le texte entier est posé (invisible), les lettres apparaissent une à une,
   // rien ne bouge pendant l'écriture
-  const h2 = document.querySelector(".reviser h2"), txt = h2.textContent, CH = 40;
+  const h2 = root.querySelector("h2"), txt = h2.textContent, CH = 40;
   h2.setAttribute("aria-label", txt);
   h2.innerHTML = [...txt].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join("");
   [...h2.children].forEach((sp, i) => A(sp, [{opacity: 0}, {opacity: 0}], {delay: 0, duration: 150 + i * CH}));
   let t = 150 + txt.length * CH + 100;
+  // programme : la phrase du prof glisse comme un nom de rubrique
+  const say = root.querySelector(".progsay");
+  if (say) { A(say, slide, {delay: t, duration: 600, easing: "ease-out"}); t += 450; }
   // chaque rubrique : son nom glisse un peu depuis la gauche en apparaissant (comme « Piqûre de rappel »),
   // puis ses tuiles
-  for (const sec of document.querySelectorAll(".reviser .progbody section:not(.pfold)")) {
+  for (const sec of root.querySelectorAll(".progbody section:not(.pfold)")) {
     const h3 = sec.querySelector("h3");
     if (h3) {
-      A(h3, [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}],
-        {delay: t, duration: 600, easing: "ease-out"});
+      A(h3, slide, {delay: t, duration: 600, easing: "ease-out"});
       t += 450;
     }
     t += popTiles([...sec.querySelectorAll(".ptile")], t);
   }
-  const fb = document.querySelector(".reviser .pfoldbtn");
+  const fb = root.querySelector(".pfoldbtn");
   if (fb) {
-    A(fb, [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}],
-      {delay: t, duration: 600, easing: "ease-out"});
+    A(fb, slide, {delay: t, duration: 600, easing: "ease-out"});
     t += 600;
   }
+  const hr = root.querySelector(".progbody .sep:last-child"), D = 900;
+  // programme : le dernier trait se découvre de gauche à droite, puis « Commencez! » glisse comme « Piqûre de rappel »
+  const go = root.querySelector("#begin");
+  if (go) {
+    if (hr) { A(hr, [{clipPath: "inset(-4px 100% -4px 0)"}, {clipPath: "inset(-4px 0 -4px 0)"}],
+      {delay: t, duration: D, easing: "linear"}); t += D * .6; }
+    A(go, slide, {delay: t, duration: 600, easing: "ease-out"});
+    return;
+  }
   // un seul balayage : le trait et la mention, découverts au même rythme selon leur position
-  const hr = document.querySelector(".reviser .progbody .sep:last-child"), lk = $("ppract");
+  const lk = $("ppract");
   if (!hr || !lk) return;
-  const D = 900, h = hr.getBoundingClientRect(), l = lk.getBoundingClientRect();
+  const h = hr.getBoundingClientRect(), l = lk.getBoundingClientRect();
   const sweep = [{clipPath: "inset(-4px 100% -4px 0)"}, {clipPath: "inset(-4px 0 -4px 0)"}];
   A(hr, sweep, {delay: t, duration: D, easing: "linear"});
   A(lk, sweep, {delay: t + D * Math.max(0, l.left - h.left) / h.width, duration: D * l.width / h.width,
@@ -1160,6 +1172,11 @@ function drawProgramme(s) {
     ${progGroups(s.programme)}
     <div class="verdict"><button class="btn" id="begin" type="button">Commencez!</button></div></div></div>`;
   $("begin").onclick = () => post("/begin", {});
+  // à la première arrivée sur le programme : même animation que les items à réviser
+  if (SE.streamed !== `prog:${s.id}`) {
+    SE.streamed = `prog:${s.id}`;
+    if (!NOMOTION()) reviserIntro(document.querySelector("#view .programme"));
+  }
 }
 
 // below : aide affichée sous le premier passage surligné (couleur du trait de surlignage)
