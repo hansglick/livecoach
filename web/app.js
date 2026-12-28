@@ -2866,10 +2866,11 @@ async function renderRessources() {
   const tlistHtml = () => {
     const by = {};
     for (const x of tlist) (by[tchap(x)] ||= []).push(x);
-    let h = `<div class="rcap">MILESTONE ${milestone(tcur)}</div>${(by[tcur] || []).map(trow).join("")}`;
+    let h = `<div class="rcap rms">MILESTONE ${milestone(tcur)}</div>${(by[tcur] || []).map(trow).join("")}`;
     for (const c of Object.keys(by).filter(c => c !== tcur).sort().reverse()) {
       const o = RV.topen[c], n = by[c].length;
-      h += `<button class="rchap" type="button" data-tc="${c}"><span class="rpm">${o ? "−" : "+"}</span><span>MILESTONE
+      h += `<button class="rchap" type="button" data-tc="${c}"><span class="rpm">${o ? "−" : "+"}</span><span
+        class="rms">MILESTONE
         ${milestone(c)}</span><span class="rn">${n} texte${n > 1 ? "s" : ""}</span></button>${o
         ? by[c].map(trow).join("") : ""}`;
     }
@@ -2923,7 +2924,9 @@ async function renderRessources() {
       aria-label="Ressources"><button class="smtab" id="rtab" type="button"
       aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
-      ${seg("mode", [["fiches", "Fiches"], ["textes", "Textes"]], RV.mode)}
+      <div class="rtoggle" id="mode"><span data-v="fiches">Fiches</span><button type="button" role="switch"
+        aria-checked="${texts}" aria-label="Afficher les textes" class="${texts ? "on" : ""}"><i></i></button><span
+        data-v="textes">Textes</span></div>
       ${texts ? "" : `<div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>`}
       ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
       </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
@@ -2931,9 +2934,14 @@ async function renderRessources() {
     $("rlist").scrollTop = sc;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
       $("rmenu").classList.toggle("open", RV.menu); };
-    $("mode").onclick = e => { const b = e.target.closest("button");
-      if (b && b.dataset.v !== RV.mode) {
-        RV.mode = b.dataset.v; localStorage.setItem("prof-rmode", RV.mode); draw(); } };
+    // interrupteur Fiches / Textes : clic sur le rail (bascule) ou sur une mention ; le bouton glisse, puis la liste
+    $("mode").onclick = e => {
+      const v = e.target.closest("[data-v]")?.dataset.v || (RV.mode === "textes" ? "fiches" : "textes");
+      if (v === RV.mode) return;
+      RV.mode = v; localStorage.setItem("prof-rmode", v);
+      const sw = $("mode").querySelector("button");
+      sw.classList.toggle("on", v === "textes"); sw.setAttribute("aria-checked", v === "textes");
+      setTimeout(draw, NOMOTION() ? 0 : 220); };
     if ($("sort")) $("sort").onclick = e => { const b = e.target.closest("button");
       if (b) { RV.sort = b.dataset.v; draw(); } };
     $("rlist").onclick = e => {

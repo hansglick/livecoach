@@ -775,6 +775,18 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rseg button { border: 0; background: none; color: #bbb; font: inherit; font-size: 16px; padding: 6px 20px;
   cursor: pointer; }
 .rseg button.on { background: #fff; color: #111; }
+/* interrupteur Fiches / Textes : rail gris, bouton blanc, mentions grises de part et d'autre */
+.rtoggle { display: flex; align-items: center; gap: 12px; width: max-content; color: #8c8c8c; font-size: 16px; }
+.rtoggle span { cursor: pointer; }
+.rtoggle button { position: relative; width: 48px; height: 26px; border: 0; border-radius: 999px; background: #555;
+  padding: 0; cursor: pointer; flex: none; }
+.rtoggle button i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; transition: transform .2s ease; }
+.rtoggle button.on i { transform: translateX(22px); }
+@media (prefers-reduced-motion: reduce) { .rtoggle button i { transition: none; } }
+/* titre de milestone (textes) : souligné, écart avec la 1re puce doublé */
+.rms { text-decoration: underline; text-underline-offset: 3px; }
+.rcap.rms { padding-bottom: 12px; }
 .rlist { flex: 1; overflow-y: auto; padding: 8px 12px 24px; scrollbar-color: #555 #111; }
 .rlist::-webkit-scrollbar { width: 12px; } .rlist::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
 .rcap { color: #8c8c8c; font-size: 16px; padding: 20px 10px 6px; margin: 0; }
