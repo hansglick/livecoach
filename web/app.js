@@ -881,8 +881,9 @@ function drawSeanceSlide() {
 }
 function drawSeance() {
   const s = SE.s;
-  // séance sobre : pendant les exercices, la barre latérale remplace le lien « ← Accueil » (programme, bilan : lien)
-  $("homelink").hidden = s.status === "main" && s.begun;
+  // « ← Accueil » habituel en haut à gauche, exercices compris : visible languette repliée, recouvert par la barre
+  // ouverte ; quitter la séance la met en pause
+  $("homelink").hidden = false;
   if (s.status === "main" && !s.begun) return drawProgramme(s);
   if (s.status === "main") return drawMain(s);
   if (s.status === "vocab") return post("/close", {});  // ancienne séance avec une phase de vocabulaire finale
