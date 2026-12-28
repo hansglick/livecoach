@@ -771,10 +771,14 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rhome { display: block; width: max-content; margin-bottom: 26px; color: #bdbdbd; font-size: 17.5px;
   text-decoration: none; }  /* une ligne vide avant le double bouton Fiches / Textes */
 .rhome:hover { color: #fff; }
-/* Ressources : « ← Accueil » et l'interrupteur Fiches / Textes sur la même ligne, l'interrupteur à droite */
-.rtoprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rtoprow .rhome { margin-bottom: 0; }
-.rtoprow:not(:last-child) { margin-bottom: 26px; }
+/* Ressources : « ← Accueil » et l'interrupteur Fiches / Textes sur la même ligne, à droite ; l'interrupteur de tri
+   (fiches) juste dessous, rails alignés (grille : mention de gauche calée à droite, rail, mention de droite) */
+.rtopgrid { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; column-gap: 12px;
+  row-gap: 14px; }
+.rtopgrid .rhome { margin-bottom: 0; }
+.rtopgrid .rtoggle { display: contents; }
+.rtopgrid .rtoggle span:first-child { grid-column: 2; justify-self: end; }
+.rtopgrid .rtoggle span { white-space: nowrap; }
 .rseg { display: flex; width: max-content; border: 1px solid #444; border-radius: 999px; overflow: hidden; }
 .rseg button { border: 0; background: none; color: #bbb; font: inherit; font-size: 16px; padding: 6px 20px;
   cursor: pointer; }
@@ -806,8 +810,9 @@ html.dark .hrev .hbul { color: var(--ink); }
 /* textes : puce de la couleur du titre, numéro de l'élève dans le milestone (« 05 ») en italique, nombre de textes
    en bas à droite de la liste, en italique */
 .rit .rdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
-  align-self: center; margin-right: -4px; }
-.rit .tnum { color: #8c8c8c; font-size: 15.5px; font-style: italic; flex: none; }
+  position: relative; top: -.3em; margin-right: -4px; }  /* sur la 1re ligne du titre, comme le numéro */
+.rit .tnum { color: #8c8c8c; font-size: 15.5px; font-style: italic; flex: none; width: 1.5em;
+  font-variant-numeric: tabular-nums; }  /* largeur fixe : les titres commencent tous au même endroit */
 .rit.on .tnum { color: #666; }
 .rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 14px; color: #8c8c8c; }
 .rchap { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: none; color: #fff;

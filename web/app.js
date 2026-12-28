@@ -2760,13 +2760,13 @@ function railIntro(box, list = null) {
   if (!m || !box) return;
   const wait = (ms, f = () => {}) => new Promise(r => T.push(setTimeout(() => { if (live()) f(); r(); }, ms)));
   // la liste animée (textes) : tout est caché d'emblée (animations en attente), avant même l'ouverture
-  const shown = list ? list.prepare(m) : null;
+  const shown = list ? list.prepare(m, [...m.querySelectorAll(".rtoggle")]) : null;
   $("rtab").addEventListener("click", () => {
     T.forEach(clearTimeout); box.classList.remove("covered", "uncover");
     m.getAnimations({subtree: true}).forEach(a => a.finish()); }, {once: true});
   (async () => {
     await wait(350, () => { RV.menu = true; m.classList.add("open"); });
-    if (list) await list.run(m, wait, shown);
+    if (list) await list.run(m, wait, shown, true);
     const fr = box.querySelector("iframe");  // fiche pédagogique : attendre qu'elle ait sa hauteur
     for (let i = 0; i < 40 && fr && live() && !fr.offsetHeight; i++) await wait(50);
     await wait(list ? 0 : 500, () => box.classList.replace("covered", "uncover"));
@@ -2774,54 +2774,55 @@ function railIntro(box, list = null) {
       RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); });
   })();
 }
-// arrivée sur Ressources > Textes : la barre s'ouvre presque vide (« ← Accueil » seul) ; le nom du milestone fait un
-// pop ; chaque ligne arrive (puce en pop, puis numéro et titre), la liste suivant les lignes si elle déborde ; le
-// nombre de textes apparaît ; la liste remonte, l'interrupteur fait un pop ; le texte le plus récent passe en
-// surbrillance (balayage de gauche à droite) ; puis la fiche se dévoile et la barre se replie (railIntro)
-const TEXT_LIST_INTRO = {
-  prepare(m) {
+// animation de la liste de Ressources (textes ou fiches), à l'arrivée (barre qui s'ouvre presque vide, « ← Accueil »
+// seul) ou en passant de Fiches à Textes et réciproquement : dans l'ordre de la liste, chaque titre (milestone, bac)
+// fait un pop et chaque ligne arrive (puce en pop, puis numéro et titre), la liste suivant les lignes si elle déborde ;
+// le nombre apparaît ; la liste remonte, les interrupteurs font un pop ; la ligne choisie passe en surbrillance
+// (balayage de gauche à droite)
+const LIST_INTRO = {
+  prepare(m, toggles) {
     const hold = el => el && el.animate([{opacity: 0}, {opacity: 0}], {duration: 1e6});
-    const rows = [...m.querySelectorAll("#rlist .rit, #rlist .rchap")], on = m.querySelector("#rlist .rit.on");
-    const els = [m.querySelector(".rtoggle"), m.querySelector("#rlist .rcap"), m.querySelector(".rcount"),
-      ...rows.flatMap(r => [...r.children])];
+    const items = [...m.querySelectorAll("#rlist > *")], on = m.querySelector("#rlist .rit.on");
+    // interrupteurs : leurs éléments (mentions, rail), l'interrupteur lui-même ne s'affichant pas (grille du haut)
+    toggles = toggles.map(t => [...t.children]);
+    const els = [...toggles.flat(), ...items.flatMap(x => x.matches(".rit, .rchap") ? [...x.children] : [x])];
     const holds = els.map(hold).filter(Boolean);
     // surbrillance retenue : ligne sans fond, texte des autres lignes (couleurs de la barre, voir --rm-*)
     const ink = getComputedStyle(m).getPropertyValue("--rm-ink").trim() || "#e8e8e8";
     const hl = on && on.animate([{backgroundColor: "transparent", color: ink},
       {backgroundColor: "transparent", color: ink}], {duration: 1e6});
-    return {rows, on, holds, hl};
+    return {items, on, holds, hl, toggles};
   },
-  async run(m, wait, {rows, on, holds, hl}) {
+  async run(m, wait, {items, on, holds, hl, toggles}, opening) {
     const free = el => holds.filter(a => a.effect.target === el).forEach(a => a.cancel());
     const A = (el, kf, o) => { free(el); return el.animate(kf, {fill: "backwards", easing: "ease-out", ...o}); };
     const pop = (el, d) => el && A(el, [{opacity: 0, transform: "scale(.6)"},
       {opacity: 1, transform: "scale(1.08)", offset: .6}, {opacity: 1, transform: "none"}], {duration: d});
     const list = $("rlist");
-    await wait(450);  // barre ouverte
-    const cap = m.querySelector("#rlist .rcap");
-    if (cap) { pop(cap, 320); await wait(260); }
-    // lignes : puce (ou « + » d'un milestone replié) en pop, puis numéro et titre glissent depuis la gauche
-    for (const r of rows) {
-      const [first, ...rest] = r.children;
-      if (first) A(first, [{opacity: 0, transform: "scale(0)"}, {opacity: 1, transform: "scale(1.8)", offset: .6},
-        {opacity: 1, transform: "none"}], {duration: 200});
-      rest.forEach(c => A(c, [{opacity: 0, transform: "translateX(-8px)"}, {opacity: 1, transform: "none"}],
-        {delay: 110, duration: 240, easing: "cubic-bezier(.2,.7,.2,1)"}));
-      const bottom = r.offsetTop + r.offsetHeight + 8;  // la liste suit les lignes qui apparaissent
+    const follow = el => {  // la liste suit ce qui apparaît
+      const bottom = el.offsetTop + el.offsetHeight + 8;
       if (bottom > list.scrollTop + list.clientHeight) list.scrollTo({top: bottom - list.clientHeight});
-      await wait(45);
-    }
-    await wait(300);
-    const cnt = m.querySelector(".rcount");
-    if (cnt) {
-      if (cnt.offsetTop + cnt.offsetHeight > list.scrollTop + list.clientHeight)
-        list.scrollTo({top: cnt.offsetTop + cnt.offsetHeight - list.clientHeight + 8});
-      A(cnt, [{opacity: 0}, {opacity: 1}], {duration: 300});
-      await wait(400);
+    };
+    if (opening) await wait(450);  // barre ouverte
+    for (const x of items) {
+      follow(x);
+      if (x.matches(".rit, .rchap")) {
+        // puce (ou « + » d'un milestone replié) en pop, puis numéro et titre glissent depuis la gauche
+        const [first, ...rest] = x.children;
+        if (first) A(first, [{opacity: 0, transform: "scale(0)"}, {opacity: 1, transform: "scale(1.8)", offset: .6},
+          {opacity: 1, transform: "none"}], {duration: 200});
+        rest.forEach(c => A(c, [{opacity: 0, transform: "translateX(-8px)"}, {opacity: 1, transform: "none"}],
+          {delay: 110, duration: 240, easing: "cubic-bezier(.2,.7,.2,1)"}));
+        await wait(45);
+      } else if (x.matches(".rcount")) {
+        await wait(300);
+        A(x, [{opacity: 0}, {opacity: 1}], {duration: 300});
+        await wait(400);
+      } else { pop(x, 320); await wait(260); }  // titre de milestone ou de bac
     }
     if (list.scrollTop > 0) { list.scrollTo({top: 0, behavior: "smooth"}); await wait(550); }
-    pop(m.querySelector(".rtoggle"), 320);
-    await wait(420);
+    for (const t of toggles) { t.forEach(c => pop(c, 320)); await wait(120); }
+    if (toggles.length) await wait(300);
     if (on) {  // balayage : le fond de la sélection gagne la ligne de gauche à droite, le texte change de couleur
       if (hl) hl.cancel();
       const v = k => getComputedStyle(m).getPropertyValue(k).trim();
@@ -2835,7 +2836,23 @@ const TEXT_LIST_INTRO = {
       await wait(550);
     }
   },
-};// texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
+};
+// passage Fiches ↔ Textes : la barre reste ouverte ; la liste s'anime (l'interrupteur de tri en pop s'il apparaît),
+// puis le texte ou la fiche se dévoile de haut en bas
+function listSwap(box) {
+  const m = $("rmenu"), T = [], live = () => m && m.isConnected;
+  if (!m) return;
+  const wait = ms => new Promise(r => T.push(setTimeout(r, ms)));
+  const st = LIST_INTRO.prepare(m, [$("sort")].filter(Boolean));
+  $("rtab").addEventListener("click", () => {
+    T.forEach(clearTimeout); m.getAnimations({subtree: true}).forEach(a => a.finish());
+    box?.classList.remove("covered", "uncover"); }, {once: true});
+  (async () => {
+    await LIST_INTRO.run(m, wait, st, false);
+    if (live() && box) unveilText(box.matches(".fichebox"));
+  })();
+}
+// texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
 async function unveilText(fiche = false) {
   const box = document.querySelector(fiche ? ".fichebox.covered" : ".exo.reading.covered");
   if (!box) return;
@@ -2857,6 +2874,13 @@ function textNums(tl) {
   return out;
 }
 const textTag = (lesson, nums) => `${milestone(lesson)} · ${nums[lesson] || ""}`;
+
+// interrupteur (rail gris, bouton blanc) entre deux mentions grises ; ses éléments se placent dans la grille du haut
+// de la barre (.rtopgrid) : les rails des interrupteurs empilés sont alignés
+const toggle = (id, v1, l1, v2, l2, on, aria) => `<div class="rtoggle" id="${id}"><span
+  data-v="${v1}">${l1}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${aria}"
+  class="${on ? "on" : ""}"><i></i></button><span
+  data-v="${v2}">${l2}</span></div>`;
 
 // ---------- lectures ciblées (plateforme de révision) ----------
 // barre de gauche : « ← Accueil », filtre « À réviser » / « Rappel », liste des textes (leçons débloquées) qui
@@ -2944,6 +2968,7 @@ async function renderRessources() {
   let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
   RV.text = null; RV.cur = null;  // à l'arrivée : le texte ou la fiche la plus récente
   let pick = false;  // texte choisi dans la liste : dévoilé de haut en bas, comme en séance
+  let swap = false;  // passage Fiches ↔ Textes : liste animée, puis texte ou fiche dévoilé
   // du plus récent au plus ancien (ordre du cours inversé), dans les deux tris
   const items = [...st.items].reverse(), chap = x => (item(x.id).lesson || "0").split(".")[0];
   const cur = items.length ? chap(items[0]) : "0";
@@ -2980,11 +3005,9 @@ async function renderRessources() {
     if (!tlist.some(x => x.lesson === RV.text)) RV.text = tlist.length ? tlist[0].lesson : null;
     const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
     const n = texts ? tlist.length : items.length;
-    const first = intro && (texts ? !!t : !!RV.cur), shown = pick && (texts ? !!t : !!RV.cur);
-    intro = false; pick = false;
-    const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
-      type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
-    const cov = first || shown ? " covered" : "";  // texte ou fiche
+    const has = texts ? !!t : !!RV.cur, first = intro && has, shown = pick && has, swapped = swap && !NOMOTION();
+    intro = false; pick = false; swap = false;
+    const cov = first || shown || swapped && has ? " covered" : "";  // texte ou fiche
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading${cov}">${
       textHtml(t, false, false,
       allow, rappel, false, false, textTag(RV.text, nums))}</div></div>
@@ -2994,11 +3017,10 @@ async function renderRessources() {
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Ressources"><button class="smtab" id="rtab" type="button"
       aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
-      <div class="rtop"><div class="rtoprow"><a class="rhome" href="#/">← Accueil</a>
-      <div class="rtoggle" id="mode"><span data-v="fiches">Fiches</span><button type="button" role="switch"
-        aria-checked="${texts}" aria-label="Afficher les textes" class="${texts ? "on" : ""}"><i></i></button><span
-        data-v="textes">Textes</span></div></div>
-      ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
+      <div class="rtop"><div class="rtopgrid"><a class="rhome" href="#/">← Accueil</a>
+      ${toggle("mode", "fiches", "Fiches", "textes", "Textes", texts, "Afficher les textes")}
+      ${texts ? "" : toggle("sort", "chrono", "Ordre du cours", "bac", "Par bac", RV.sort === "bac",
+        "Trier par bac")}</div>
       </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
         : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>${content}</div>`;
     $("rlist").scrollTop = sc;
@@ -3011,9 +3033,15 @@ async function renderRessources() {
       RV.mode = v; localStorage.setItem("prof-rmode", v);
       const sw = $("mode").querySelector("button");
       sw.classList.toggle("on", v === "textes"); sw.setAttribute("aria-checked", v === "textes");
+      swap = true; setTimeout(draw, NOMOTION() ? 0 : 220); };
+    // interrupteur de tri : Ordre du cours / Par bac (le bouton glisse, puis la liste)
+    if ($("sort")) $("sort").onclick = e => {
+      const v = e.target.closest("[data-v]")?.dataset.v || (RV.sort === "bac" ? "chrono" : "bac");
+      if (v === RV.sort) return;
+      RV.sort = v;
+      const sw = $("sort").querySelector("button");
+      sw.classList.toggle("on", v === "bac"); sw.setAttribute("aria-checked", v === "bac");
       setTimeout(draw, NOMOTION() ? 0 : 220); };
-    if ($("sort")) $("sort").onclick = e => { const b = e.target.closest("button");
-      if (b) { RV.sort = b.dataset.v; draw(); } };
     $("rlist").onclick = e => {
       const b = e.target.closest("button");
       if (!b) return;
@@ -3025,9 +3053,10 @@ async function renderRessources() {
     if (texts) { wireText(); wireRappel(); }
     else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
     if (first) {
-      railIntro(texts ? document.querySelector(".exo.reading") : $("fichebox"), texts ? TEXT_LIST_INTRO : null);
+      railIntro(texts ? document.querySelector(".exo.reading") : $("fichebox"), LIST_INTRO);
     }
     if (shown) unveilText(!texts);
+    if (swapped) listSwap(texts ? document.querySelector(".exo.reading") : $("fichebox"));
   };
   draw();
 }
