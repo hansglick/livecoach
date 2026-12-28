@@ -815,8 +815,8 @@ html.dark .hrev .hbul { color: var(--ink); }
   font-variant-numeric: tabular-nums; }  /* largeur fixe : les titres commencent tous au même endroit */
 .rit.on .tnum { color: #666; }
 /* essai : pastilles des items à réviser d'un texte (couleur du type), nom au survol */
-.tdots { flex: none; display: inline-flex; flex-wrap: wrap; gap: 4px; align-self: center; max-width: 40%; }
-.tdot { width: 9px; height: 9px; border-radius: 50%; background: #888; cursor: help; }
+.tdots { flex: none; display: inline-flex; flex-wrap: wrap; gap: 5px; align-self: center; max-width: 40%; }
+.tdot { width: 12px; height: 12px; border-radius: 50%; background: #888; cursor: help; }
 .tdot.t-conjugaison { background: var(--c-conj); } .tdot.t-declinaison { background: var(--c-decl); }
 .tdot.t-concept { background: var(--c-concept); } .tdot.t-interrogatif { background: var(--c-interr); }
 .rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 10.5px; color: #8c8c8c; }
@@ -892,22 +892,18 @@ mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
    comme Progression) */
 mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; border-bottom: 3px solid; }
 mark.tm:hover { filter: brightness(.93); }
-/* légende hors de l'encadré, à gauche (alignée contre le texte) quand la barre latérale est ouverte, à droite
-   (.lgr) quand elle est repliée : la colonne va de la 1re ligne du texte (top posé en JS) au bas de l'encadré ;
+/* légende hors de l'encadré, à sa droite : la colonne va de la 1re ligne du texte (top posé en JS)
+   au bas de l'encadré ;
    son contenu reste collé en haut de l'écran pendant le défilement. Sur un écran étroit, elle déborde, masquée
    (#view coupe le débordement). */
 .exo.reading { position: relative; }
 #view { overflow-x: clip; }
-.tlegend { position: absolute; right: calc(100% + 28px); top: 0; bottom: 0; font-size: 16px; text-align: right;
-  width: clamp(120px, calc((100vw - 100%) / 2 - 106px), 260px); }  /* sans passer sous la languette (66 px) */
-.tlegend .tlin { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: flex-end;
-  gap: 4px; }
-.tlegend .tlg { align-items: flex-start; text-align: right; font-size: 15px; line-height: 1.35; }
-.tlegend .tlg i { margin-top: 3px; }
-.exo.reading.lgr .tlegend { right: auto; left: calc(100% + 28px); text-align: left;
+.tlegend { position: absolute; left: calc(100% + 28px); top: 0; bottom: 0; font-size: 16px; text-align: left;
   width: clamp(150px, calc((100vw - 100%) / 2 - 56px), 260px); }
-.exo.reading.lgr .tlegend .tlin { align-items: flex-start; }
-.exo.reading.lgr .tlegend .tlg { text-align: left; }
+.tlegend .tlin { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: flex-start;
+  gap: 4px; }
+.tlegend .tlg { align-items: flex-start; text-align: left; font-size: 15px; line-height: 1.35; }
+.tlegend .tlg i { margin-top: 3px; }
 .tlegend hr { align-self: stretch; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .tlegend .tlcap { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
   margin-bottom: 2px; }

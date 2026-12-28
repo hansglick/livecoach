@@ -2167,50 +2167,21 @@ function textHtml(t, wait = false, seance = false, allow = null, rappel = null, 
         esc(ph.fr.slice(ph.sf || 0))}</p>`).join("")}</div></div>
     </div>${legend}`;
 }
+// après le titre d'un texte (barres latérales) : une pastille par item du texte présent dans `set`
+// (couleur de son type), son nom au survol
+function tdots(x, set) {
+  const its = (x.items || []).filter(id => set.has(id) && item(id).type);
+  return its.length ? `<span class="tdots">${its.map(id => `<i class="tdot t-${item(id).type}" title="${
+    esc((item(id).titre || item(id).label).split(" — ")[0])}"></i>`).join("")}</span>` : "";
+}
 // la légende commence à la hauteur de la 1re ligne du texte (recalculé quand le lecteur pousse le texte)
-// légende du texte : à gauche quand la barre latérale est ouverte, à droite (plus de place) quand elle est repliée.
-// En changeant de côté, elle passe sous l'encadré du texte : elle glisse d'un côté à l'autre et la partie qui
-// recouvre l'encadré est masquée (entrée par un bord, sortie par l'autre).
-let LG_OBS = null;
-function legendSide() {
-  if (LG_OBS) { LG_OBS.disconnect(); LG_OBS = null; }
-  const m = document.querySelector(".smenu"), p = document.querySelector(".exo.reading");
-  if (!p) return;
-  const set = anim => {
-    const right = !m || !m.classList.contains("open"), lg = $("tlegend");
-    if (p.classList.contains("lgr") === right) return;
-    const from = lg ? lg.getBoundingClientRect() : null;
-    p.classList.toggle("lgr", right);
-    if (anim && lg && from.width && !NOMOTION()) swapLegend(p, lg, from, right);
-  };
-  set(false);
-  if (!m) return;
-  LG_OBS = new MutationObserver(() => { if (p.isConnected) set(true); else LG_OBS.disconnect(); });
-  LG_OBS.observe(m, {attributes: true, attributeFilter: ["class"]});
-}
-function swapLegend(p, lg, from, right) {
-  lg.getAnimations().forEach(a => a.cancel());
-  const pr = p.getBoundingClientRect(), to = lg.getBoundingClientRect(), w = to.width, Wp = pr.width;
-  // positions du bord gauche de la légende, relatives à l'encadré ; départ aligné sur son ancienne place
-  const x0 = right ? from.right - pr.left - w : from.left - pr.left, x1 = to.left - pr.left;
-  const lo = Math.min(x0, x1), hi = Math.max(x0, x1), V = "-40px";
-  // de gauche à droite : visible, entre (bord droit rogné), cachée, ressort (bord gauche rogné), visible
-  let ks = [[lo, `inset(${V} 0 ${V} 0)`], [-w, `inset(${V} 0 ${V} 0)`], [0, `inset(${V} 100% ${V} 0)`],
-    [Wp - w, `inset(${V} 0 ${V} 100%)`], [Wp, `inset(${V} 0 ${V} 0)`], [hi, `inset(${V} 0 ${V} 0)`]]
-    .filter(([x]) => x >= lo && x <= hi).sort((a, b) => a[0] - b[0]);
-  if (!right) ks = ks.reverse();
-  const span = hi - lo || 1;
-  const frames = ks.map(([x, clip]) => ({offset: right ? (x - lo) / span : (hi - x) / span,
-    transform: `translateX(${x - x1}px)`, clipPath: clip}));
-  lg.animate(frames, {duration: 1000, easing: "cubic-bezier(.45, 0, .25, 1)"});
-}
 function placeLegend() {
   const lg = $("tlegend"), tx = $("ttext");
   if (lg && tx) lg.style.top = `${tx.offsetTop}px`;
 }
 function wireText() {
   if (TEXT_AUDIO) { TEXT_AUDIO.pause(); TEXT_AUDIO = null; }
-  placeLegend(); legendSide();
+  placeLegend();
   const plr = $("tplayer");
   if (plr) plr.addEventListener("transitionend", placeLegend);
   // lecture : le lecteur (celui de la réponse du mode IA) s'ouvre sous le titre en poussant le texte vers le bas ;
@@ -2902,7 +2873,7 @@ async function renderLectures() {
     const t = LV.text ? await api(`/text/${encodeURIComponent(LV.text)}`) : null;
     const row = x => `<button class="rit${x.lesson === LV.text ? " on" : ""}" type="button"
       data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
-      <span class="rlab">${mixed(x.title)}</span></button>`;
+      <span class="rlab">${mixed(x.title)}</span>${tdots(x, LV.filter === "rappel" ? rappel : allow)}</button>`;
     const first = intro && t, shown = pick && t; intro = false; pick = false;
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Lectures ciblées"><button class="smtab" id="rtab" type="button"
@@ -2949,13 +2920,7 @@ async function renderRessources() {
   let tcur = "0";
   const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
     data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
-    <span class="rlab">${mixed(x.title)}</span>${tdots(x)}</button>`;
-  // essai : après le titre, une pastille par item à réviser du texte (couleur de son type), son nom au survol
-  const tdots = x => {
-    const its = (x.items || []).filter(id => allow.has(id) && item(id).type);
-    return its.length ? `<span class="tdots">${its.map(id => `<i class="tdot t-${item(id).type}" title="${
-      esc((item(id).titre || item(id).label).split(" — ")[0])}"></i>`).join("")}</span>` : "";
-  };
+    <span class="rlab">${mixed(x.title)}</span>${tdots(x, allow)}</button>`;
   const tlistHtml = () => {
     const by = {};
     for (const x of tlist) (by[tchap(x)] ||= []).push(x);
