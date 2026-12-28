@@ -836,14 +836,18 @@ function reviserIntro(root = document.querySelector(".reviser")) {
   const slide = [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}];
   // titre écrit lettre à lettre : le texte entier est posé (invisible), les lettres apparaissent une à une,
   // rien ne bouge pendant l'écriture
-  const h2 = root.querySelector("h2"), txt = h2.textContent, CH = 40;
-  h2.setAttribute("aria-label", txt);
-  h2.innerHTML = [...txt].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join("");
-  [...h2.children].forEach((sp, i) => A(sp, [{opacity: 0}, {opacity: 0}], {delay: 0, duration: 150 + i * CH}));
-  let t = 150 + txt.length * CH + 100;
-  // programme : la phrase du prof glisse comme un nom de rubrique
+  const CH = 40;
+  const write = (el, t0) => {  // renvoie la fin de l'écriture
+    const txt = el.textContent.replace(/\s+/g, " ").trim();
+    el.setAttribute("aria-label", txt);
+    el.innerHTML = [...txt].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join("");
+    [...el.children].forEach((sp, i) => A(sp, [{opacity: 0}, {opacity: 0}], {delay: 0, duration: t0 + i * CH}));
+    return t0 + txt.length * CH;
+  };
+  let t = write(root.querySelector("h2"), 150) + 100;
+  // programme : la phrase du prof s'écrit de la même façon, après le titre
   const say = root.querySelector(".progsay");
-  if (say) { A(say, slide, {delay: t, duration: 600, easing: "ease-out"}); t += 450; }
+  if (say) t = write(say, t) + 150;
   // chaque rubrique : son nom glisse un peu depuis la gauche en apparaissant (comme « Piqûre de rappel »),
   // puis ses tuiles
   for (const sec of root.querySelectorAll(".progbody section:not(.pfold)")) {
@@ -860,12 +864,13 @@ function reviserIntro(root = document.querySelector(".reviser")) {
     t += 600;
   }
   const hr = root.querySelector(".progbody .sep:last-child"), D = 900;
-  // programme : le dernier trait se découvre de gauche à droite, puis « Commencez! » glisse comme « Piqûre de rappel »
+  // programme : le dernier trait se découvre de gauche à droite, puis « Commencez! » monte un peu en apparaissant
   const go = root.querySelector("#begin");
   if (go) {
     if (hr) { A(hr, [{clipPath: "inset(-4px 100% -4px 0)"}, {clipPath: "inset(-4px 0 -4px 0)"}],
       {delay: t, duration: D, easing: "linear"}); t += D * .6; }
-    A(go, slide, {delay: t, duration: 600, easing: "ease-out"});
+    A(go, [{opacity: 0, transform: "translateY(12px)"}, {opacity: 1, transform: "none"}],
+      {delay: t, duration: 600, easing: "ease-out"});
     return;
   }
   // un seul balayage : le trait et la mention, découverts au même rythme selon leur position
