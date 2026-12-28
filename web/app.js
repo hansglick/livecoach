@@ -2143,7 +2143,7 @@ function wireRappel() {
     placeLegend(); wireRappel();
   };
 }
-// tag : identifiant affiché après « Texte » (Ressources), ex. « 0.38 »
+// tag : identifiant affiché après « Texte » (Ressources, Lectures ciblées), ex. « 0.38 »
 function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false, nofiche = false,
   tag = "") {
   CUR_TEXT = t;
@@ -2810,7 +2810,7 @@ async function renderLectures() {
       <div class="rlist" id="rlist">${list.length ? list.map(row).join("")
         : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${t ? `<div class="rtextw"><div
       class="panel exo reading${first || shown ? " covered" : ""}">${textHtml(t, false, false, allow, rappel,
-      LV.filter === "rappel", true)}</div></div>
+      LV.filter === "rappel", true, LV.text)}</div></div>
       <div class="fanchor"></div>` : ""}</div>`;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
       $("rmenu").classList.toggle("open", RV.menu); };
