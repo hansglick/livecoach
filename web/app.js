@@ -729,8 +729,19 @@ async function renderReviser() {
   const fb = document.querySelector(".pfoldbtn");
   if (fb) fb.onclick = () => {
     const open = fb.getAttribute("aria-expanded") !== "true";
-    fb.setAttribute("aria-expanded", open); fb.nextElementSibling.hidden = !open; };
+    fb.setAttribute("aria-expanded", open); fb.nextElementSibling.hidden = !open;
+    if (open && !NOMOTION()) popTiles([...fb.nextElementSibling.querySelectorAll(".ptile")], 0); };
   if (!NOMOTION()) reviserIntro();
+}
+
+// tuiles qui apparaissent une à une (pop rapide), à partir de t (ms) ; rend la durée de la série (+ une pause)
+function popTiles(tiles, t) {
+  if (!tiles.length) return 0;
+  const step = Math.min(60, 1200 / tiles.length);
+  tiles.forEach((el, i) => el.animate([{opacity: 0, transform: "scale(.4)"},
+    {opacity: 1, transform: "scale(1.08)", offset: .7}, {opacity: 1, transform: "none"}],
+    {fill: "backwards", delay: t + i * step, duration: 290, easing: "ease-out"}));
+  return (tiles.length - 1) * step + 290 + 130;
 }
 
 // arrivée sur « Items à réviser » : titre et rubriques déjà là ; les tuiles apparaissent une à une (pop rapide),
@@ -738,13 +749,8 @@ async function renderReviser() {
 // ciblées » se dévoilent ensemble de gauche à droite
 function reviserIntro() {
   const A = (el, kf, o) => el.animate(kf, {fill: "backwards", ...o});
-  const tiles = [...document.querySelectorAll(".reviser .progbody section:not(.pfold) .ptile")];
-  const step = tiles.length ? Math.min(60, 1200 / tiles.length) : 0;
   let t = 150;
-  tiles.forEach((el, i) => A(el, [{opacity: 0, transform: "scale(.4)"},
-    {opacity: 1, transform: "scale(1.08)", offset: .7}, {opacity: 1, transform: "none"}],
-    {delay: t + i * step, duration: 290, easing: "ease-out"}));
-  t += tiles.length ? (tiles.length - 1) * step + 290 + 130 : 0;
+  t += popTiles([...document.querySelectorAll(".reviser .progbody section:not(.pfold) .ptile")], t);
   const fb = document.querySelector(".reviser .pfoldbtn");
   if (fb) {
     A(fb, [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}],
