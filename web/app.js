@@ -2923,10 +2923,10 @@ async function renderRessources() {
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Ressources"><button class="smtab" id="rtab" type="button"
       aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
-      <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
+      <div class="rtop"><div class="rtoprow"><a class="rhome" href="#/">← Accueil</a>
       <div class="rtoggle" id="mode"><span data-v="fiches">Fiches</span><button type="button" role="switch"
         aria-checked="${texts}" aria-label="Afficher les textes" class="${texts ? "on" : ""}"><i></i></button><span
-        data-v="textes">Textes</span></div>
+        data-v="textes">Textes</span></div></div>
       ${texts ? "" : `<div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>`}
       ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
       </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
