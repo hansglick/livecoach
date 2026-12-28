@@ -2117,8 +2117,9 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
   const col = allow ? Object.fromEntries([...its, ...ext].map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]]))
     : null;
   const lab = id => `<span>${mixed((item(id).titre || item(id).label).split(" — ")[0])}</span>`;
-  const lg = id => nofiche ? `<span class="tlg"><i style="background:${col[id]}"></i>${lab(id)}</span>`
-    : `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home data-fiche="${esc(id)}"><i${
+  // item de la légende : un clic affiche sa fiche pédagogique sous le texte (Lectures ciblées comprises)
+  const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
+    data-fiche="${esc(id)}"><i${
     col ? ` style="background:${col[id]}"` : ""}></i>${lab(id)}</button>`;
   // légende hors de l'encadré, à droite, à la hauteur de la 1re ligne du texte, puis collée en haut de l'écran
   // pendant le défilement ; rubriques (« Items à réviser », « Piqûre de rappel » repliable) séparées par un trait,
@@ -2782,7 +2783,7 @@ const NOMOTION = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- lectures ciblées (plateforme de révision) ----------
 // barre de gauche : « ← Accueil », filtre « À réviser » / « Rappel », liste des textes (leçons débloquées) qui
 // contiennent un item de ce filtre, sans chapitres ; à droite le texte (un mot surligné ouvre sa fiche pédagogique
-// puis, s'il en a une, sa fiche racine ; la légende n'est pas cliquable)
+// puis, s'il en a une, sa fiche racine ; un item de la légende ouvre sa fiche pédagogique)
 const LV = {filter: localStorage.getItem("prof-lfilter") || "reviser", text: null};
 async function renderLectures() {
   const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
