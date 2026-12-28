@@ -2682,10 +2682,13 @@ function railIntro(box) {
       RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); });
   })();
 }
-// texte choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
-function unveilText() {
-  const box = document.querySelector(".exo.reading.covered");
-  if (box) requestAnimationFrame(() => box.classList.replace("covered", "uncover"));
+// texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
+async function unveilText(fiche = false) {
+  const box = document.querySelector(fiche ? ".fichebox.covered" : ".exo.reading.covered");
+  if (!box) return;
+  const fr = box.querySelector("iframe");  // fiche : attendre qu'elle ait sa hauteur
+  for (let i = 0; i < 40 && fr && fr.isConnected && !fr.offsetHeight; i++) await new Promise(r => setTimeout(r, 50));
+  requestAnimationFrame(() => box.classList.replace("covered", "uncover"));
 }
 const NOMOTION = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -2802,15 +2805,16 @@ async function renderRessources() {
     if (!tlist.some(x => x.lesson === RV.text)) RV.text = tlist.length ? tlist[0].lesson : null;
     const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
     const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
-    const first = intro && (texts ? !!t : !!RV.cur), shown = pick && texts && t; intro = false; pick = false;
+    const first = intro && (texts ? !!t : !!RV.cur), shown = pick && (texts ? !!t : !!RV.cur);
+    intro = false; pick = false;
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
-    const cov = first || shown ? " covered" : "";
+    const cov = first || shown ? " covered" : "";  // texte ou fiche
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading${cov}">${
       textHtml(t, false, false,
       allow, rappel, false, false, RV.text)}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div
-        class="fichebox${first ? " covered" : ""}" id="fichebox"><iframe
+        class="fichebox${cov}" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Ressources"><button class="smtab" id="rtab" type="button"
@@ -2835,12 +2839,12 @@ async function renderRessources() {
       if (b.dataset.c) { RV.open[b.dataset.c] = !RV.open[b.dataset.c]; draw(); return; }
       if (b.dataset.tc) { RV.topen[b.dataset.tc] = !RV.topen[b.dataset.tc]; draw(); return; }
       if (b.dataset.t) { RV.text = b.dataset.t; SE.root = null; pick = true; draw(); scrollTo({top: 0}); return; }
-      RV.cur = b.dataset.i; draw(); scrollTo({top: 0});
+      RV.cur = b.dataset.i; pick = true; draw(); scrollTo({top: 0});
     };
     if (texts) { wireText(); wireRappel(); }
     else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
     if (first) railIntro(texts ? document.querySelector(".exo.reading") : $("fichebox"));
-    if (shown) unveilText();
+    if (shown) unveilText(!texts);
   };
   draw();
 }
