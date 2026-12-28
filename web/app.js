@@ -2092,11 +2092,13 @@ function wireRappel() {
     placeLegend(); wireRappel();
   };
 }
-function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false, nofiche = false) {
+// tag : identifiant affiché après « Texte » (Ressources), ex. « 0.38 »
+function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false, nofiche = false,
+  tag = "") {
   CUR_TEXT = t;
   TEXT_OPTS = allow ? {allow, rappel, open: openR, nofiche} : null;
   const {legend, body} = textParts(t, wait, seance, allow, rappel, openR, nofiche);
-  return `<div class="ptitle">Texte</div><div class="tbody" id="tbody">
+  return `<div class="ptitle">Texte${tag ? ` · ${esc(tag)}` : ""}</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
       aria-label="Écouter le texte">${ICON_PLAY}</button></div>
@@ -2768,7 +2770,7 @@ async function renderRessources() {
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t, false, false,
-      allow, rappel, false)}</div></div>
+      allow, rappel, false, false, RV.text)}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
