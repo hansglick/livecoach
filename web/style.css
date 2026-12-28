@@ -1298,3 +1298,37 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 .lvslist b { font-weight: 600; white-space: nowrap; }
 .lvsnone { margin: 6px 8px; color: var(--grey); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .lvsaves:not([hidden]) .lvsbtn { animation: none; } }
+
+/* sommaire de la séance : frise fixe à gauche des encadrés, à droite de la languette */
+.stoc { position: fixed; left: 86px; width: 172px; z-index: 25; font-size: 13.5px; color: var(--grey);
+  transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+html:has(.smenu.open) .stoc { transform: translateX(112px); }
+.sthead { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer;
+  font-size: 12px; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2); }
+.sthead svg { width: 13px; height: 13px; transform: rotate(90deg); transition: transform .3s; }
+.stoc.folded .sthead svg { transform: none; }
+.stoc.folded { left: 112px; }  /* replié : à droite de « ← Accueil », sur un petit fond (lisible au défilement) */
+.stoc.folded .sthead { background: var(--bg); border-radius: 4px; padding: 0 6px; margin-left: -6px; }
+.stbody { display: grid; grid-template-rows: 1fr; margin-top: 8px;
+  transition: grid-template-rows .3s ease, opacity .25s; }
+.stoc.folded .stbody { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+#stlist { overflow: hidden; min-height: 0; list-style: none; margin: 0; padding: 0 0 0 2px; position: relative; }
+#stlist::before { content: ""; position: absolute; left: 6.25px; top: 12px; bottom: 12px; width: 1.5px;
+  background: #d6c9f5; }
+#stlist button { display: flex; align-items: flex-start; gap: 9px; width: 100%; border: 0; background: none;
+  padding: 4px 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+#stlist button i { flex: none; width: 10px; height: 10px; margin-top: .45em; border-radius: 50%; position: relative;
+  border: 1.5px solid #d6c9f5; background: var(--bg); transition: background .25s, border-color .25s; }
+#stlist button span { display: flex; flex-direction: column; min-width: 0; }
+#stlist button b { font-weight: 400; }
+#stlist button small { font-size: 12px; color: var(--grey-2); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+#stlist button small.he { text-align: left; }
+#stlist button:hover, #stlist button.on { color: var(--ink); }
+#stlist button.on i { background: var(--violet); border-color: var(--violet); }
+#stlist li.new { animation: stin .35s ease-out; }
+@keyframes stin { from { opacity: 0; transform: translateX(-8px); } }
+/* sommaire déplié : les encadrés rétrécissent (centrés) pour ne pas passer sous lui */
+html.has-toc #view .col > :is(.panel, .fichewrap, .verdict), html.has-toc #view .homefiche > .fichewrap {
+  max-width: calc(100% - 510px); margin-left: auto; margin-right: auto; }
+@media (prefers-reduced-motion: reduce) { .stoc, .stbody, #stlist li.new { transition: none; animation: none; } }

@@ -226,6 +226,89 @@ async function route() {
   (views[page] || renderMenu)();
 }
 
+// ---------- sommaire de la séance ----------
+// en séance, à gauche des encadrés : une frise (trait violet pâle, une pastille par encadré, dans l'ordre de la page),
+// fixe pendant le défilement ; « Sommaire » à la hauteur du petit titre du premier encadré. Il suit les encadrés
+// affichés (une fiche fermée disparaît du sommaire), la pastille de l'encadré en haut de l'écran est violette, un clic
+// place l'encadré en haut de l'écran ; repliable (seul « Sommaire » reste). Déplié, les encadrés rétrécissent pour
+// lui laisser la place.
+let TOC_SIG = "", TOC_RAF = 0;
+const TOC_FOLD = () => !!localStorage.getItem("prof-toc-fold");
+function tocEl() {
+  let t = $("stoc");
+  if (t) return t;
+  document.body.insertAdjacentHTML("beforeend", `<nav class="stoc" id="stoc" aria-label="Sommaire" hidden><button
+    class="sthead" id="sthead" type="button"><span>Sommaire</span>${ICON_CHEVRON}</button><div class="stbody"><ul
+    id="stlist"></ul></div></nav>`);
+  t = $("stoc");
+  $("sthead").onclick = () => {
+    if (TOC_FOLD()) localStorage.removeItem("prof-toc-fold"); else localStorage.setItem("prof-toc-fold", "1");
+    tocSync(true);
+  };
+  $("stlist").onclick = e => {
+    const a = e.target.closest("[data-k]"), el = a && TOC_ELS[+a.dataset.k];
+    if (el && el.isConnected) scrollTo({top: el.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
+  };
+  return t;
+}
+let TOC_ELS = [];
+// encadrés de la séance, dans l'ordre de la page : [élément, titre, précision]
+function tocEntries() {
+  const name = id => (item(id).titre || item(id).label).split(" — ")[0];
+  if (document.querySelector("#view .panel.programme")) return [];  // programme de la séance : pas de sommaire
+  return [...document.querySelectorAll("#view .col > .panel, #view .col > .fichewrap, #view .homefiche > .fichewrap")]
+    .filter(el => el.offsetHeight && !el.closest("[hidden]")).map(el => {
+      if (el.matches(".fichewrap")) {
+        const rt = el.querySelector(".rootbox .rtitle");
+        if (rt) return [el, "Fiche shoresh", rt.textContent.trim(), true];
+        const fr = el.querySelector("iframe"), k = fr && decodeURIComponent((fr.getAttribute("src") || "")
+          .split("#k=")[1] || "").split("|");
+        const its = k ? S.course.items.filter(x => x.fiche && x.fiche.id === k[0]) : [];
+        const it = its.find(x => String(x.fiche.rang) === k[1]) || its[0];
+        return [el, "Fiche pédagogique", it ? name(it.id) : "", false];
+      }
+      const t = el.querySelector(":scope > .ptitle");
+      return t ? [el, t.textContent.replace(/\s+/g, " ").trim(), "", false] : null;
+    }).filter(Boolean);
+}
+function tocSync(force = false) {
+  const t = tocEl(), es = S.onSeance ? tocEntries() : [];
+  const fold = TOC_FOLD();
+  document.documentElement.classList.toggle("has-toc", es.length > 0 && !fold);
+  t.hidden = !es.length;
+  t.classList.toggle("folded", fold);
+  $("sthead").setAttribute("aria-expanded", !fold);
+  if (!es.length) { TOC_SIG = ""; return; }
+  // « Sommaire » à la hauteur du petit titre du premier encadré (page en haut) ; replié (les encadrés reprennent toute
+  // la largeur), sur la ligne de « ← Accueil »
+  const p0 = fold ? $("homelink") : es[0][0].querySelector(".ptitle") || es[0][0];
+  t.style.top = `${Math.max(12, p0.getBoundingClientRect().top + scrollY)}px`;
+  const sig = es.map(e => e.slice(1).join("|")).join("¦");
+  TOC_ELS = es.map(e => e[0]);
+  if (sig !== TOC_SIG || force) {
+    const old = new Set(TOC_SIG.split("¦"));
+    $("stlist").innerHTML = es.map(([, n, sub, he], k) => `<li${TOC_SIG && !old.has([n, sub, he].join("|"))
+      ? ' class="new"' : ""}><button type="button" data-k="${k}"><i></i><span><b>${esc(n)}</b>${sub
+      ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</span></button></li>`).join("");
+    TOC_SIG = sig;
+  }
+  tocSpy();
+}
+// pastille violette : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
+function tocSpy() {
+  const bs = [...document.querySelectorAll("#stlist [data-k]")];
+  if (!bs.length) return;
+  let cur = 0;
+  TOC_ELS.forEach((el, k) => { if (el.isConnected && el.getBoundingClientRect().top <= 140) cur = k; });
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = TOC_ELS.length - 1;
+  bs.forEach((b, k) => b.classList.toggle("on", k === cur));
+}
+function tocLater() { cancelAnimationFrame(TOC_RAF); TOC_RAF = requestAnimationFrame(() => tocSync()); }
+new MutationObserver(tocLater).observe($("view"), {childList: true, subtree: true, attributes: true,
+  attributeFilter: ["hidden", "class"]});
+addEventListener("scroll", tocSpy, {passive: true});
+addEventListener("resize", tocLater);
+
 // ---------- accueil ----------
 function renderLogin() {
   let mode = "login";
