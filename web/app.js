@@ -2789,7 +2789,7 @@ async function renderLectures() {
   const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
   const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
   const tall = [...tl].reverse();
-  $("homelink").hidden = true;
+  // « ← Accueil » habituel en haut à gauche : visible languette repliée, recouvert par la barre ouverte
   let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
   LV.text = null;  // à l'arrivée : le texte le plus récent
   let pick = false;  // texte choisi dans la liste : dévoilé de haut en bas, comme en séance
@@ -2860,7 +2860,7 @@ async function renderRessources() {
     }
     return h;
   };
-  $("homelink").hidden = true;  // le lien « ← Accueil » est dans la barre
+  // « ← Accueil » habituel en haut à gauche : visible languette repliée, recouvert par la barre ouverte
   let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
   RV.text = null; RV.cur = null;  // à l'arrivée : le texte ou la fiche la plus récente
   let pick = false;  // texte choisi dans la liste : dévoilé de haut en bas, comme en séance
