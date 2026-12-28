@@ -836,7 +836,7 @@ function reviserIntro(root = document.querySelector(".reviser")) {
   const slide = [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}];
   // titre écrit lettre à lettre : le texte entier est posé (invisible), les lettres apparaissent une à une,
   // rien ne bouge pendant l'écriture
-  const CH = 40;
+  const CH = root.querySelector("#begin") ? 20 : 40;  // programme : écriture deux fois plus rapide
   const write = (el, t0) => {  // renvoie la fin de l'écriture
     const txt = el.textContent.replace(/\s+/g, " ").trim();
     el.setAttribute("aria-label", txt);
