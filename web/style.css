@@ -837,10 +837,11 @@ html.dark .hrev .hbul { color: var(--ink); }
 .tplay.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 @media (prefers-reduced-motion: reduce) { .tplay.pop { animation: none; } }
 /* séance : la fenêtre Texte se dévoile de haut en bas, comme une fiche */
-/* (découpe élargie à gauche pour ne pas couper la légende, placée hors de l'encadré) */
-.exo.reading.covered { clip-path: inset(0 0 100% -100vw); }
+/* (découpe élargie des deux côtés pour ne pas couper la légende, placée hors de l'encadré) */
+.exo.reading.covered { clip-path: inset(0 -100vw 100% -100vw); }
 .exo.reading.uncover { animation: unveilR 2.4s cubic-bezier(.45, 0, .25, 1) both; }
-@keyframes unveilR { from { clip-path: inset(0 0 100% -100vw); } to { clip-path: inset(0 0 -100vh -100vw); } }
+@keyframes unveilR { from { clip-path: inset(0 -100vw 100% -100vw); }
+  to { clip-path: inset(0 -100vw -100vh -100vw); } }
 /* puis chaque passage se surligne : balayage commun (fond + liseré de 3 px), de droite à gauche */
 .ttext mark.tm.pre { --hb: var(--tbg); --hl: var(--tc); --lw: 3px; }
 .ttext mark.tm.pre.on { animation: hsweep .6s ease-out forwards; }
@@ -857,9 +858,10 @@ mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
    comme Progression) */
 mark.tm { color: inherit; cursor: pointer; border-radius: 3px; padding: 0 .04em; border-bottom: 3px solid; }
 mark.tm:hover { filter: brightness(.93); }
-/* légende hors de l'encadré, à gauche (alignée contre le texte) : la colonne va de la 1re ligne du texte (top posé
-   en JS) au bas de l'encadré ; son contenu reste collé en haut de l'écran pendant le défilement. Sur un écran
-   étroit, elle déborde à gauche, masquée (#view coupe le débordement). */
+/* légende hors de l'encadré, à gauche (alignée contre le texte) quand la barre latérale est ouverte, à droite
+   (.lgr) quand elle est repliée : la colonne va de la 1re ligne du texte (top posé en JS) au bas de l'encadré ;
+   son contenu reste collé en haut de l'écran pendant le défilement. Sur un écran étroit, elle déborde, masquée
+   (#view coupe le débordement). */
 .exo.reading { position: relative; }
 #view { overflow-x: clip; }
 .tlegend { position: absolute; right: calc(100% + 28px); top: 0; bottom: 0; font-size: 16px; text-align: right;
@@ -868,6 +870,10 @@ mark.tm:hover { filter: brightness(.93); }
   gap: 4px; }
 .tlegend .tlg { align-items: flex-start; text-align: right; font-size: 15px; line-height: 1.35; }
 .tlegend .tlg i { margin-top: 3px; }
+.exo.reading.lgr .tlegend { right: auto; left: calc(100% + 28px); text-align: left;
+  width: clamp(150px, calc((100vw - 100%) / 2 - 56px), 260px); }
+.exo.reading.lgr .tlegend .tlin { align-items: flex-start; }
+.exo.reading.lgr .tlegend .tlg { text-align: left; }
 .tlegend hr { align-self: stretch; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .tlegend .tlcap { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
   margin-bottom: 2px; }
