@@ -2785,9 +2785,10 @@ const TEXT_LIST_INTRO = {
     const els = [m.querySelector(".rtoggle"), m.querySelector("#rlist .rcap"), m.querySelector(".rcount"),
       ...rows.flatMap(r => [...r.children])];
     const holds = els.map(hold).filter(Boolean);
-    // surbrillance retenue : ligne sans fond blanc, texte clair
-    const hl = on && on.animate([{backgroundColor: "transparent", color: "#e8e8e8"},
-      {backgroundColor: "transparent", color: "#e8e8e8"}], {duration: 1e6});
+    // surbrillance retenue : ligne sans fond, texte des autres lignes (couleurs de la barre, voir --rm-*)
+    const ink = getComputedStyle(m).getPropertyValue("--rm-ink").trim() || "#e8e8e8";
+    const hl = on && on.animate([{backgroundColor: "transparent", color: ink},
+      {backgroundColor: "transparent", color: ink}], {duration: 1e6});
     return {rows, on, holds, hl};
   },
   async run(m, wait, {rows, on, holds, hl}) {
@@ -2821,12 +2822,15 @@ const TEXT_LIST_INTRO = {
     if (list.scrollTop > 0) { list.scrollTo({top: 0, behavior: "smooth"}); await wait(550); }
     pop(m.querySelector(".rtoggle"), 320);
     await wait(420);
-    if (on) {  // balayage : le fond blanc gagne la ligne de gauche à droite, le texte passe au noir
+    if (on) {  // balayage : le fond de la sélection gagne la ligne de gauche à droite, le texte change de couleur
       if (hl) hl.cancel();
-      on.animate([{backgroundColor: "transparent", backgroundImage: "linear-gradient(#fff, #fff)",
-        backgroundRepeat: "no-repeat", backgroundSize: "0% 100%", color: "#e8e8e8"},
-        {backgroundColor: "transparent", backgroundImage: "linear-gradient(#fff, #fff)",
-          backgroundRepeat: "no-repeat", backgroundSize: "100% 100%", color: "#111"}],
+      const v = k => getComputedStyle(m).getPropertyValue(k).trim();
+      const ink = v("--rm-ink") || "#e8e8e8", bg = `linear-gradient(${v("--rm-on-bg") || "#fff"}, ${
+        v("--rm-on-bg") || "#fff"})`, ink2 = v("--rm-on-ink") || "#111";
+      on.animate([{backgroundColor: "transparent", backgroundImage: bg,
+        backgroundRepeat: "no-repeat", backgroundSize: "0% 100%", color: ink},
+        {backgroundColor: "transparent", backgroundImage: bg,
+          backgroundRepeat: "no-repeat", backgroundSize: "100% 100%", color: ink2}],
         {duration: 400, easing: "cubic-bezier(.4, 0, .2, 1)"});
       await wait(550);
     }
