@@ -2664,6 +2664,26 @@ function niceTicks(max) {
   return out;
 }
 
+// arrivée sur Ressources / Lectures ciblées : seule la languette est visible ; elle s'ouvre (la barre pousse la page à
+// droite), la fiche se dévoile de haut en bas comme en séance (son bord droit sort de l'écran), puis elle se referme.
+// Un clic sur la languette pendant l'animation l'interrompt (la fiche s'affiche d'un coup).
+function railIntro(box) {
+  const m = $("rmenu"), T = [], live = () => m && m.isConnected && box.isConnected;
+  if (!m || !box) return;
+  const wait = (ms, f) => new Promise(r => T.push(setTimeout(() => { if (live()) f(); r(); }, ms)));
+  $("rtab").addEventListener("click", () => { T.forEach(clearTimeout); box.classList.remove("covered", "uncover"); },
+    {once: true});
+  (async () => {
+    await wait(350, () => { RV.menu = true; m.classList.add("open"); });
+    const fr = box.querySelector("iframe");  // fiche pédagogique : attendre qu'elle ait sa hauteur
+    for (let i = 0; i < 40 && fr && live() && !fr.offsetHeight; i++) await wait(50, () => {});
+    await wait(500, () => box.classList.replace("covered", "uncover"));
+    await wait(2400 + 400, () => {
+      RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); });
+  })();
+}
+const NOMOTION = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 // ---------- lectures ciblées (plateforme de révision) ----------
 // barre de gauche : « ← Accueil », filtre « À réviser » / « Rappel », liste des textes (leçons débloquées) qui
 // contiennent un item de ce filtre, sans chapitres ; à droite le texte (un mot surligné ouvre sa fiche pédagogique
@@ -2675,6 +2695,8 @@ async function renderLectures() {
   const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
   const tall = [...tl].reverse();
   $("homelink").hidden = true;
+  let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
+  LV.text = null;  // à l'arrivée : le texte le plus récent
   const draw = async () => {
     const list = tall.filter(x => (x.items || []).some(i => (LV.filter === "rappel" ? rappel : allow).has(i)));
     if (!list.some(x => x.lesson === LV.text)) LV.text = list.length ? list[0].lesson : null;
@@ -2682,7 +2704,8 @@ async function renderLectures() {
     const row = x => `<button class="rit${x.lesson === LV.text ? " on" : ""}" type="button"
       data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
       </button>`;
-    $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
+    const first = intro && t; intro = false;
+    $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Lectures ciblées"><button class="smtab" id="rtab" type="button"
       aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a><div class="rseg" id="lfilter">${[["reviser",
@@ -2690,7 +2713,8 @@ async function renderLectures() {
         class="${LV.filter === v ? "on" : ""}">${lab}</button>`).join("")}</div></div>
       <div class="rlist" id="rlist">${list.length ? list.map(row).join("")
         : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${t ? `<div class="rtextw"><div
-      class="panel exo reading">${textHtml(t, false, false, allow, rappel, LV.filter === "rappel", true)}</div></div>
+      class="panel exo reading${first ? " covered" : ""}">${textHtml(t, false, false, allow, rappel,
+      LV.filter === "rappel", true)}</div></div>
       <div class="fanchor"></div>` : ""}</div>`;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
       $("rmenu").classList.toggle("open", RV.menu); };
@@ -2700,6 +2724,7 @@ async function renderLectures() {
     $("rlist").onclick = e => { const b = e.target.closest("[data-t]");
       if (b) { LV.text = b.dataset.t; SE.root = null; draw(); scrollTo({top: 0}); } };
     if (t) { wireText(); wireRappel(); }
+    if (first) railIntro(document.querySelector(".exo.reading"));
   };
   draw();
 }
@@ -2739,6 +2764,8 @@ async function renderRessources() {
     return h;
   };
   $("homelink").hidden = true;  // le lien « ← Accueil » est dans la barre
+  let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
+  RV.text = null; RV.cur = null;  // à l'arrivée : le texte ou la fiche la plus récente
   // du plus récent au plus ancien (ordre du cours inversé), dans les deux tris
   const items = [...st.items].reverse(), chap = x => (item(x.id).lesson || "0").split(".")[0];
   const cur = items.length ? chap(items[0]) : "0";
@@ -2767,13 +2794,16 @@ async function renderRessources() {
     if (!tlist.some(x => x.lesson === RV.text)) RV.text = tlist.length ? tlist[0].lesson : null;
     const t = texts && RV.text ? await api(`/text/${encodeURIComponent(RV.text)}`) : null;
     const n = texts ? tlist.length : items.length, what = texts ? "texte" : "fiche";
+    const first = intro && (texts ? !!t : !!RV.cur); intro = false;
     const seg = (id, opts, cur) => `<div class="rseg" id="${id}">${opts.map(([v, lab]) => `<button data-v="${v}"
       type="button" class="${cur === v ? "on" : ""}">${lab}</button>`).join("")}</div>`;
-    const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading">${textHtml(t, false, false,
+    const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading${first ? " covered" : ""}">${
+      textHtml(t, false, false,
       allow, rappel, false, false, RV.text)}</div></div>
-      <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div class="fichebox" id="fichebox"><iframe
+      <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div
+        class="fichebox${first ? " covered" : ""}" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
-    $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu ? " open" : ""}" id="rmenu"
+    $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Ressources"><button class="smtab" id="rtab" type="button"
       aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
@@ -2800,6 +2830,7 @@ async function renderRessources() {
     };
     if (texts) { wireText(); wireRappel(); }
     else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
+    if (first) railIntro(texts ? document.querySelector(".exo.reading") : $("fichebox"));
   };
   draw();
 }
