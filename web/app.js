@@ -2249,8 +2249,8 @@ function highlightText(onEnd) {
       return;
     }
     const g = groups[i++], r = g[0].getBoundingClientRect();
-    if (r.top < 20 || r.bottom > innerHeight - 20) {
-      moved = true; scrollBy({top: r.top - innerHeight / 3, behavior: "smooth"}); }
+    const out = r.top < 20 || r.bottom > innerHeight - 20;  // passage hors de l'écran : la page défile d'abord
+    if (out) { moved = true; scrollBy({top: r.top - innerHeight / 3, behavior: "smooth"}); }
     SE.introTimer = setTimeout(() => {
       g.forEach(m => m.classList.add("on"));
       SE.introTimer = setTimeout(next, step);
