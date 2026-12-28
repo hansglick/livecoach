@@ -737,11 +737,11 @@ async function renderReviser() {
 // tuiles qui apparaissent une à une (pop rapide), à partir de t (ms) ; rend la durée de la série (+ une pause)
 function popTiles(tiles, t) {
   if (!tiles.length) return 0;
-  const step = Math.min(90, 1800 / tiles.length);
+  const step = Math.min(130, 2600 / tiles.length);
   tiles.forEach((el, i) => el.animate([{opacity: 0, transform: "scale(.4)"},
     {opacity: 1, transform: "scale(1.08)", offset: .7}, {opacity: 1, transform: "none"}],
-    {fill: "backwards", delay: t + i * step, duration: 400, easing: "ease-out"}));
-  return (tiles.length - 1) * step + 400 + 130;
+    {fill: "backwards", delay: t + i * step, duration: 520, easing: "ease-out"}));
+  return (tiles.length - 1) * step + 520 + 130;
 }
 
 // arrivée sur « Items à réviser » : titre et rubriques déjà là ; les tuiles apparaissent une à une (pop rapide),
