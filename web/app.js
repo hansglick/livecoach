@@ -2974,7 +2974,7 @@ async function renderRessources() {
   const cur = items.length ? chap(items[0]) : "0";
   if (!RV.cur && items.length) RV.cur = items[0].id;
   // comme les textes : fiches rangées par milestone, numérotées pour l'élève dans leur ordre d'apparition au sein
-  // du milestone (« 05 »), puce + numéro en italique + titre (+ R(t) à droite)
+  // du milestone (« 05 »), puce + numéro en italique + titre
   const inum = {}, icnt = {};
   for (const x of st.items) {
     const c = chap(x);
@@ -2982,8 +2982,8 @@ async function renderRessources() {
   }
   const row = x => `<button class="rit${x.id === RV.cur ? " on" : ""}" type="button" data-i="${esc(x.id)}"><span
     class="rdot" aria-hidden="true"></span><span class="tnum">${inum[x.id]}</span><span
-    class="rlab">${mixed(item(x.id).label.replace(/^\d+\.\d+[a-z]?\s*·\s*/, ""))}</span><span
-    class="rpct">${pct(x.r)}</span></button>`;  // titre sans l'identifiant de leçon (« 1.43 · »)
+    class="rlab">${mixed(item(x.id).label.replace(/^\d+\.\d+[a-z]?\s*·\s*/, ""))}</span></button>`;
+  // titre sans l'identifiant de leçon (« 1.43 · ») ; pas de R(t)
   const fcount = `<p class="rcount">${items.length} fiche${items.length > 1 ? "s" : ""}</p>`;
   const list = () => {
     if (RV.sort === "bac") return BINS.map(([k, n]) => [n, items.filter(x => x.bin === k)]).filter(g => g[1].length)
