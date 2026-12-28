@@ -767,8 +767,8 @@ html.dark .hrev .hbul { color: var(--ink); }
 /* la barre, en s'ouvrant, pousse la fiche vers la droite (de sa largeur) */
 .col:has(> .rmenu.open) > :not(.sbar) { transform: translateX(min(400px, 92vw)); }
 .rtop { padding: 26px 26px 18px; border-bottom: 1px solid #2e2e2e; }
-.rtop .smcap { text-align: left; margin: 14px 0 12px; font-size: 13.5px; }
-.rhome { display: block; width: max-content; margin-bottom: 26px; color: #bdbdbd; font-size: 17.5px;
+.rtop .smcap { text-align: left; margin: 14px 0 12px; font-size: 10px; }
+.rhome { display: block; width: max-content; margin-bottom: 26px; color: #bdbdbd; font-size: 13px;
   text-decoration: none; }  /* une ligne vide avant le double bouton Fiches / Textes */
 .rhome:hover { color: #fff; }
 /* Ressources : « ← Accueil » et l'interrupteur Fiches / Textes sur la même ligne, à droite ; l'interrupteur de tri
@@ -780,11 +780,11 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rtopgrid .rtoggle span:first-child { grid-column: 2; justify-self: end; }
 .rtopgrid .rtoggle span { white-space: nowrap; }
 .rseg { display: flex; width: max-content; border: 1px solid #444; border-radius: 999px; overflow: hidden; }
-.rseg button { border: 0; background: none; color: #bbb; font: inherit; font-size: 16px; padding: 6px 20px;
+.rseg button { border: 0; background: none; color: #bbb; font: inherit; font-size: 12px; padding: 6px 20px;
   cursor: pointer; }
 .rseg button.on { background: #fff; color: #111; }
 /* interrupteur Fiches / Textes : rail gris, bouton blanc, mentions grises de part et d'autre */
-.rtoggle { display: flex; align-items: center; gap: 12px; width: max-content; color: #8c8c8c; font-size: 16px; }
+.rtoggle { display: flex; align-items: center; gap: 12px; width: max-content; color: #8c8c8c; font-size: 12px; }
 .rtoggle span { cursor: pointer; }
 .rtoggle button { position: relative; width: 48px; height: 26px; border: 0; border-radius: 999px; background: #555;
   padding: 0; cursor: pointer; flex: none; }
@@ -798,30 +798,30 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rchap:is([data-tc], [data-c]) .rn { margin-left: 12px; }
 .rlist { flex: 1; overflow-y: auto; padding: 8px 12px 24px; scrollbar-color: #555 #111; }
 .rlist::-webkit-scrollbar { width: 12px; } .rlist::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
-.rcap { color: #8c8c8c; font-size: 16px; padding: 20px 10px 6px; margin: 0; }
+.rcap { color: #8c8c8c; font-size: 12px; padding: 20px 10px 6px; margin: 0; }
 .rit { display: flex; gap: 14px; align-items: baseline; width: 100%; border: 0; background: none; color: #e8e8e8;
-  font: inherit; font-size: 18px; line-height: 1.3; text-align: left; padding: 10px 12px;
+  font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left; padding: 3.5px 12px;
   border-radius: 8px; cursor: pointer; }
 .rit:hover { background: #262626; }
 .rit.on { background: #fff; color: #111; }
-.rit .idx { color: #8c8c8c; font-size: 15.5px; flex: none; }
-.rit .rpct { margin-left: auto; color: #8c8c8c; font-size: 16px; flex: none; }
+.rit .idx { color: #8c8c8c; font-size: 11.5px; flex: none; }
+.rit .rpct { margin-left: auto; color: #8c8c8c; font-size: 12px; flex: none; }
 .rit.on .idx, .rit.on .rpct { color: #666; }
 /* textes : puce de la couleur du titre, numéro de l'élève dans le milestone (« 05 ») en italique, nombre de textes
    en bas à droite de la liste, en italique */
 .rit .rdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
   position: relative; top: -.3em; margin-right: -4px; }  /* sur la 1re ligne du titre, comme le numéro */
-.rit .tnum { color: #8c8c8c; font-size: 15.5px; font-style: italic; flex: none; width: 1.5em;
+.rit .tnum { color: #8c8c8c; font-size: 11.5px; font-style: italic; flex: none; width: 1.5em;
   font-variant-numeric: tabular-nums; }  /* largeur fixe : les titres commencent tous au même endroit */
 .rit.on .tnum { color: #666; }
-.rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 14px; color: #8c8c8c; }
+.rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 10.5px; color: #8c8c8c; }
 .rchap { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: none; color: #fff;
-  font: inherit; font-size: 18px; text-align: left; padding: 14px 12px; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 13.5px; text-align: left; padding: 14px 12px; border-radius: 8px; cursor: pointer;
   margin-top: 8px; }
 .rchap:hover { background: #262626; }
-.rpm { width: 27px; height: 27px; flex: none; border: 1px solid #777; border-radius: 50%; display: grid;
+.rpm { width: 21px; height: 21px; flex: none; border: 1px solid #777; border-radius: 50%; display: grid;
   place-items: center; line-height: 1; }
-.rchap .rn { margin-left: auto; color: #8c8c8c; font-size: 16px; flex: none; }
+.rchap .rn { margin-left: auto; color: #8c8c8c; font-size: 12px; flex: none; }
 /* essai : barre de Ressources et Lectures ciblées aux couleurs inversées (fond blanc, texte noir, sélection noire) ;
    la languette reste noire. Pour revenir à la barre noire : supprimer ce bloc. */
 .smenu.rmenu, html.dark .smenu.rmenu { background: #fff; color: #111; box-shadow: 1px 0 0 #e2e2e2;
