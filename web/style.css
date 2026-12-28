@@ -822,22 +822,6 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rpm { width: 21px; height: 21px; flex: none; border: 1px solid #777; border-radius: 50%; display: grid;
   place-items: center; line-height: 1; }
 .rchap .rn { margin-left: auto; color: #8c8c8c; font-size: 12px; flex: none; }
-/* essai : barre de Ressources et Lectures ciblées aux couleurs inversées (fond blanc, texte noir, sélection noire) ;
-   la languette reste noire. Pour revenir à la barre noire : supprimer ce bloc. */
-.smenu.rmenu, html.dark .smenu.rmenu { background: #fff; color: #111; box-shadow: 1px 0 0 #e2e2e2;
-  --rm-ink: #222; --rm-on-bg: #111; --rm-on-ink: #fff; }
-.rmenu .rtop { border-bottom-color: #e2e2e2; }
-.rmenu .rhome { color: #555; } .rmenu .rhome:hover { color: #111; }
-.rmenu .rseg { border-color: #ccc; } .rmenu .rseg button { color: #555; }
-.rmenu .rseg button.on { background: #111; color: #fff; }
-.rmenu .rtoggle { color: #777; }
-.rmenu .rtoggle button { background: #c8c8c8; } .rmenu .rtoggle button i { background: #111; }
-.rmenu .rlist { scrollbar-color: #c8c8c8 #fff; } .rmenu .rlist::-webkit-scrollbar-thumb { background: #c8c8c8; }
-.rmenu .rcap, .rmenu .rcount, .rmenu .rit .tnum, .rmenu .rit .idx, .rmenu .rit .rpct, .rmenu .rchap .rn { color: #777; }
-.rmenu .rit { color: var(--rm-ink); } .rmenu .rit:hover, .rmenu .rchap:hover { background: #ededed; }
-.rmenu .rit.on { background: var(--rm-on-bg); color: var(--rm-on-ink); }
-.rmenu .rit.on .tnum, .rmenu .rit.on .idx, .rmenu .rit.on .rpct { color: #aaa; }
-.rmenu .rchap { color: #111; } .rmenu .rpm { border-color: #999; }
 /* lecture d'un texte (séance et ressources) : titre gras au centre, bouton lecture à sa droite, texte qui défile dans
    son cadre, drapeau français pour la traduction ; tailles proportionnelles aux réglages de la fenêtre Exercice */
 .exo.reading.ilater.shown { opacity: 1; }
