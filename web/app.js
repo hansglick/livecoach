@@ -739,22 +739,22 @@ async function renderReviser() {
 function reviserIntro() {
   const A = (el, kf, o) => el.animate(kf, {fill: "backwards", ...o});
   const tiles = [...document.querySelectorAll(".reviser .progbody section:not(.pfold) .ptile")];
-  const step = tiles.length ? Math.min(45, 900 / tiles.length) : 0;
+  const step = tiles.length ? Math.min(60, 1200 / tiles.length) : 0;
   let t = 150;
   tiles.forEach((el, i) => A(el, [{opacity: 0, transform: "scale(.4)"},
     {opacity: 1, transform: "scale(1.08)", offset: .7}, {opacity: 1, transform: "none"}],
-    {delay: t + i * step, duration: 220, easing: "ease-out"}));
-  t += tiles.length ? (tiles.length - 1) * step + 220 + 100 : 0;
+    {delay: t + i * step, duration: 290, easing: "ease-out"}));
+  t += tiles.length ? (tiles.length - 1) * step + 290 + 130 : 0;
   const fb = document.querySelector(".reviser .pfoldbtn");
   if (fb) {
     A(fb, [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}],
-      {delay: t, duration: 450, easing: "ease-out"});
-    t += 450;
+      {delay: t, duration: 600, easing: "ease-out"});
+    t += 600;
   }
   // un seul balayage : le trait et la mention, découverts au même rythme selon leur position
   const hr = document.querySelector(".reviser .progbody .sep:last-child"), lk = $("ppract");
   if (!hr || !lk) return;
-  const D = 700, h = hr.getBoundingClientRect(), l = lk.getBoundingClientRect();
+  const D = 900, h = hr.getBoundingClientRect(), l = lk.getBoundingClientRect();
   const sweep = [{clipPath: "inset(-4px 100% -4px 0)"}, {clipPath: "inset(-4px 0 -4px 0)"}];
   A(hr, sweep, {delay: t, duration: D, easing: "linear"});
   A(lk, sweep, {delay: t + D * Math.max(0, l.left - h.left) / h.width, duration: D * l.width / h.width,
