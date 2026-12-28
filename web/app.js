@@ -2823,8 +2823,8 @@ async function renderLectures() {
         "À réviser"], ["rappel", "Rappel"]].map(([v, lab]) => `<button data-v="${v}" type="button"
         class="${LV.filter === v ? "on" : ""}">${lab}</button>`).join("")}</div></div>
       <div class="rlist" id="rlist">${list.length ? list.map(row).join("") + `<p class="rcount">${list.length}
-        texte${list.length > 1 ? "s" : ""}</p>` : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${
-      t ? `<div class="rtextw"><div
+        texte${list.length > 1 ? "s" : ""}</p>` : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div>
+      </nav>${t ? `<div class="rtextw"><div
       class="panel exo reading${first || shown ? " covered" : ""}">${textHtml(t, false, false, allow, rappel,
       LV.filter === "rappel", true, textTag(LV.text, nums))}</div></div>
       <div class="fanchor"></div>` : ""}</div>`;
