@@ -1684,13 +1684,12 @@ function drawMain0(s) {
 // la page défile. Le livre ouvert l'ouvre et la ferme.
 // fiche d'une racine (clic sur un mot suivi d'un astérisque) : mêmes dimensions et même ouverture que la fiche vidéo
 // (dévoilement de haut en bas) ; titre : la racine (centrée, en gras), dessous le mot cliqué sous sa forme de base
-// (gris, −33 %) ; le sens de la racine (texte justifié, racine en gras, police
-// = 37,5 % de celle de la phrase de l'énoncé), puis les mots exemples (comme dans hebrew-app, sans l'image)
+// (gris, −33 %) ; le sens de la racine (texte justifié, racine en gras, même taille que la description de la règle
+// d'une fiche pédagogique : 17 px), puis les mots exemples (comme dans hebrew-app, sans l'image)
 function rootBox(anim = false) {
   const o = SE.root;
   if (!o) return "";
-  const r = o.r, ref = document.querySelector("#view .exo .sent, #view .exo .frs");
-  const size = ref ? parseFloat(getComputedStyle(ref).fontSize) * 0.5 : 26;  // description : +33 %
+  const r = o.r;
   const k = r.sens.indexOf(r.r), sens = k < 0 ? esc(r.sens)
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
   return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
@@ -1698,7 +1697,7 @@ function rootBox(anim = false) {
     <div class="rlemma"><b class="he" dir="rtl">${esc(r.l)}</b>${r.li ? ` <i>– ${mixed(r.li)}</i>` : ""}</div>
     ${r.tr ? `<div class="rtr">${esc(r.tr[0].toUpperCase() + r.tr.slice(1))}</div>` : ""}
     <div class="rtitle he" dir="rtl">${esc(r.r)}</div>
-    <p class="rsens" style="font-size:${size}px">${sens}</p><hr>
+    <p class="rsens">${sens}</p><hr>
     <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
       <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>
     </div>`;
