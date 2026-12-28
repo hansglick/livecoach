@@ -1077,7 +1077,12 @@ function freezePast() {
   if (!col) return;
   col.querySelector(".sbar").insertAdjacentHTML("afterend", `<div class="pastbar">Question précédente ·
     ${p.i + 1} / ${p.steps.length}</div>`);
-  $("introgow")?.remove();
+  // le bouton de l'étape disparaît ; lecture : son repère reste (les fiches ouvertes depuis le texte se placent après)
+  const go = $("introgow");
+  if (go && go.matches(".fanchor")) {
+    go.replaceWith(Object.assign(document.createElement("div"), {className: "fanchor"}));
+  }
+  else go?.remove();
   col.insertAdjacentHTML("beforeend", `<div class="verdict pastgo"><button class="btn" id="pastback"
     type="button">Retour à la séance</button></div>`);
   $("pastback").onclick = () => pastExit();
