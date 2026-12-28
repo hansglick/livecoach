@@ -1179,7 +1179,7 @@ html.dark .hgseg { background: #555; }
 .programme.reviser { max-width: none; width: 67%; }
 .reviser .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
 .reviser .progbody .sep:last-child { border-top-color: var(--ink); }
-.reviser .ppract { color: var(--ink); margin-top: 0; }  /* écart avec le trait : 18 px au lieu de 36 */
+.reviser .ppract { color: var(--ink); margin-top: -9px; }  /* écart avec le trait : 9 px */
 .reviser .ppract svg { color: var(--grey-2); }
 /* programme de la séance : statistiques de l'item sous sa tuile (logo courbe de l'accueil, puis les chiffres) */
 .pstats { flex: 0 0 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; margin: 2px 0 6px;
