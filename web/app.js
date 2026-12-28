@@ -2144,13 +2144,13 @@ function wireRappel() {
     placeLegend(); wireRappel();
   };
 }
-// tag : identifiant affiché après « Texte » (Ressources, Lectures ciblées), ex. « 0.38 »
+// tag : HTML affiché après « Texte » (Ressources, Lectures ciblées), ex. « גור · 07 » (voir textTag)
 function textHtml(t, wait = false, seance = false, allow = null, rappel = null, openR = false, nofiche = false,
   tag = "") {
   CUR_TEXT = t;
   TEXT_OPTS = allow ? {allow, rappel, open: openR, nofiche} : null;
   const {legend, body} = textParts(t, wait, seance, allow, rappel, openR, nofiche);
-  return `<div class="ptitle">Texte${tag ? ` · ${esc(tag)}` : ""}</div><div class="tbody" id="tbody">
+  return `<div class="ptitle">Texte${tag ? ` · ${tag}` : ""}</div><div class="tbody" id="tbody">
     <div class="thead"><span></span><h3 class="ttitle he" id="ttitle" dir="rtl">${esc(t.title)}</h3><button
       class="tplay${wait ? " wait" : ""}" id="tplay" type="button" data-audio="${esc(t.audio)}" title="Écouter le texte"
       aria-label="Écouter le texte">${ICON_PLAY}</button></div>
@@ -2780,6 +2780,20 @@ async function unveilText(fiche = false) {
 }
 const NOMOTION = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// textes rangés par milestone (chapitre 0 → גור, 1 → תלמיד, … 4 → צבר) et numérotés pour l'élève dans leur ordre
+// d'apparition au sein du milestone, sur deux chiffres (5e texte de גור : « 05 »)
+const MILESTONE_HE = ["גור", "תלמיד", "בחור", "ותיק", "צבר"];
+const milestone = lesson => `<bdi lang="he">${MILESTONE_HE[+lesson.split(".")[0]] || ""}</bdi>`;
+function textNums(tl) {
+  const n = {}, out = {};
+  for (const x of tl) {
+    const c = x.lesson.split(".")[0];
+    n[c] = (n[c] || 0) + 1; out[x.lesson] = String(n[c]).padStart(2, "0");
+  }
+  return out;
+}
+const textTag = (lesson, nums) => `${milestone(lesson)} · ${nums[lesson] || ""}`;
+
 // ---------- lectures ciblées (plateforme de révision) ----------
 // barre de gauche : « ← Accueil », filtre « À réviser » / « Rappel », liste des textes (leçons débloquées) qui
 // contiennent un item de ce filtre, sans chapitres ; à droite le texte (un mot surligné ouvre sa fiche pédagogique
@@ -2789,7 +2803,7 @@ async function renderLectures() {
   const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
   const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
   const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
-  const tall = [...tl].reverse();
+  const tall = [...tl].reverse(), nums = textNums(tl);
   // « ← Accueil » habituel en haut à gauche : visible languette repliée, recouvert par la barre ouverte
   let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
   LV.text = null;  // à l'arrivée : le texte le plus récent
@@ -2811,7 +2825,7 @@ async function renderLectures() {
       <div class="rlist" id="rlist">${list.length ? list.map(row).join("")
         : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div></nav>${t ? `<div class="rtextw"><div
       class="panel exo reading${first || shown ? " covered" : ""}">${textHtml(t, false, false, allow, rappel,
-      LV.filter === "rappel", true, LV.text)}</div></div>
+      LV.filter === "rappel", true, textTag(LV.text, nums))}</div></div>
       <div class="fanchor"></div>` : ""}</div>`;
     $("rtab").onclick = () => { RV.menu = !RV.menu; localStorage.setItem("prof-rmenu", RV.menu ? "1" : "0");
       $("rmenu").classList.toggle("open", RV.menu); };
@@ -2838,7 +2852,7 @@ const RV = {sort: "chrono", cur: null, open: {}, menu: localStorage.getItem("pro
   mode: localStorage.getItem("prof-rmode") || "fiches", text: null, topen: {}};
 async function renderRessources() {
   const [st, tl] = await Promise.all([api("/state"), api("/texts")]);
-  const tall = [...tl].reverse(), tchap = x => x.lesson.split(".")[0];
+  const tall = [...tl].reverse(), tchap = x => x.lesson.split(".")[0], nums = textNums(tl);
   // surlignage : items à réviser (en chantier, en bonne voie) ; piqûres de rappel sur demande dans la légende
   const allow = new Set(st.items.filter(x => x.bin === "insuffisant" || x.bin === "satisfaisant").map(x => x.id));
   const rappel = new Set(st.items.filter(x => x.bin === "eprouver").map(x => x.id));
@@ -2846,20 +2860,20 @@ async function renderRessources() {
   const tlist = tall;
   let tcur = "0";
   const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
-    data-t="${esc(x.lesson)}"><span class="idx">${esc(x.lesson)}</span><span class="rlab">${mixed(x.title)}</span>
-    </button>`;
+    data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
+    <span class="rlab">${mixed(x.title)}</span></button>`;
   const tlistHtml = () => {
     const by = {};
     for (const x of tlist) (by[tchap(x)] ||= []).push(x);
-    let h = `<div class="rcap">Chapitre ${tcur} · ${esc(CHAPTERS[tcur] || "")}</div>${(by[tcur] || []).map(trow)
-      .join("")}`;
+    let h = `<div class="rcap">MILESTONE ${milestone(tcur)}</div>${(by[tcur] || []).map(trow).join("")}`;
     for (const c of Object.keys(by).filter(c => c !== tcur).sort().reverse()) {
       const o = RV.topen[c], n = by[c].length;
-      h += `<button class="rchap" type="button" data-tc="${c}"><span class="rpm">${o ? "−" : "+"}</span><span>Chapitre
-        ${c} · ${esc(CHAPTERS[c] || "")}</span><span class="rn">${n} texte${n > 1 ? "s" : ""}</span></button>${o
+      h += `<button class="rchap" type="button" data-tc="${c}"><span class="rpm">${o ? "−" : "+"}</span><span>MILESTONE
+        ${milestone(c)}</span><span class="rn">${n} texte${n > 1 ? "s" : ""}</span></button>${o
         ? by[c].map(trow).join("") : ""}`;
     }
-    return h;
+    // nombre de textes : en bas à droite, à la fin de la liste
+    return h + `<p class="rcount">${tlist.length} texte${tlist.length > 1 ? "s" : ""}</p>`;
   };
   // « ← Accueil » habituel en haut à gauche : visible languette repliée, recouvert par la barre ouverte
   let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
@@ -2900,7 +2914,7 @@ async function renderRessources() {
     const cov = first || shown ? " covered" : "";  // texte ou fiche
     const content = texts ? (t ? `<div class="rtextw"><div class="panel exo reading${cov}">${
       textHtml(t, false, false,
-      allow, rappel, false, false, RV.text)}</div></div>
+      allow, rappel, false, false, textTag(RV.text, nums))}</div></div>
       <div class="fanchor"></div>` : "") : RV.cur ? `<div class="fichewrap"><div
         class="fichebox${cov}" id="fichebox"><iframe
         id="ficheframe" scrolling="no" title="Fiche vidéo" src="${ficheUrl(RV.cur)}"></iframe></div></div>` : "";
@@ -2909,7 +2923,7 @@ async function renderRessources() {
       aria-label="Afficher ou masquer la liste">${ICON_CHEVRON}</button>
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a>
       ${seg("mode", [["fiches", "Fiches"], ["textes", "Textes"]], RV.mode)}
-      <div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>
+      ${texts ? "" : `<div class="smcap">Ressources · ${n} ${what}${n > 1 ? "s" : ""}</div>`}
       ${texts ? "" : seg("sort", [["chrono", "Ordre du cours"], ["bac", "Par bac"]], RV.sort)}
       </div><div class="rlist" id="rlist">${n ? texts ? tlistHtml() : list()
         : `<p class="rcap">Ta liste est vide : lance une première séance.</p>`}</div></nav>${content}</div>`;

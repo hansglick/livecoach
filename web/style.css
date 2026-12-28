@@ -786,6 +786,13 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rit .idx { color: #8c8c8c; font-size: 15.5px; flex: none; }
 .rit .rpct { margin-left: auto; color: #8c8c8c; font-size: 16px; flex: none; }
 .rit.on .idx, .rit.on .rpct { color: #666; }
+/* textes : puce de la couleur du titre, numéro de l'élève dans le milestone (« 05 ») en italique, nombre de textes
+   en bas à droite de la liste, en italique */
+.rit .rdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  align-self: center; margin-right: -4px; }
+.rit .tnum { color: #8c8c8c; font-size: 15.5px; font-style: italic; flex: none; }
+.rit.on .tnum { color: #666; }
+.rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 14px; color: #8c8c8c; }
 .rchap { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: none; color: #fff;
   font: inherit; font-size: 18px; text-align: left; padding: 14px 12px; border-radius: 8px; cursor: pointer;
   margin-top: 8px; }
