@@ -2755,22 +2755,83 @@ function niceTicks(max) {
 // arrivée sur Ressources / Lectures ciblées : seule la languette est visible ; elle s'ouvre (la barre pousse la page à
 // droite), la fiche se dévoile de haut en bas comme en séance (son bord droit sort de l'écran), puis elle se referme.
 // Un clic sur la languette pendant l'animation l'interrompt (la fiche s'affiche d'un coup).
-function railIntro(box) {
+function railIntro(box, list = null) {
   const m = $("rmenu"), T = [], live = () => m && m.isConnected && box.isConnected;
   if (!m || !box) return;
-  const wait = (ms, f) => new Promise(r => T.push(setTimeout(() => { if (live()) f(); r(); }, ms)));
-  $("rtab").addEventListener("click", () => { T.forEach(clearTimeout); box.classList.remove("covered", "uncover"); },
-    {once: true});
+  const wait = (ms, f = () => {}) => new Promise(r => T.push(setTimeout(() => { if (live()) f(); r(); }, ms)));
+  // la liste animée (textes) : tout est caché d'emblée (animations en attente), avant même l'ouverture
+  const shown = list ? list.prepare(m) : null;
+  $("rtab").addEventListener("click", () => {
+    T.forEach(clearTimeout); box.classList.remove("covered", "uncover");
+    m.getAnimations({subtree: true}).forEach(a => a.finish()); }, {once: true});
   (async () => {
     await wait(350, () => { RV.menu = true; m.classList.add("open"); });
+    if (list) await list.run(m, wait, shown);
     const fr = box.querySelector("iframe");  // fiche pédagogique : attendre qu'elle ait sa hauteur
-    for (let i = 0; i < 40 && fr && live() && !fr.offsetHeight; i++) await wait(50, () => {});
-    await wait(500, () => box.classList.replace("covered", "uncover"));
+    for (let i = 0; i < 40 && fr && live() && !fr.offsetHeight; i++) await wait(50);
+    await wait(list ? 0 : 500, () => box.classList.replace("covered", "uncover"));
     await wait(2400 + 400, () => {
       RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); });
   })();
 }
-// texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
+// arrivée sur Ressources > Textes : la barre s'ouvre presque vide (« ← Accueil » seul) ; le nom du milestone fait un
+// pop ; chaque ligne arrive (puce en pop, puis numéro et titre), la liste suivant les lignes si elle déborde ; le
+// nombre de textes apparaît ; la liste remonte, l'interrupteur fait un pop ; le texte le plus récent passe en
+// surbrillance (balayage de gauche à droite) ; puis la fiche se dévoile et la barre se replie (railIntro)
+const TEXT_LIST_INTRO = {
+  prepare(m) {
+    const hold = el => el && el.animate([{opacity: 0}, {opacity: 0}], {duration: 1e6});
+    const rows = [...m.querySelectorAll("#rlist .rit, #rlist .rchap")], on = m.querySelector("#rlist .rit.on");
+    const els = [m.querySelector(".rtoggle"), m.querySelector("#rlist .rcap"), m.querySelector(".rcount"),
+      ...rows.flatMap(r => [...r.children])];
+    const holds = els.map(hold).filter(Boolean);
+    // surbrillance retenue : ligne sans fond blanc, texte clair
+    const hl = on && on.animate([{backgroundColor: "transparent", color: "#e8e8e8"},
+      {backgroundColor: "transparent", color: "#e8e8e8"}], {duration: 1e6});
+    return {rows, on, holds, hl};
+  },
+  async run(m, wait, {rows, on, holds, hl}) {
+    const free = el => holds.filter(a => a.effect.target === el).forEach(a => a.cancel());
+    const A = (el, kf, o) => { free(el); return el.animate(kf, {fill: "backwards", easing: "ease-out", ...o}); };
+    const pop = (el, d) => el && A(el, [{opacity: 0, transform: "scale(.6)"},
+      {opacity: 1, transform: "scale(1.08)", offset: .6}, {opacity: 1, transform: "none"}], {duration: d});
+    const list = $("rlist");
+    await wait(450);  // barre ouverte
+    const cap = m.querySelector("#rlist .rcap");
+    if (cap) { pop(cap, 320); await wait(260); }
+    // lignes : puce (ou « + » d'un milestone replié) en pop, puis numéro et titre glissent depuis la gauche
+    for (const r of rows) {
+      const [first, ...rest] = r.children;
+      if (first) A(first, [{opacity: 0, transform: "scale(0)"}, {opacity: 1, transform: "scale(1.8)", offset: .6},
+        {opacity: 1, transform: "none"}], {duration: 200});
+      rest.forEach(c => A(c, [{opacity: 0, transform: "translateX(-8px)"}, {opacity: 1, transform: "none"}],
+        {delay: 110, duration: 240, easing: "cubic-bezier(.2,.7,.2,1)"}));
+      const bottom = r.offsetTop + r.offsetHeight + 8;  // la liste suit les lignes qui apparaissent
+      if (bottom > list.scrollTop + list.clientHeight) list.scrollTo({top: bottom - list.clientHeight});
+      await wait(45);
+    }
+    await wait(300);
+    const cnt = m.querySelector(".rcount");
+    if (cnt) {
+      if (cnt.offsetTop + cnt.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTo({top: cnt.offsetTop + cnt.offsetHeight - list.clientHeight + 8});
+      A(cnt, [{opacity: 0}, {opacity: 1}], {duration: 300});
+      await wait(400);
+    }
+    if (list.scrollTop > 0) { list.scrollTo({top: 0, behavior: "smooth"}); await wait(550); }
+    pop(m.querySelector(".rtoggle"), 320);
+    await wait(420);
+    if (on) {  // balayage : le fond blanc gagne la ligne de gauche à droite, le texte passe au noir
+      if (hl) hl.cancel();
+      on.animate([{backgroundColor: "transparent", backgroundImage: "linear-gradient(#fff, #fff)",
+        backgroundRepeat: "no-repeat", backgroundSize: "0% 100%", color: "#e8e8e8"},
+        {backgroundColor: "transparent", backgroundImage: "linear-gradient(#fff, #fff)",
+          backgroundRepeat: "no-repeat", backgroundSize: "100% 100%", color: "#111"}],
+        {duration: 400, easing: "cubic-bezier(.4, 0, .2, 1)"});
+      await wait(550);
+    }
+  },
+};// texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
 async function unveilText(fiche = false) {
   const box = document.querySelector(fiche ? ".fichebox.covered" : ".exo.reading.covered");
   if (!box) return;
@@ -2954,7 +3015,9 @@ async function renderRessources() {
     };
     if (texts) { wireText(); wireRappel(); }
     else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
-    if (first) railIntro(texts ? document.querySelector(".exo.reading") : $("fichebox"));
+    if (first) {
+      railIntro(texts ? document.querySelector(".exo.reading") : $("fichebox"), texts ? TEXT_LIST_INTRO : null);
+    }
     if (shown) unveilText(!texts);
   };
   draw();
