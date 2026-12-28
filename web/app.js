@@ -614,10 +614,15 @@ function levelIntro(geo) {
   A($("lvarrow"), [{opacity: 0, transform: "translateY(-4px)"}, {opacity: 1, transform: "none"}],
     {delay: t - 60, duration: 200});
   A($("lvend"), [{opacity: 0}, {opacity: 1}], {delay: t + 120, duration: 400});
-  A($("lvcur"), [{opacity: 0, transform: "translateX(-10px)"}, {opacity: 1, transform: "none"}],
-    {delay: t + 350, duration: 450});
-  A($("lvcurl"), [{opacity: 0}, {opacity: 1}], {delay: t + 450, duration: 450});
-  t += 700;
+  // triangle : apparaît en haut de la frise, face au haut de la ligne,
+  // puis descend vers ton niveau en ralentissant
+  const cu = $("lvcur"), dy = geo.top - (parseFloat(cu.style.top) + 7);
+  A(cu, [{opacity: 0, transform: `translateY(${dy}px)`}, {opacity: 1, transform: `translateY(${dy}px)`}],
+    {delay: t + 200, duration: 250, easing: "linear"});
+  A(cu, [{transform: `translateY(${dy}px)`}, {transform: "none"}],
+    {delay: t + 450, duration: 1200, easing: "cubic-bezier(.15,.6,.25,1)", composite: "replace"});
+  A($("lvcurl"), [{opacity: 0}, {opacity: 1}], {delay: t + 1550, duration: 450});
+  t += 1700;
   // contour tracé : un tracé SVG par-dessus le bord du bouton, retiré à la fin
   const b = $("lvtoggle"), w = b.offsetWidth, hh = b.offsetHeight;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
