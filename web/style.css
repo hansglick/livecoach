@@ -814,6 +814,11 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rit .tnum { color: #8c8c8c; font-size: 11.5px; font-style: italic; flex: none; width: 1.5em;
   font-variant-numeric: tabular-nums; }  /* largeur fixe : les titres commencent tous au même endroit */
 .rit.on .tnum { color: #666; }
+/* essai : pastilles des items à réviser d'un texte (couleur du type), nom au survol */
+.tdots { flex: none; display: inline-flex; flex-wrap: wrap; gap: 4px; align-self: center; max-width: 40%; }
+.tdot { width: 9px; height: 9px; border-radius: 50%; background: #888; cursor: help; }
+.tdot.t-conjugaison { background: var(--c-conj); } .tdot.t-declinaison { background: var(--c-decl); }
+.tdot.t-concept { background: var(--c-concept); } .tdot.t-interrogatif { background: var(--c-interr); }
 .rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 10.5px; color: #8c8c8c; }
 .rchap { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: none; color: #fff;
   font: inherit; font-size: 13.5px; text-align: left; padding: 14px 12px; border-radius: 8px; cursor: pointer;

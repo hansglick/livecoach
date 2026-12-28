@@ -2949,7 +2949,13 @@ async function renderRessources() {
   let tcur = "0";
   const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
     data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
-    <span class="rlab">${mixed(x.title)}</span></button>`;
+    <span class="rlab">${mixed(x.title)}</span>${tdots(x)}</button>`;
+  // essai : après le titre, une pastille par item à réviser du texte (couleur de son type), son nom au survol
+  const tdots = x => {
+    const its = (x.items || []).filter(id => allow.has(id) && item(id).type);
+    return its.length ? `<span class="tdots">${its.map(id => `<i class="tdot t-${item(id).type}" title="${
+      esc((item(id).titre || item(id).label).split(" — ")[0])}"></i>`).join("")}</span>` : "";
+  };
   const tlistHtml = () => {
     const by = {};
     for (const x of tlist) (by[tchap(x)] ||= []).push(x);
