@@ -744,7 +744,7 @@ function popTiles(tiles, t) {
   return (tiles.length - 1) * step + 520 + 130;
 }
 
-// arrivée sur « Items à réviser » : titre et rubriques déjà là ; les tuiles apparaissent une à une (pop rapide),
+// arrivée sur « Items à réviser » : titre écrit lettre à lettre ; chaque rubrique glisse, puis ses tuiles (pop),
 // puis « Piqûre de rappel » glisse un peu depuis la gauche en apparaissant, puis le trait noir et « Lectures
 // ciblées » se dévoilent ensemble de gauche à droite
 function reviserIntro() {
@@ -756,7 +756,17 @@ function reviserIntro() {
   h2.innerHTML = [...txt].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join("");
   [...h2.children].forEach((sp, i) => A(sp, [{opacity: 0}, {opacity: 0}], {delay: 0, duration: 150 + i * CH}));
   let t = 150 + txt.length * CH + 100;
-  t += popTiles([...document.querySelectorAll(".reviser .progbody section:not(.pfold) .ptile")], t);
+  // chaque rubrique : son nom glisse un peu depuis la gauche en apparaissant (comme « Piqûre de rappel »),
+  // puis ses tuiles
+  for (const sec of document.querySelectorAll(".reviser .progbody section:not(.pfold)")) {
+    const h3 = sec.querySelector("h3");
+    if (h3) {
+      A(h3, [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}],
+        {delay: t, duration: 600, easing: "ease-out"});
+      t += 450;
+    }
+    t += popTiles([...sec.querySelectorAll(".ptile")], t);
+  }
   const fb = document.querySelector(".reviser .pfoldbtn");
   if (fb) {
     A(fb, [{opacity: 0, transform: "translateX(-14px)"}, {opacity: 1, transform: "none"}],
