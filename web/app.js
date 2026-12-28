@@ -749,7 +749,13 @@ function popTiles(tiles, t) {
 // ciblées » se dévoilent ensemble de gauche à droite
 function reviserIntro() {
   const A = (el, kf, o) => el.animate(kf, {fill: "backwards", ...o});
-  let t = 150;
+  // titre écrit lettre à lettre : le texte entier est posé (invisible), les lettres apparaissent une à une,
+  // rien ne bouge pendant l'écriture
+  const h2 = document.querySelector(".reviser h2"), txt = h2.textContent, CH = 40;
+  h2.setAttribute("aria-label", txt);
+  h2.innerHTML = [...txt].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join("");
+  [...h2.children].forEach((sp, i) => A(sp, [{opacity: 0}, {opacity: 0}], {delay: 0, duration: 150 + i * CH}));
+  let t = 150 + txt.length * CH + 100;
   t += popTiles([...document.querySelectorAll(".reviser .progbody section:not(.pfold) .ptile")], t);
   const fb = document.querySelector(".reviser .pfoldbtn");
   if (fb) {
