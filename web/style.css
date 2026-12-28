@@ -1299,8 +1299,8 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 .lvsnone { margin: 6px 8px; color: var(--grey); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .lvsaves:not([hidden]) .lvsbtn { animation: none; } }
 
-/* sommaire de la séance : frise fixe à gauche des encadrés, à droite de la languette */
-.stoc { position: fixed; left: 86px; width: 172px; z-index: 25; font-size: 13.5px; color: var(--grey);
+/* sommaire de la séance : frise fixe à gauche des encadrés (trait à 38 px du bord, texte aligné sous « ← Accueil ») */
+.stoc { position: fixed; left: 28px; width: 172px; z-index: 25; font-size: 13.5px; color: var(--grey);
   transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 html:has(.smenu.open) .stoc { transform: translateX(112px); }
 .sthead { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer;
