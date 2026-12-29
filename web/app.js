@@ -3030,8 +3030,8 @@ const LIST_INTRO = {
       const t0 = performance.now(), from = list.scrollTop;
       const ride = now => {  // la liste suit la tête du train (en remontant seulement)
         if (!list.isConnected) return;
-        const i = Math.min(up.length - 1, Math.floor((now - t0) / STEP)), head = up[i];
-        const want = Math.min(from, Math.max(0, head.offsetTop - 8));
+        const i = Math.min(up.length - 1, Math.max(0, Math.floor((now - t0) / STEP))), head = up[i];
+        const want = Math.min(from, Math.max(0, head.offsetTop - list.offsetTop - 8));
         if (want < list.scrollTop) list.scrollTop = want;
         if (i < up.length - 1) requestAnimationFrame(ride); else list.scrollTo({top: 0, behavior: "smooth"});
       };
