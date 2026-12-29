@@ -695,6 +695,37 @@ function levelIntro(geo) {
   const fr = $("lvfrise");
   let t = 200;
   const D = 2000;
+  // écran trop court pour toute la frise : la vue suit le tracé de la ligne, descend jusqu'au bouton « Changer de
+  // niveau », qui se trace, puis remonte en haut de la frise pour la descente de la flèche orange. L'élève qui fait
+  // défiler la page lui-même reprend la main.
+  const pageY = el => el.getBoundingClientRect().top + scrollY;
+  const btnBottom = () => pageY($("lvbtns")) + $("lvtoggle").offsetHeight + 24;
+  const tall = btnBottom() > innerHeight;
+  let own = true;
+  const stop = () => { own = false; };
+  ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, stop, {once: true, passive: true}));
+  const t0 = performance.now(), frTop = pageY(fr);
+  const glide = (to, dur) => new Promise(done => {
+    const from = scrollY, s0 = performance.now();
+    const step = now => {
+      if (!own || !fr.isConnected) return done();
+      const k = Math.min(1, (now - s0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      scrollTo(0, from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
+  const later = (ms, f) => setTimeout(() => { if (own && fr.isConnected) f(); }, ms);
+  if (tall) {
+    const follow = now => {
+      if (!own || !fr.isConnected) return;
+      const k = Math.min(1, Math.max(0, (now - t0 - t) / D));
+      const want = frTop + geo.top + k * geo.len + 160 - innerHeight;  // pointe du tracé + la carte qui en sort
+      if (want > scrollY) scrollTo(0, want);
+      if (k < 1) requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+  }
   A($("lvline"), [{clipPath: "inset(0 0 100% 0)"}, {clipPath: "inset(0 0 0 0)"}],
     {delay: t, duration: D, easing: "linear"});
   const notches = [...fr.querySelectorAll(".lvnotch")];
@@ -706,21 +737,26 @@ function levelIntro(geo) {
       {delay: at + 180, duration: 520, easing: "cubic-bezier(.2,.7,.2,1)"});
   });
   t += D;
-  // titre et sous-titre, d'un bloc, une fois les cartes affichées : ils montent de quelques pixels en apparaissant
-  A(document.querySelector(".lvhead"), [{opacity: 0, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
-    {delay: t + 300, duration: 600, easing: "ease-out"});
   A($("lvarrow"), [{opacity: 0, transform: "translateY(-4px)"}, {opacity: 1, transform: "none"}],
     {delay: t - 60, duration: 200});
   A($("lvend"), [{opacity: 0}, {opacity: 1}], {delay: t + 120, duration: 400});
+  // ordre : écran court → bouton tracé, remontée, puis titre et flèche orange ; sinon flèche puis bouton
+  const tb = tall ? t + 500 : t + 1700, tc = tall ? tb + 2100 : t;
+  if (tall) {
+    later(t + 150, () => glide(Math.max(scrollY, btnBottom() - innerHeight), 350));
+    later(tb + 1300, () => glide(0, 800));
+  }
+  // titre et sous-titre, d'un bloc, une fois les cartes affichées : ils montent de quelques pixels en apparaissant
+  A(document.querySelector(".lvhead"), [{opacity: 0, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
+    {delay: tc + 300, duration: 600, easing: "ease-out"});
   // triangle : apparaît en haut de la frise, face au haut de la ligne,
   // puis descend vers ton niveau en ralentissant
   const cu = $("lvcur"), dy = geo.top - (parseFloat(cu.style.top) + 7);
   A(cu, [{opacity: 0, transform: `translateY(${dy}px)`}, {opacity: 1, transform: `translateY(${dy}px)`}],
-    {delay: t + 200, duration: 250, easing: "linear"});
+    {delay: tc + 200, duration: 250, easing: "linear"});
   A(cu, [{transform: `translateY(${dy}px)`}, {transform: "none"}],
-    {delay: t + 450, duration: 1200, easing: "cubic-bezier(.15,.6,.25,1)", composite: "replace"});
-  A($("lvcurl"), [{opacity: 0}, {opacity: 1}], {delay: t + 1550, duration: 450});
-  t += 1700;
+    {delay: tc + 450, duration: 1200, easing: "cubic-bezier(.15,.6,.25,1)", composite: "replace"});
+  A($("lvcurl"), [{opacity: 0}, {opacity: 1}], {delay: tc + 1550, duration: 450});
   // contour tracé : un tracé SVG par-dessus le bord du bouton, retiré à la fin
   const b = $("lvtoggle"), w = b.offsetWidth, hh = b.offsetHeight;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -729,11 +765,13 @@ function levelIntro(geo) {
   svg.innerHTML = `<rect x=".75" y=".75" width="${w - 1.5}" height="${hh - 1.5}" rx="${(hh - 1.5) / 2}"
     pathLength="1"/>`;
   $("lvbtns").append(svg);
-  A(b, [{borderColor: "transparent"}, {borderColor: "transparent"}], {duration: t + 900});
-  A(svg, [{opacity: 0}, {opacity: 0}], {duration: t});
+  A(b, [{borderColor: "transparent"}, {borderColor: "transparent"}], {duration: tb + 900});
+  A(svg, [{opacity: 0}, {opacity: 0}], {duration: tb});
   A(svg.firstChild, [{strokeDasharray: 1, strokeDashoffset: 1}, {strokeDasharray: 1, strokeDashoffset: 0}],
-    {delay: t, duration: 900, easing: "ease-in-out"}).finished.then(() => svg.remove(), () => svg.remove());
-  [...b.children].forEach(c => A(c, [{opacity: 0}, {opacity: 1}], {delay: t + 750, duration: 400}));
+    {delay: tb, duration: 900, easing: "ease-in-out"}).finished.then(() => svg.remove(), () => svg.remove());
+  [...b.children].forEach(c => A(c, [{opacity: 0}, {opacity: 1}], {delay: tb + 750, duration: 400}));
+  // fin de l'animation : on ne surveille plus les gestes de l'élève
+  setTimeout(() => ["wheel", "touchstart", "keydown"].forEach(ev => removeEventListener(ev, stop)), tc + 2100);
 }
 
 const FLOPPY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
