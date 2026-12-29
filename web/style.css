@@ -1350,7 +1350,7 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 /* sommaire de la séance : frise fixe, centrée entre le bord gauche de l'écran et le premier encadré (tocSync) */
 /* entrées à 17 px, comme le sens de la racine d'une fiche shoresh ; précisions à 15 px */
 /* sommaire de séance : frise verticale fixe dans l'espace à droite des encadrés (left posé en JS au milieu de cet
-   espace), centrée en hauteur, longue des 2/3 de l'écran ; trait fondu aux deux bouts ; cercles noirs vides, plein
+   espace), centrée en hauteur, longue des 2/3 de l'écran ; trait arrêté aux cercles ; cercles noirs vides, plein
    pour l'encadré en haut de l'écran, dont le nom passe en blanc sur fond noir */
 .stoc { position: fixed; z-index: 25; top: 50%; height: 66.67vh; width: max-content;
   font-size: var(--tocfs, 12px);  /* taille posée en JS : la plus grande (≤ 12 px) qui tient à droite */
@@ -1360,10 +1360,8 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; list-style: none;
   margin: 0; padding: 0; position: relative; }
-#stlist::before { content: ""; position: absolute; left: 11.25px; top: 0; bottom: 0; width: 1.5px;
-  background: var(--ink);
-  -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-  mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+#stlist::before { content: ""; position: absolute; left: 11.25px; top: var(--a, 0); bottom: var(--z, 0);
+  width: 1.5px; background: var(--ink); }  /* trait arrêté au premier et au dernier cercle (--a, --z posés en JS) */
 #stlist li { min-width: 0; }
 #stlist button { display: grid; grid-template-columns: 24px auto; column-gap: 14px; align-items: center; border: 0;
   background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; max-width: 100%; }

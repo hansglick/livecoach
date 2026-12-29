@@ -230,7 +230,7 @@ async function route() {
 
 // ---------- sommaire de la séance ----------
 // en séance, dans l'espace à droite des encadrés : une frise verticale fixe (centrée dans cet espace en largeur et en
-// hauteur, longue des 2/3 de l'écran, fondue aux deux bouts), un cercle vide par encadré dans l'ordre de la page, le
+// hauteur, longue des 2/3 de l'écran, trait arrêté aux cercles), un cercle vide par encadré dans l'ordre de la page, le
 // nom à droite. Elle suit les encadrés affichés (une fiche fermée disparaît) ; l'encadré en haut de l'écran a le
 // cercle plein et son nom en blanc sur fond noir ; un clic amène le haut de l'écran sur le bas de l'encadré précédent
 // (le 1er : page en haut). Pas assez de place à droite : pas de frise.
@@ -306,6 +306,13 @@ function tocSync(force = false) {
   t.classList.remove("measure");
   const fs = w > avail ? Math.max(10, Math.floor(12 * (avail - fix) / Math.max(1, w - fix))) : 12;
   t.style.setProperty("--tocfs", `${fs}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
+  // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
+  const ul = $("stlist"), cs = ul.querySelectorAll("button i");
+  if (cs.length) {
+    const c = i => i.offsetTop + i.offsetHeight / 2;
+    ul.style.setProperty("--a", `${c(cs[0])}px`);
+    ul.style.setProperty("--z", `${ul.clientHeight - c(cs[cs.length - 1])}px`);
+  }
   tocSpy();
 }
 // élément sélectionné : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
