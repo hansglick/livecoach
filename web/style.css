@@ -817,10 +817,12 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rchap:is([data-tc], [data-c]) { justify-content: center; }
 .rchap:is([data-tc], [data-c]) .rn { margin-left: 12px; }
 .rlist { flex: 1; overflow-y: auto; padding: 8px 12px 24px; scrollbar-color: #555 #111; }
-/* liste dans la barre : une seule colonne, aussi large que la ligne la plus longue, à gauche (essai ; « center »
-   pour la centrer) ; les lignes y commencent toutes au même bord (puces alignées) */
-.rlist { display: grid; grid-template-columns: minmax(0, max-content); justify-content: start;
-  align-content: start; }
+/* liste dans la barre : les lignes (puces alignées) dans une colonne à gauche, aussi large que la ligne la plus
+   longue ; les titres de milestone et le bas de liste prennent toute la largeur de la barre (milestone centré,
+   nombre de textes à droite) */
+.rlist { display: grid; grid-template-columns: minmax(0, max-content) 1fr; align-content: start; }
+.rlist > * { grid-column: 1 / -1; }
+.rlist > .rit { grid-column: 1; }
 .rlist::-webkit-scrollbar { width: 12px; } .rlist::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
 .rcap { color: #8c8c8c; font-size: 12px; padding: 20px 10px 6px; margin: 0; }
 .rit { display: flex; gap: 14px; align-items: baseline; width: 100%; border: 0; background: none; color: #e8e8e8;
