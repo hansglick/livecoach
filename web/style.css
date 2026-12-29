@@ -1317,7 +1317,8 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 @media (prefers-reduced-motion: reduce) { .lvsaves:not([hidden]) .lvsbtn { animation: none; } }
 
 /* sommaire de la séance : frise fixe, centrée entre le bord gauche de l'écran et le premier encadré (tocSync) */
-.stoc { position: fixed; left: 28px; width: max-content; max-width: 172px; z-index: 25; font-size: 13.5px;
+/* entrées à 17 px, comme le sens de la racine d'une fiche shoresh ; précisions à 15 px */
+.stoc { position: fixed; left: 28px; width: max-content; max-width: 210px; z-index: 25; font-size: 17px;
   color: var(--grey);
   transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 html:has(.smenu.open) .stoc { transform: translateX(112px); }
@@ -1339,7 +1340,7 @@ html:has(.smenu.open) .stoc { transform: translateX(112px); }
   border: 1.5px solid #d6c9f5; background: var(--bg); transition: background .25s, border-color .25s; }
 #stlist button span { display: flex; flex-direction: column; min-width: 0; }
 #stlist button b { font-weight: 400; }
-#stlist button small { font-size: 12px; color: var(--grey-2); white-space: nowrap; overflow: hidden;
+#stlist button small { font-size: 15px; color: var(--grey-2); white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; }
 #stlist button small.he { text-align: left; }
 #stlist button:hover, #stlist button.on { color: var(--ink); }
