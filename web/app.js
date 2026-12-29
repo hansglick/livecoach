@@ -3016,7 +3016,28 @@ const LIST_INTRO = {
         await wait(400);
       } else { pop(x, 320); await wait(260); }  // titre de milestone ou de bac
     }
-    if (list.scrollTop > 0) { list.scrollTo({top: 0, behavior: "smooth"}); await wait(550); }
+    // fiches : un « train » remonte la liste du bas vers le haut ; chaque puce qu'il touche s'allume 0,3 s dans la
+    // couleur de son type, et la liste remonte avec lui jusqu'à la fiche la plus récente
+    const typed = items.filter(x => x.matches(".rit.rtype"));
+    if (typed.length) {
+      const C = {conjugaison: "--c-conj", declinaison: "--c-decl", concept: "--c-concept", interrogatif: "--c-interr",
+        vocabulaire: "--c-vocab"}, LIT = 300, STEP = 30, up = [...typed].reverse();
+      up.forEach((x, i) => {
+        const k = (x.className.match(/\bt-(\w+)/) || [])[1], c = getComputedStyle(x).getPropertyValue(C[k]).trim();
+        if (c) x.querySelector(".rdot").animate([{backgroundColor: c}, {backgroundColor: c}],
+          {delay: i * STEP, duration: LIT});
+      });
+      const t0 = performance.now(), from = list.scrollTop;
+      const ride = now => {  // la liste suit la tête du train (en remontant seulement)
+        if (!list.isConnected) return;
+        const i = Math.min(up.length - 1, Math.floor((now - t0) / STEP)), head = up[i];
+        const want = Math.min(from, Math.max(0, head.offsetTop - 8));
+        if (want < list.scrollTop) list.scrollTop = want;
+        if (i < up.length - 1) requestAnimationFrame(ride); else list.scrollTo({top: 0, behavior: "smooth"});
+      };
+      if (from > 0) requestAnimationFrame(ride);
+      await wait((up.length - 1) * STEP + LIT);
+    } else if (list.scrollTop > 0) { list.scrollTo({top: 0, behavior: "smooth"}); await wait(550); }
     for (const t of toggles) { t.forEach(c => pop(c, 320)); await wait(120); }
     if (toggles.length) await wait(300);
     if (on) {  // balayage : le fond de la sélection gagne la ligne de gauche à droite, le texte change de couleur
