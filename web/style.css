@@ -594,7 +594,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
   border: 0; border-radius: 0 96px 96px 0; background: #111; color: #fff; cursor: pointer; display: grid;
   place-items: center; }
 /* flèche : centrée dans la languette (44 px), en gras */
-.smtab svg { width: 40px; height: 40px; stroke-width: 3; transition: transform .45s; }
+.smtab svg { width: 20px; height: 20px; stroke-width: 3; transition: transform .45s; }
 .smenu.open .smtab svg { transform: rotate(180deg); }
 .smenu .clock { color: #fff; font-size: 24px; font-weight: 600; }
 .smenu .clock.low { color: var(--orange); }
