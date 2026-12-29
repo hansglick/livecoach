@@ -844,11 +844,10 @@ html.dark .hrev .hbul { color: var(--ink); }
 .tdot.t-conjugaison { background: var(--c-conj); } .tdot.t-declinaison { background: var(--c-decl); }
 .tdot.t-concept { background: var(--c-concept); } .tdot.t-interrogatif { background: var(--c-interr); }
 .rcount { margin: 14px 0 0; padding: 0 12px; text-align: right; font-style: italic; font-size: 10.5px; color: #8c8c8c; }
-/* textes : clé des pastilles à gauche (pastille aux couleurs des types d'item), nombre de textes à droite */
+/* textes : clé des pastilles à gauche (pastille rose), nombre de textes à droite */
 .rcount:has(.tdkey) { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .tdkey { display: inline-flex; align-items: center; gap: 6px; }
-.tdot.tdany { cursor: default; background: conic-gradient(var(--c-conj) 0 25%, var(--c-decl) 0 50%,
-  var(--c-concept) 0 75%, var(--c-interr) 0); }
+.tdot.tdany { cursor: default; background: #ec6fa8; }  /* rose */
 .rchap { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: none; color: #fff;
   font: inherit; font-size: 13.5px; text-align: left; padding: 14px 12px; border-radius: 8px; cursor: pointer;
   margin-top: 8px; }
