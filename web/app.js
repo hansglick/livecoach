@@ -2970,6 +2970,14 @@ function railIntro(box, list = null) {
     $("rtab")?.removeEventListener("click", skip);
   })();
 }
+// déplieurs « + » de la liste de Ressources (milestones repliés, « Plus anciennes ») : tous de la largeur du plus
+// large, contenu calé à gauche (les « + » alignés les uns sous les autres), ce bloc centré dans la barre
+function chapAlign() {
+  const cs = [...document.querySelectorAll("#rlist .rchap")];
+  cs.forEach(c => { c.style.width = "max-content"; });
+  const w = Math.max(0, ...cs.map(c => c.offsetWidth));
+  cs.forEach(c => { c.style.width = `${w}px`; });
+}
 // animation de la liste de Ressources (textes ou fiches), à l'arrivée (barre qui s'ouvre presque vide, « ← Accueil »
 // seul) ou en passant de Fiches à Textes et réciproquement : dans l'ordre de la liste, chaque titre (milestone, bac)
 // fait un pop et chaque ligne arrive (puce en pop, puis numéro et titre), la liste suivant les lignes si elle déborde ;
@@ -3285,6 +3293,7 @@ async function renderRessources() {
       if (b.dataset.t) { RV.text = b.dataset.t; SE.root = null; pick = true; draw(); scrollTo({top: 0}); return; }
       RV.cur = b.dataset.i; pick = true; draw(); scrollTo({top: 0});
     };
+    chapAlign();
     if (texts) { wireText(); wireRappel(); }
     else wireFiche(false);  // même présentation qu'en séance (rubriques pédagogiques seules, sans post-it ni leçons)
     if (first) {

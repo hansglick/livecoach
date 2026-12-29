@@ -814,13 +814,17 @@ html.dark .hrev .hbul { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .rtoggle button i { transition: none; } }
 /* milestones (textes et fiches), ouverts ou repliés : sans soulignement, centrés ; écart avec la 1re puce doublé */
 .rcap.rms { padding-bottom: 12px; text-align: center; }
-.rchap:is([data-tc], [data-c]) { justify-content: center; }
-.rchap:is([data-tc], [data-c]) .rn { margin-left: 12px; }
+/* déplieurs : même largeur (posée en JS, voir chapAlign), contenu à gauche, bloc centré ; serrés les uns sous les
+   autres */
+.rchap:is([data-tc], [data-c]) { justify-content: flex-start; justify-self: center; padding: 6px 12px; }
+.rchap:is([data-tc], [data-c]) .rn { margin-left: auto; padding-left: 12px; }
+.rchap + .rchap { margin-top: 0; }
+.rit + .rchap { margin-top: 14px; }
 .rlist { flex: 1; overflow-y: auto; padding: 8px 12px 24px; scrollbar-color: #555 #111; }
 /* liste dans la barre : les lignes (puces alignées) dans une colonne à gauche, aussi large que la ligne la plus
    longue ; les titres de milestone et le bas de liste prennent toute la largeur de la barre (milestone centré,
    nombre de textes à droite) */
-.rlist { display: grid; grid-template-columns: minmax(0, max-content) 1fr; align-content: start; }
+.rlist { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); align-content: start; }
 .rlist > * { grid-column: 1 / -1; }
 .rlist > .rit { grid-column: 1; }
 /* textes : la ligne remplit la barre ; titre hébreu entier, puis titre français coupé par « … », pastilles au bout */
