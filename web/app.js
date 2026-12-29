@@ -234,6 +234,8 @@ async function route() {
 // affichés (une fiche fermée disparaît du sommaire), la pastille de l'encadré en haut de l'écran est violette, un clic
 // place l'encadré en haut de l'écran ; repliable (seul « Sommaire » reste). Les encadrés gardent leur largeur : à la
 // grande taille de texte, le sommaire déplié peut les chevaucher.
+// retiré pour l'instant (s'intègre mal au design) : TOC_ON = true le remet
+const TOC_ON = false;
 let TOC_SIG = "", TOC_RAF = 0;
 const TOC_FOLD = () => !!localStorage.getItem("prof-toc-fold");
 function tocEl() {
@@ -274,7 +276,7 @@ function tocEntries() {
     }).filter(Boolean);
 }
 function tocSync(force = false) {
-  const t = tocEl(), es = S.onSeance ? tocEntries() : [];
+  const t = tocEl(), es = S.onSeance && TOC_ON ? tocEntries() : [];
   const fold = TOC_FOLD();
   t.hidden = !es.length;
   t.classList.toggle("folded", fold);
@@ -2337,13 +2339,13 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
   const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
     title="${esc((item(id).titre || item(id).label).split(" — ")[0])}" data-fiche="${esc(id)}"><i${
     col ? ` style="background:${col[id]}"` : ""}></i>${lab(id)}</button>`;
-  // légende hors de l'encadré, à droite, à la hauteur de la 1re ligne du texte, puis collée en haut de l'écran
-  // pendant le défilement ; rubriques (« Items à réviser », « Piqûre de rappel » repliable) séparées par un trait,
-  // un item par ligne ; en séance, les items seuls
+  // légende dans l'encadré, sous le texte, entre deux traits (avant la traduction) ; les items se suivent sur
+  // plusieurs lignes ; rubriques « Items à réviser », « Piqûre de rappel » (repliable) ; en séance, les items seuls
   const fold = ext.length ? `${its.length ? "<hr>" : ""}<button class="pfoldbtn" id="trappel" type="button"
-    aria-expanded="${open}"><span>Piqûre de rappel</span>${ICON_CHEVRON}</button>${open ? ext.map(lg).join("") : ""}`
+    aria-expanded="${open}"><span>Piqûre de rappel</span>${ICON_CHEVRON}</button>${open
+    ? `<hr>${ext.map(lg).join("")}` : ""}`
     : "";
-  const legend = !(its.length || ext.length) ? "" : `<div class="tlegend${wait ? " later" : ""}" id="tlegend"><div
+  const legend = !(its.length || ext.length) ? "" : `<div class="tlegend" id="tlegend"><div
     class="tlin">${col ? `${its.length ? `<div class="tlcap">Items à réviser</div>${its.map(lg).join("")}` : ""}${fold}`
     : its.map(lg).join("")}</div></div>`;
   const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`).join("");
@@ -2357,7 +2359,7 @@ function wireRappel() {
     const o = TEXT_OPTS; o.open = !o.open;
     const p = textParts(CUR_TEXT, false, false, o.allow, o.rappel, o.open, o.nofiche);
     $("ttext").innerHTML = p.body; $("tlegend").outerHTML = p.legend;
-    placeLegend(); wireRappel();
+    wireRappel();
   };
 }
 // tag : HTML affiché après « Texte » (Ressources, Lectures ciblées), ex. « גור · 07 » (voir textTag)
@@ -2375,13 +2377,14 @@ function textHtml(t, wait = false, seance = false, allow = null, rappel = null, 
       <div class="reptrack" id="tptrack"><i id="tpfill"></i><b id="tpknob"></b></div><span class="reptime"
       id="tptime"></span></div></div></div>
     <div class="ttext" id="ttext" dir="rtl" lang="he">${body}</div>
-    <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar"><div class="tflag"><button type="button"
-      id="tflag" title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
+    <div class="tend${wait ? " later" : ""}" id="tend"><hr class="tbar">${
+      legend ? `${legend}<hr class="tbar">` : ""}<div class="tflag"><button type="button" id="tflag"
+      title="Afficher la traduction" aria-label="Afficher la traduction" aria-pressed="false">${FLAG_FR}
       </button>${t.title_fr ? `<b class="tfrtitle">${esc(t.title_fr)}</b>` : ""}</div>
       <div class="tfr" id="tfr" hidden>${t.phrases.map(ph => `<p>${ph.sf
         ? `<b class="tspk">${esc(ph.fr.slice(0, ph.sf))}</b>` : ""}${
         esc(ph.fr.slice(ph.sf || 0))}</p>`).join("")}</div></div>
-    </div>${legend}`;
+    </div>`;
 }
 // après le titre hébreu d'un texte (barres latérales) : le titre français, en gris italique, coupé par « … » là où
 // la ligne serait pleine (les pastilles gardent leur place au bout)
@@ -2395,16 +2398,8 @@ function tdots(x, set) {
   return its.length ? `<span class="tdots">${its.map(id => `<i class="tdot t-${item(id).type}" title="${
     esc((item(id).titre || item(id).label).split(" — ")[0])}"></i>`).join("")}</span>` : "";
 }
-// la légende commence à la hauteur de la 1re ligne du texte (recalculé quand le lecteur pousse le texte)
-function placeLegend() {
-  const lg = $("tlegend"), tx = $("ttext");
-  if (lg && tx) lg.style.top = `${tx.offsetTop}px`;
-}
 function wireText() {
   if (TEXT_AUDIO) { TEXT_AUDIO.pause(); TEXT_AUDIO = null; }
-  placeLegend();
-  const plr = $("tplayer");
-  if (plr) plr.addEventListener("transitionend", placeLegend);
   // lecture : le lecteur (celui de la réponse du mode IA) s'ouvre sous le titre en poussant le texte vers le bas ;
   // pendant la lecture, le bouton du titre et celui du lecteur deviennent « stop » (arrêt sur place, reprise au
   // même endroit), puis redeviennent « lecture »
