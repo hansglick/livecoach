@@ -893,9 +893,14 @@ function reviserIntro(root = document.querySelector(".reviser")) {
       {delay: t, duration: 600, easing: "ease-out"});
     return;
   }
-  // plateforme de révision : la rubrique « Lectures ciblées » glisse comme les autres, après « Piqûre de rappel »
+  // plateforme de révision : la rubrique « Lectures ciblées » glisse comme les autres, après « Piqûre de rappel »,
+  // puis son livre ouvert surgit en pop, comme les tuiles
   const pr = root.querySelector(".pread h3");
-  if (pr) A(pr, slide, {delay: t, duration: 600, easing: "ease-out"});
+  if (pr) {
+    A(pr, slide, {delay: t, duration: 600, easing: "ease-out"});
+    const ic = pr.querySelector("svg");
+    if (ic) popTiles([ic], t + 450);
+  }
 }
 
 // ---------- séance ----------
