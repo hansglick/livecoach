@@ -1854,7 +1854,8 @@ function closeFiches(keepPractice = false) {
     document.querySelectorAll("#view [data-practice].on").forEach(x => x.classList.remove("on")); }
   document.querySelector("#view .homefiche")?.remove();
   document.querySelector("#view .homeroot")?.remove();
-  document.querySelectorAll("#view [data-home].on").forEach(x => x.classList.remove("on"));
+  // tuile ou item de légende replié ; pas les passages surlignés d'un texte (« on » = surlignage visible)
+  document.querySelectorAll("#view [data-home].on:not(mark)").forEach(x => x.classList.remove("on"));
   document.querySelectorAll("#view .fichewrap").forEach(x => x.remove());
   if (SE.fiche) { SE.fiche = null; document.querySelector("#view [data-fiche][data-inline]")?.classList.remove("on"); }
   SE.root = null;
