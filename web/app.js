@@ -1861,7 +1861,8 @@ function drawMain0(s) {
   // bouton « next ») est alors gardée telle quelle et remise en place après le redessin de l'exercice
   if ($("hintbtn")) $("hintbtn").onclick = () => {
     const answering = $("answer")?.classList.contains("on");
-    if (!answering && (SE.busy || $("yes").disabled)) return;  // évaluation en cours d'envoi
+    // évaluation en cours d'envoi (mode IA : pas de smileys, seul SE.busy compte)
+    if (!answering && (SE.busy || $("yes")?.disabled)) return;
     SE.hint = !SE.hint; SE.hintAnim = SE.hint ? e.id : null;
     if (SE.hint && !answering) SE.hintUsed = e.id;  // après l'évaluation, la note est déjà donnée
     const ev = answering ? document.querySelector("#view .evalp") : null;
