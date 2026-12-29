@@ -229,34 +229,28 @@ async function route() {
 }
 
 // ---------- sommaire de la séance ----------
-// en séance, à gauche des encadrés : une frise (trait violet pâle, une pastille par encadré, dans l'ordre de la page),
-// fixe pendant le défilement ; « Sommaire » à la hauteur du petit titre du premier encadré. Il suit les encadrés
-// affichés (une fiche fermée disparaît du sommaire), la pastille de l'encadré en haut de l'écran est violette, un clic
-// place l'encadré en haut de l'écran ; repliable (seul « Sommaire » reste). Les encadrés gardent leur largeur : à la
-// grande taille de texte, le sommaire déplié peut les chevaucher.
-// retiré pour l'instant (s'intègre mal au design) : TOC_ON = true le remet
-const TOC_ON = false;
-let TOC_SIG = "", TOC_RAF = 0;
-const TOC_FOLD = () => !!localStorage.getItem("prof-toc-fold");
+// en séance, au-dessus du premier encadré, à sa largeur : une frise horizontale (trait violet pâle, une pastille par
+// encadré dans l'ordre de la page, le nom dessous), collée en haut de l'écran pendant le défilement. Elle suit les
+// encadrés affichés (une fiche fermée disparaît), la pastille de l'encadré en haut de l'écran est violette ; un clic
+// fait défiler jusqu'à ce que le bas de l'encadré précédent arrive juste sous la frise (le 1er : page en haut).
+const TOC_ON = true;
+let TOC_SIG = "", TOC_RAF = 0, TOC_ELS = [];
 function tocEl() {
   let t = $("stoc");
   if (t) return t;
-  document.body.insertAdjacentHTML("beforeend", `<nav class="stoc" id="stoc" aria-label="Sommaire" hidden><button
-    class="sthead" id="sthead" type="button"><span>Sommaire</span>${ICON_CHEVRON}</button><div class="stbody"><ul
-    id="stlist"></ul></div></nav>`);
+  document.body.insertAdjacentHTML("beforeend",
+    `<nav class="stoc" id="stoc" aria-label="Sommaire" hidden><ul id="stlist"></ul></nav>`);
   t = $("stoc");
-  $("sthead").onclick = () => {
-    if (TOC_FOLD()) localStorage.removeItem("prof-toc-fold"); else localStorage.setItem("prof-toc-fold", "1");
-    tocSync(true);
-  };
   $("stlist").onclick = e => {
-    const a = e.target.closest("[data-k]"), el = a && TOC_ELS[+a.dataset.k];
-    if (el && el.isConnected) scrollTo({top: el.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
+    const a = e.target.closest("[data-k]"), k = a ? +a.dataset.k : -1, el = TOC_ELS[k];
+    if (!el || !el.isConnected) return;
+    const prev = TOC_ELS[k - 1];
+    const top = !prev ? 0 : prev.getBoundingClientRect().bottom + scrollY - t.offsetHeight;
+    scrollTo({top: Math.max(0, top), behavior: "smooth"});
   };
   return t;
 }
-let TOC_ELS = [];
-// encadrés de la séance, dans l'ordre de la page : [élément, titre, précision]
+// encadrés de la séance, dans l'ordre de la page : [élément, titre, précision, précision en hébreu]
 function tocEntries() {
   const name = id => (item(id).titre || item(id).label).split(" — ")[0];
   if (document.querySelector("#view .panel.programme")) return [];  // programme de la séance : pas de sommaire
@@ -277,45 +271,35 @@ function tocEntries() {
 }
 function tocSync(force = false) {
   const t = tocEl(), es = S.onSeance && TOC_ON ? tocEntries() : [];
-  const fold = TOC_FOLD();
   t.hidden = !es.length;
-  t.classList.toggle("folded", fold);
-  $("sthead").setAttribute("aria-expanded", !fold);
-  if (!es.length) { TOC_SIG = ""; return; }
-  // « Sommaire » à la hauteur du petit titre du premier encadré (page en haut), replié ou non ; le bloc est centré
-  // entre le bord gauche de l'écran et celui du premier encadré (position sans le décalage de la barre latérale)
-  const p0 = es[0][0].querySelector(".ptitle") || es[0][0];
-  t.style.top = `${Math.max(12, p0.getBoundingClientRect().top + scrollY)}px`;
+  document.documentElement.classList.toggle("tocon", !!es.length);
+  if (!es.length) { TOC_SIG = ""; TOC_ELS = []; return; }
+  // largeur et bord gauche du premier encadré (position sans le décalage de la barre latérale, suivi en CSS)
   let x0 = 0;
   for (let el = es[0][0]; el; el = el.offsetParent) x0 += el.offsetLeft;
-  t.style.left = `${Math.max(8, Math.round((x0 - t.offsetWidth) / 2))}px`;
+  t.style.left = `${x0}px`; t.style.width = `${es[0][0].offsetWidth}px`;
   const sig = es.map(e => e.slice(1).join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]);
   if (sig !== TOC_SIG || force) {
     const old = new Set(TOC_SIG.split("¦"));
     $("stlist").innerHTML = es.map(([, n, sub, he], k) => `<li${TOC_SIG && !old.has([n, sub, he].join("|"))
-      ? ' class="new"' : ""}><button type="button" data-k="${k}"><i></i><span><b>${esc(n)}</b>${sub
-      ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</span></button></li>`).join("");
+      ? ' class="new"' : ""}><button type="button" data-k="${k}"><i></i><b>${esc(n)}</b>${sub
+      ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
-  }
-  // page en haut : la première pastille à la hauteur de la puce de la consigne du premier encadré (sinon 8 px sous
-  // « Sommaire »)
-  const body = t.querySelector(".stbody"), d0 = t.querySelector("#stlist i"),
-    cd = es[0][0].querySelector(".consigne .dot");
-  body.style.marginTop = "";
-  if (d0 && cd) {
-    const a = cd.getBoundingClientRect(), b = d0.getBoundingClientRect();
-    const gap = 8 + (a.top + scrollY + a.height / 2) - (b.top + b.height / 2);
-    if (gap >= 0) body.style.marginTop = `${Math.round(gap)}px`;
   }
   tocSpy();
 }
-// pastille violette : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
+// frise juste au-dessus du premier encadré, puis collée en haut de l'écran ; pastille violette : l'encadré en haut
+// de l'écran, sous la frise (le dernier si on a fait défiler la page jusqu'en bas)
 function tocSpy() {
+  const t = $("stoc");
+  if (!t || t.hidden || !TOC_ELS[0]?.isConnected) return;
+  const y0 = TOC_ELS[0].getBoundingClientRect().top - t.offsetHeight - 8;
+  t.style.top = `${Math.max(0, y0)}px`;
+  t.classList.toggle("stuck", y0 < 0);
   const bs = [...document.querySelectorAll("#stlist [data-k]")];
-  if (!bs.length) return;
   let cur = 0;
-  TOC_ELS.forEach((el, k) => { if (el.isConnected && el.getBoundingClientRect().top <= 140) cur = k; });
+  TOC_ELS.forEach((el, k) => { if (el.isConnected && el.getBoundingClientRect().top <= t.offsetHeight + 40) cur = k; });
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = TOC_ELS.length - 1;
   bs.forEach((b, k) => b.classList.toggle("on", k === cur));
 }
