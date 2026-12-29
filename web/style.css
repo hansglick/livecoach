@@ -278,8 +278,8 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .tchip.kind.creation { border-color: var(--orange); color: var(--orange); }
 /* création : phrase française à traduire et question de l'expression guidée à la taille du focus */
 /* phrase (ou mot) français à traduire (traduction, traduction assistée, vocabulaire) : police habituelle, non grasse,
-   17,9 px (25,5 px × 0,7, le plus petit « Aa ») quel que soit le réglage « Aa » */
-.exo .frs { font-size: 17.9px; font-weight: 400; line-height: 1.5; margin: 14px 0; }
+   25,5 px au petit « Aa » (--fs .7), donc 31 px au moyen et 36,4 px au grand */
+.exo .frs { font-size: calc(25.5px / .7 * var(--fs, 1)); font-weight: 400; line-height: 1.5; margin: 14px 0; }
 .exo .qfr { font-size: calc(25.5px * var(--k)); }
 /* arrivée de l'exercice : « surligné » et le nouveau pronom s'animent 1 s après l'affichage */
 /* surlignage (consigne en français) : balayage commun, de gauche à droite */
