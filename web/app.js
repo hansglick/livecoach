@@ -306,8 +306,7 @@ function tocSync(force = false) {
   const w = t.offsetWidth;
   t.classList.remove("measure");
   const fs = w > avail ? Math.max(12, Math.floor(19 * (avail - fix) / Math.max(1, w - fix))) : 19;
-  // puis 30 % plus petite (13,3 px au plus, 8,4 px au moins)
-  t.style.setProperty("--tocfs", `${Math.round(fs * 7) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
+  t.style.setProperty("--tocfs", `${fs}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
   // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
   const ul = $("stlist"), cs = ul.querySelectorAll("button i");
   if (cs.length) {
