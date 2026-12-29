@@ -277,9 +277,9 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .tchip.kind { background: transparent; border: 1.5px solid var(--grey); color: var(--grey); }
 .tchip.kind.creation { border-color: var(--orange); color: var(--orange); }
 /* création : phrase française à traduire et question de l'expression guidée à la taille du focus */
-/* phrase française à traduire : comme le titre d'une fiche pédagogique affichée (même police, même taille fixe,
-   quel que soit le réglage « Aa », comme le titre de la fiche) */
-.exo .frs { font: 500 25.5px / 1.5 "Space Grotesk", "Inter", system-ui, sans-serif;
+/* phrase (ou mot) français à traduire (traduction, traduction assistée, vocabulaire) : police du titre d'une fiche
+   pédagogique, 17,9 px (25,5 px × 0,7, le plus petit « Aa ») quel que soit le réglage « Aa » */
+.exo .frs { font: 500 17.9px / 1.5 "Space Grotesk", "Inter", system-ui, sans-serif;
   letter-spacing: -.01em; margin: 14px 0; }
 .exo .qfr { font-size: calc(25.5px * var(--k)); }
 /* arrivée de l'exercice : « surligné » et le nouveau pronom s'animent 1 s après l'affichage */
