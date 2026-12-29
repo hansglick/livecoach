@@ -594,7 +594,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
   border: 0; border-radius: 0 96px 96px 0; background: #111; color: #fff; cursor: pointer; display: grid;
   place-items: center; }
 /* flèche : centrée dans la languette (44 px), en gras */
-.smtab svg { width: 20px; height: 20px; stroke-width: 3; transition: transform .45s; }
+.smtab svg { width: 40px; height: 40px; stroke-width: 3; transition: transform .45s; }
 .smenu.open .smtab svg { transform: rotate(180deg); }
 .smenu .clock { color: #fff; font-size: 24px; font-weight: 600; }
 .smenu .clock.low { color: var(--orange); }
@@ -817,6 +817,10 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rchap:is([data-tc], [data-c]) { justify-content: center; }
 .rchap:is([data-tc], [data-c]) .rn { margin-left: 12px; }
 .rlist { flex: 1; overflow-y: auto; padding: 8px 12px 24px; scrollbar-color: #555 #111; }
+/* liste centrée dans la barre : une seule colonne, aussi large que la ligne la plus longue, centrée ; les lignes
+   y commencent toutes au même bord (puces alignées) */
+.rlist { display: grid; grid-template-columns: minmax(0, max-content); justify-content: center;
+  align-content: start; }
 .rlist::-webkit-scrollbar { width: 12px; } .rlist::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
 .rcap { color: #8c8c8c; font-size: 12px; padding: 20px 10px 6px; margin: 0; }
 .rit { display: flex; gap: 14px; align-items: baseline; width: 100%; border: 0; background: none; color: #e8e8e8;
