@@ -1353,7 +1353,7 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
    espace), centrée en hauteur, longue des 2/3 de l'écran ; trait fondu aux deux bouts ; cercles noirs vides, plein
    pour l'encadré en haut de l'écran, dont le nom passe en blanc sur fond noir */
 .stoc { position: fixed; z-index: 25; top: 50%; height: 66.67vh; width: max-content;
-  font-size: var(--tocfs, 19px);  /* taille posée en JS : la plus grande (≤ 19 px) qui tient à droite */
+  font-size: var(--tocfs, 12px);  /* taille posée en JS : la plus grande (≤ 12 px) qui tient à droite */
   color: var(--ink);
   transform: translate(calc(-50% + var(--shx, 0px)), -50%); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 .stoc.noroom { display: none; }
