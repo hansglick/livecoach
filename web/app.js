@@ -2961,8 +2961,8 @@ const LIST_INTRO = {
     }
   },
 };
-// passage Fiches ↔ Textes : la barre reste ouverte ; la liste s'anime (l'interrupteur de tri en pop s'il apparaît),
-// puis le texte ou la fiche se dévoile de haut en bas
+// passage Fiches ↔ Textes : la liste s'anime (l'interrupteur de tri en pop s'il apparaît), puis le texte ou la fiche
+// se dévoile de haut en bas ; à la fin, la barre latérale se replie (comme à l'arrivée sur Ressources)
 function listSwap(box) {
   const m = $("rmenu"), T = [], live = () => m && m.isConnected;
   if (!m) return;
@@ -2973,7 +2973,10 @@ function listSwap(box) {
     box?.classList.remove("covered", "uncover"); }, {once: true});
   (async () => {
     await LIST_INTRO.run(m, wait, st, false);
-    if (live() && box) unveilText(box.matches(".fichebox"));
+    if (live() && box) await unveilText(box.matches(".fichebox"));
+    // fin du dévoilement de la fiche ou du texte : la barre latérale se replie (comme à l'arrivée sur Ressources)
+    await wait(2400 + 400);
+    if (live()) { RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); }
   })();
 }
 // texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
