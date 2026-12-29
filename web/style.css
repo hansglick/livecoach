@@ -588,10 +588,11 @@ html.dark .evalp .vnote .check { stroke: var(--ink); }
 .col > :not(.sbar) { transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 .col:has(> .smenu.open) > :not(.sbar) { transform: translateX(112px); }
 html:has(.smenu.open) { overflow-x: hidden; }
-.smtab { position: absolute; left: 100%; top: 50%; width: 44px; height: 192px; margin-top: -96px; padding: 0 0 0 6px;
+.smtab { position: absolute; left: 100%; top: 50%; width: 44px; height: 192px; margin-top: -96px; padding: 0;
   border: 0; border-radius: 0 96px 96px 0; background: #111; color: #fff; cursor: pointer; display: grid;
   place-items: center; }
-.smtab svg { width: 30px; height: 30px; transition: transform .45s; }  /* languette 44 px d'épaisseur */
+/* flèche : centrée dans la languette (44 px), en gras */
+.smtab svg { width: 40px; height: 40px; stroke-width: 3; transition: transform .45s; }
 .smenu.open .smtab svg { transform: rotate(180deg); }
 .smenu .clock { color: #fff; font-size: 24px; font-weight: 600; }
 .smenu .clock.low { color: var(--orange); }
