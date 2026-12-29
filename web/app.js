@@ -867,7 +867,8 @@ function reviserIntro(root = document.querySelector(".reviser")) {
   }
   const hr = root.querySelector(".progbody .sep:last-child"), D = 900;
   // programme : le dernier trait se découvre de gauche à droite, puis « Commencez! » monte un peu en apparaissant
-  const go = root.querySelector("#begin");
+  // (de même pour « Retour à la séance » des items à réviser de la séance)
+  const go = root.querySelector("#begin, #unbasket");
   if (go) {
     if (hr) { A(hr, [{clipPath: "inset(-4px 100% -4px 0)"}, {clipPath: "inset(-4px 0 -4px 0)"}],
       {delay: t, duration: D, easing: "linear"}); t += D * .6; }
@@ -1046,7 +1047,7 @@ function progGroups(g, names = {}, fold = null, tiles = true) {
 }
 // ouvrir le programme met la séance en pause (chrono figé) ; le refermer la reprend là où elle s'était arrêtée
 function basketToggle(s) {
-  if (!SE.basket) { SE.frozen = remaining(); SE.basket = true; seancePause(); }
+  if (!SE.basket) { SE.frozen = remaining(); SE.basket = true; SE.basketAnim = true; seancePause(); }
   else { SE.basket = false; SE.t0 = Date.now(); SE.rem0 = SE.frozen; SE.frozen = null; seanceBeat(); }
   scrollTo(0, 0); drawMain(s);
 }
@@ -1129,11 +1130,14 @@ function freezePast() {
   if (at) { at.querySelectorAll(".ptile").forEach((x, i) => x.style.setProperty("--i", i)); at.classList.add("go"); }
 }
 function drawBasket(s, bar, wire) {
-  $("view").innerHTML = `<div class="col">${bar}<div class="panel programme"><h2>Items à réviser</h2>
+  $("view").innerHTML = `<div class="col">${bar}<div class="panel programme basket"><h2>Items à réviser</h2>
     ${progGroups(s.basket)}
     <div class="verdict"><button class="btn" id="unbasket" type="button">Retour à la séance</button></div></div></div>`;
   wire();
   $("unbasket").onclick = () => basketToggle(s);
+  // à l'ouverture : mêmes animations que la plateforme de révision (titre écrit, rubriques, tuiles en pop), puis le
+  // bouton monte en apparaissant
+  if (SE.basketAnim) { SE.basketAnim = false; if (!NOMOTION()) reviserIntro(document.querySelector("#view .basket")); }
   // clic sur une tuile : d'abord, sous la tuile, les statistiques de l'item (de tous ses sous-items pour une tuile
   // qui en regroupe) : réussites / évaluations dans la séance, taux de réussite dans la séance, maîtrise R(t) sur tout
   // le parcours ; 3 s plus tard, la fiche s'ouvre (gestion commune, relancée par un clic simulé). Un second clic
