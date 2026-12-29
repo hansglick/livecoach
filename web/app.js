@@ -801,9 +801,13 @@ function levelConfirm(x, lost) {
 async function renderReviser() {
   const st = await api("/state");
   PR = null;
+  // « Lectures ciblées » : dernière rubrique (titre cliquable, livre ouvert noir à sa droite)
+  const read = `<section class="pread"><h3><a class="ppract" id="ppract" href="#/lectures"><span>Lectures
+    ciblées</span>${smIcon("book")}</a></h3></section>`;
+  const pg = progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick");
   $("view").innerHTML = `<div class="col"><div class="panel programme reviser"><h2>Items à réviser</h2>
-    ${progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick")}
-    <a class="ppract" id="ppract" href="#/lectures">${smIcon("book")}<span>Lectures ciblées</span></a></div></div>`;
+    ${pg.includes('class="progbody"') ? pg.replace(/<\/div>\s*$/, `${read}</div>`)
+    : `${pg}<div class="progbody">${read}</div>`}</div></div>`;
   // tuile : « Fiche » (fiche pédagogique, comme en séance) ou « Phrases » (mise en pratique) sous la tuile
   document.querySelector(".reviser").addEventListener("click", ev => {
     const tile = ev.target.closest("[data-pick]"), pb = ev.target.closest("[data-practice]");
@@ -865,7 +869,7 @@ function reviserIntro(root = document.querySelector(".reviser")) {
   if (say) t = write(say, t) + 150;
   // chaque rubrique : son nom glisse un peu depuis la gauche en apparaissant (comme « Piqûre de rappel »),
   // puis ses tuiles
-  for (const sec of root.querySelectorAll(".progbody section:not(.pfold)")) {
+  for (const sec of root.querySelectorAll(".progbody section:not(.pfold):not(.pread)")) {
     const h3 = sec.querySelector("h3");
     if (h3) {
       A(h3, slide, {delay: t, duration: 600, easing: "ease-out"});
@@ -889,14 +893,9 @@ function reviserIntro(root = document.querySelector(".reviser")) {
       {delay: t, duration: 600, easing: "ease-out"});
     return;
   }
-  // un seul balayage : le trait et la mention, découverts au même rythme selon leur position
-  const lk = $("ppract");
-  if (!hr || !lk) return;
-  const h = hr.getBoundingClientRect(), l = lk.getBoundingClientRect();
-  const sweep = [{clipPath: "inset(-4px 100% -4px 0)"}, {clipPath: "inset(-4px 0 -4px 0)"}];
-  A(hr, sweep, {delay: t, duration: D, easing: "linear"});
-  A(lk, sweep, {delay: t + D * Math.max(0, l.left - h.left) / h.width, duration: D * l.width / h.width,
-    easing: "linear"});
+  // plateforme de révision : la rubrique « Lectures ciblées » glisse comme les autres, après « Piqûre de rappel »
+  const pr = root.querySelector(".pread h3");
+  if (pr) A(pr, slide, {delay: t, duration: 600, easing: "ease-out"});
 }
 
 // ---------- séance ----------

@@ -1236,17 +1236,13 @@ html.dark .hgseg { background: #555; }
 .prbtn svg { width: 26px; height: 26px; }
 .pract .prn { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--grey-2); }
 /* plateforme de révision : liste des items de la même largeur que les fiches et les phrases (67 %) ; pas de trait
-   entre les rubriques, seul le dernier (avant « Lectures ciblées ») reste, en noir */
+   entre les rubriques ; « Lectures ciblées » est la dernière rubrique : son titre mène aux lectures, livre ouvert
+   noir à sa droite */
 .programme.reviser { max-width: none; width: 67%; }
 .reviser .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
-/* trait continu, couleur du logo livre ouvert, 25 % plus court que les autres traits */
-.reviser .progbody .sep:last-child { border-top: 1px solid var(--grey-2);
-  width: calc((min(100vw, 900px) - 46px) / 4 * .75);
-  margin-top: 36px; }  /* écart avec la dernière tuile = écart entre le titre et la 1re rubrique */
-/* trait + « Lectures ciblées » : à gauche, alignés sur les rubriques */
-.reviser .progbody .sep:last-child { justify-self: start; }
-.reviser .ppract { color: var(--ink); margin-top: -9px; margin-left: 0; }  /* écart avec le trait : 9 px */
-.reviser .ppract svg { color: var(--grey-2); }
+.reviser .pread .ppract { display: inline-flex; margin: 0; width: auto; font-size: inherit; color: inherit; gap: 8px; }
+.reviser .pread .ppract:hover { color: var(--ink); }
+.reviser .pread .ppract svg { width: 18px; height: 18px; color: var(--ink); }
 /* programme de la séance : statistiques de l'item sous sa tuile (logo courbe de l'accueil, puis les chiffres) */
 .pstats { flex: 0 0 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; margin: 2px 0 6px;
   font-size: 14px; color: var(--grey); animation: spkpop .3s ease-out both; }
