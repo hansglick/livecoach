@@ -886,7 +886,7 @@ function reviserIntro(root = document.querySelector(".reviser")) {
 }
 
 // ---------- séance ----------
-const SE = {menu: !!localStorage.getItem("prof-menu"),
+const SE = {menu: false,
   s: null, hint: false, vq: 0, reveal: false, busy: false, noteN: 0,
   info: false};
 async function renderSeance() {
@@ -894,6 +894,7 @@ async function renderSeance() {
   try { SE.s = await api("/session/start", {}); } catch (e) { $("view").innerHTML = `<p
     class="err">${esc(e.message)}</p>`; return; }
   SE.hint = hintDefault(); SE.reveal = false; SE.fiche = SE.root = null;
+  SE.menu = false;  // séance lancée ou reprise : barre latérale toujours repliée
   // à chaque entrée dans la séance, l'exercice affiché rejoue ses animations
   SE.intro = SE.streamed = SE.toolsShown = null;
   SE.t0 = Date.now(); SE.rem0 = SE.s.remaining;
@@ -1641,7 +1642,7 @@ function drawMain0(s) {
     // arrêt prématuré : la séance se clôt directement
     // pause (la séance ne s'abandonne pas) : retour à l'accueil, qui propose de la reprendre
     $("stop").onclick = () => { location.hash = "#/"; };
-    $("smtab").onclick = () => { SE.menu = !SE.menu; localStorage.setItem("prof-menu", SE.menu ? "1" : "");
+    $("smtab").onclick = () => { SE.menu = !SE.menu;
       $("smenu").classList.toggle("open", SE.menu); };
     $("smquit").onclick = () => logout();
     $("smeval").onclick = () => { const ia = evalMode() !== "ia";
