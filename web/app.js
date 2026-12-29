@@ -229,10 +229,11 @@ async function route() {
 }
 
 // ---------- sommaire de la séance ----------
-// en séance, au-dessus du premier encadré, à sa largeur : une frise horizontale (trait violet pâle, une pastille par
-// encadré dans l'ordre de la page, le nom dessous), collée en haut de l'écran pendant le défilement. Elle suit les
-// encadrés affichés (une fiche fermée disparaît), la pastille de l'encadré en haut de l'écran est violette ; un clic
-// fait défiler jusqu'à ce que le bas de l'encadré précédent arrive juste sous la frise (le 1er : page en haut).
+// en séance, dans l'espace à droite des encadrés : une frise verticale fixe (centrée dans cet espace en largeur et en
+// hauteur, longue des 2/3 de l'écran, fondue aux deux bouts), un cercle vide par encadré dans l'ordre de la page, le
+// nom à droite. Elle suit les encadrés affichés (une fiche fermée disparaît) ; l'encadré en haut de l'écran a le
+// cercle plein et son nom en blanc sur fond noir ; un clic amène le haut de l'écran sur le bas de l'encadré précédent
+// (le 1er : page en haut). Pas assez de place à droite : pas de frise.
 const TOC_ON = true;
 let TOC_SIG = "", TOC_RAF = 0, TOC_ELS = [];
 function tocEl() {
@@ -244,11 +245,10 @@ function tocEl() {
   $("stlist").onclick = e => {
     const a = e.target.closest("[data-k]"), k = a ? +a.dataset.k : -1, el = TOC_ELS[k];
     if (!el || !el.isConnected) return;
-    // bas de l'encadré précédent caché sous le fond plein de la frise figée, 2 px au-dessus du fondu (14 px, voir
-    // .stoc.stuck) : son bord ne se voit pas ; page trop courte pour y arriver : on ajoute en
-    // bas la place qui manque (retirée au prochain changement d'encadrés)
+    // page trop courte pour y arriver : on ajoute en bas la place qui manque (retirée au prochain changement
+    // d'encadrés)
     const prev = TOC_ELS[k - 1], bd = document.body;
-    const top = !prev ? 0 : Math.round(prev.getBoundingClientRect().bottom + scrollY - t.offsetHeight + 16);
+    const top = !prev ? 0 : Math.round(prev.getBoundingClientRect().bottom + scrollY);
     const end = bd.getBoundingClientRect().bottom + scrollY - (parseFloat(bd.style.paddingBottom) || 0);
     const need = Math.ceil(top + innerHeight - end);
     bd.style.paddingBottom = prev && need > 0 ? `${need}px` : "";
@@ -278,12 +278,14 @@ function tocEntries() {
 function tocSync(force = false) {
   const t = tocEl(), es = S.onSeance && TOC_ON ? tocEntries() : [];
   t.hidden = !es.length;
-  document.documentElement.classList.toggle("tocon", !!es.length);
   if (!es.length) { TOC_SIG = ""; TOC_ELS = []; document.body.style.paddingBottom = ""; return; }
-  // largeur et bord gauche du premier encadré (position sans le décalage de la barre latérale, suivi en CSS)
+  // milieu de l'espace entre le bord droit du premier encadré et le bord droit de l'écran (position sans le
+  // décalage de la barre latérale, suivi en CSS)
   let x0 = 0;
   for (let el = es[0][0]; el; el = el.offsetParent) x0 += el.offsetLeft;
-  t.style.left = `${x0}px`; t.style.width = `${es[0][0].offsetWidth}px`;
+  const x1 = x0 + es[0][0].offsetWidth, room = document.documentElement.clientWidth - x1;
+  t.classList.toggle("noroom", room < 150);
+  t.style.left = `${Math.round(x1 + room / 2)}px`; t.style.maxWidth = `${Math.max(0, room - 32)}px`;
   const sig = es.map(e => e.slice(1).join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]);
   if (sig !== TOC_SIG || force) {
@@ -296,17 +298,13 @@ function tocSync(force = false) {
   }
   tocSpy();
 }
-// frise juste au-dessus du premier encadré, puis collée en haut de l'écran ; pastille violette : l'encadré en haut
-// de l'écran, sous la frise (le dernier si on a fait défiler la page jusqu'en bas)
+// élément sélectionné : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
 function tocSpy() {
   const t = $("stoc");
   if (!t || t.hidden || !TOC_ELS[0]?.isConnected) return;
-  const y0 = TOC_ELS[0].getBoundingClientRect().top - t.offsetHeight - 8;
-  t.style.top = `${Math.max(0, y0)}px`;
-  t.classList.toggle("stuck", y0 < 0);
   const bs = [...document.querySelectorAll("#stlist [data-k]")];
   let cur = 0;
-  TOC_ELS.forEach((el, k) => { if (el.isConnected && el.getBoundingClientRect().top <= t.offsetHeight + 40) cur = k; });
+  TOC_ELS.forEach((el, k) => { if (el.isConnected && el.getBoundingClientRect().top <= 40) cur = k; });
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = TOC_ELS.length - 1;
   bs.forEach((b, k) => b.classList.toggle("on", k === cur));
 }

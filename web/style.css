@@ -1349,27 +1349,34 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 
 /* sommaire de la séance : frise fixe, centrée entre le bord gauche de l'écran et le premier encadré (tocSync) */
 /* entrées à 17 px, comme le sens de la racine d'une fiche shoresh ; précisions à 15 px */
-/* sommaire de séance : frise horizontale au-dessus du premier encadré (place réservée), à sa largeur ; collée en
-   haut de l'écran pendant le défilement (fond de la page dessous) */
-html.tocon #view .col { padding-top: 66px; }
-.stoc { position: fixed; z-index: 25; padding: 10px 0 14px; font-size: 14px; color: var(--grey);
-  transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
-.stoc.stuck { background: linear-gradient(var(--bg) calc(100% - 14px), transparent); }  /* fondu : 14 px du bas */
-html:has(.smenu.open) .stoc { transform: translateX(112px); }
-#stlist { display: flex; list-style: none; margin: 0; padding: 0; position: relative; }
-#stlist::before { content: ""; position: absolute; left: 6%; right: 6%; top: 5px; height: 1.5px; background: #d6c9f5; }
-#stlist li { flex: 1; min-width: 0; }
-#stlist button { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; border: 0;
-  background: none; padding: 0 4px; font: inherit; color: inherit; cursor: pointer; text-align: center; }
-#stlist button i { width: 11px; height: 11px; border-radius: 50%; position: relative; border: 1.5px solid #d6c9f5;
-  background: var(--bg); transition: background .25s, border-color .25s, transform .25s; }
-#stlist button b { font-weight: 400; line-height: 1.2; }
-#stlist button small { max-width: 100%; font-size: 12px; color: var(--grey-2); white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; margin-top: -3px; }
-#stlist button small.he { font-size: 14px; }
-#stlist button:hover, #stlist button.on { color: var(--ink); }
-#stlist button.on i { background: var(--violet); border-color: var(--violet); transform: scale(1.15); }
+/* sommaire de séance : frise verticale fixe dans l'espace à droite des encadrés (left posé en JS au milieu de cet
+   espace), centrée en hauteur, longue des 2/3 de l'écran ; trait fondu aux deux bouts ; cercles noirs vides, plein
+   pour l'encadré en haut de l'écran, dont le nom passe en blanc sur fond noir */
+.stoc { position: fixed; z-index: 25; top: 50%; height: 66.67vh; width: max-content; font-size: 14px;
+  color: var(--ink);
+  transform: translate(calc(-50% + var(--shx, 0px)), -50%); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.stoc.noroom { display: none; }
+html:has(.smenu.open) .stoc { --shx: 56px; }
+#stlist { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; list-style: none;
+  margin: 0; padding: 0; position: relative; }
+#stlist::before { content: ""; position: absolute; left: 5.25px; top: 0; bottom: 0; width: 1.5px;
+  background: var(--ink);
+  -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+#stlist li { min-width: 0; }
+#stlist button { display: grid; grid-template-columns: 12px auto; column-gap: 12px; align-items: center; border: 0;
+  background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; max-width: 100%; }
+#stlist button i { grid-row: 1; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink);
+  background: var(--bg); position: relative; transition: background .25s; }
+#stlist button b { grid-row: 1; font-weight: 400; line-height: 1.3; padding: 2px 8px; margin-left: -8px;
+  border-radius: 4px; white-space: nowrap; transition: background .25s, color .25s; }
+#stlist button small { grid-column: 2; max-width: 100%; font-size: 12px; color: var(--ink); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+#stlist button small.he { font-size: 14px; text-align: left; }
+#stlist button:hover b { text-decoration: underline; }
+#stlist button.on i { background: var(--ink); }
+#stlist button.on b { background: var(--ink); color: var(--bg); }
 #stlist li.new { animation: stin .35s ease-out; }
-@keyframes stin { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes stin { from { opacity: 0; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .stoc, #stlist li.new, #stlist button i { transition: none; animation: none; } }
+  .stoc, #stlist li.new, #stlist button i, #stlist button b { transition: none; animation: none; } }
