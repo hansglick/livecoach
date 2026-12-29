@@ -278,9 +278,13 @@ function tocSync(force = false) {
   t.classList.toggle("folded", fold);
   $("sthead").setAttribute("aria-expanded", !fold);
   if (!es.length) { TOC_SIG = ""; return; }
-  // « Sommaire » à la hauteur du petit titre du premier encadré (page en haut) ; replié, sur la ligne de « ← Accueil »
-  const p0 = fold ? $("homelink") : es[0][0].querySelector(".ptitle") || es[0][0];
+  // « Sommaire » à la hauteur du petit titre du premier encadré (page en haut), replié ou non ; le bloc est centré
+  // entre le bord gauche de l'écran et celui du premier encadré (position sans le décalage de la barre latérale)
+  const p0 = es[0][0].querySelector(".ptitle") || es[0][0];
   t.style.top = `${Math.max(12, p0.getBoundingClientRect().top + scrollY)}px`;
+  let x0 = 0;
+  for (let el = es[0][0]; el; el = el.offsetParent) x0 += el.offsetLeft;
+  t.style.left = `${Math.max(8, Math.round((x0 - t.offsetWidth) / 2))}px`;
   const sig = es.map(e => e.slice(1).join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]);
   if (sig !== TOC_SIG || force) {
@@ -306,6 +310,7 @@ new MutationObserver(tocLater).observe($("view"), {childList: true, subtree: tru
   attributeFilter: ["hidden", "class"]});
 addEventListener("scroll", tocSpy, {passive: true});
 addEventListener("resize", tocLater);
+new MutationObserver(tocLater).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
 
 // ---------- accueil ----------
 function renderLogin() {
@@ -473,7 +478,7 @@ async function openPractice(ids, btn) {
 // copie de la phrase dont les caractères à partir de k sont invisibles (span.ghost), curseur à la position k
 function streamClone(tpl, k) {
   const c = tpl.cloneNode(true), walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), nodes = [];
-  while (walk.nextNode()) if (!walk.currentNode.parentNode.closest(".rstar")) nodes.push(walk.currentNode);
+  while (walk.nextNode()) if (!walk.currentNode.parentNode.closest(".mhint")) nodes.push(walk.currentNode);
   let seen = 0, caret = false;
   for (const t of nodes) {
     const a = seen, b = seen + t.length;
@@ -515,7 +520,7 @@ function practiceStep(d) {
   o.timer = setInterval(() => {
     k += 1;
     if (!he.isConnected) return clearInterval(o.timer);
-    // la phrase finale (surlignage et astérisques compris) est déjà en place, invisible au-delà du curseur : les
+    // la phrase finale (surlignage et soulignements compris) est déjà en place, invisible au-delà du curseur : les
     // lettres s'ajoutent sans que la phrase se recentre
     if (k < n) { he.replaceChildren(...streamClone(tpl, k).childNodes); return; }
     clearInterval(o.timer);
@@ -1183,31 +1188,28 @@ function drawProgramme(s) {
 }
 
 // below : aide affichée sous le premier passage surligné (couleur du trait de surlignage)
-// astérisque grise (même taille que la phrase) après un mot de vocabulaire ou un verbe référencé dont la racine est
-// référencée ; le mot (et son astérisque) est cliquable et ouvre la fiche de la racine. roots : [{s, e, w, l, r, …}]
-// (positions en caractères) ; src : « q » (énoncé) ou « a » (réponse possible) ; pop : les astérisques apparaissent en
-// tournant sur elles-mêmes (à la fin de l'écriture de la phrase)
+// fin soulignement gris sous un mot de vocabulaire ou un verbe référencé dont la racine est référencée ; le mot est
+// cliquable et ouvre la fiche de la racine. roots : [{s, e, w, l, r, …}] (positions en caractères) ; src : « q »
+// (énoncé) ou « a » (réponse possible) ; pop : les soulignements se tracent de droite à gauche, l'un après l'autre
+// (à la fin de l'écriture de la phrase)
 function sentenceHtml(he, marks, below, roots, src = "q", pop = false) {
   const ms = [];
   for (const m of marks || []) if (!ms.length || m[0] >= ms[ms.length - 1][1]) ms.push(m);
   const rs = roots || [];
   const pts = [...new Set([0, he.length, ...ms.flat(), ...rs.flatMap(r => [r.s, r.e])])].sort((a, b) => a - b);
-  let h = "", k = 0;
+  let h = "";
   for (let n = 0; n + 1 < pts.length; n++) {
     const x = pts[n], y = pts[n + 1];
     const mi = ms.findIndex(m => m[0] <= x && x < m[1]), wi = rs.findIndex(r => r.s <= x && x < r.e);
+    const wk = rs.filter((r, j) => j < wi && r.e > 0).length;  // rang du mot souligné (décalage du tracé)
     const mk = below && mi === 0;  // première passage surligné : l'aide s'affiche dessous
     if (mk && ms[0][0] === x) h += '<span class="mk">';
     let t = esc(he.slice(x, y));
     if (mi >= 0) t = `<mark>${t}</mark>`;
-    if (wi >= 0) t = `<span class="rword" data-r="${src}:${wi}">${t}</span>`;
+    if (wi >= 0) t = `<span class="rword rline${pop ? " pop" : ""}" data-r="${src}:${wi}"${pop
+      ? ` style="--rd:${(wk * 0.1).toFixed(1)}s"` : ""}>${t}</span>`;
     h += t;
     if (mk && ms[0][1] === y) h += `<span class="mhint" dir="ltr">${below}</span></span>`;
-    if (wi >= 0 && rs[wi].e === y) {
-      h += `<span class="rstar${pop ? " pop" : ""}" data-r="${src}:${wi}"${pop ? ` style="animation-delay:${k * 0.1}s"`
-        : ""} aria-hidden="true">*</span>`;
-      k += 1;
-    }
   }
   return h;
 }
@@ -1239,7 +1241,8 @@ function frenchHtml(fr, fh) {
 function unclash(box) {
   if (!box) return;
   const GAP = 8, hs = [...box.querySelectorAll(".mhint")];
-  hs.forEach(h => { h.style.marginTop = ""; h.style.transform = ""; });
+  hs.forEach(h => { h.style.marginTop = ""; h.style.transform = ""; h.parentNode.style.paddingBottom = "";
+    h.style.top = `${h.parentNode.offsetHeight + 10}px`; });  // aide ~17 px sous le trait du mot
   const B = box.getBoundingClientRect(), lines = new Map();
   for (const h of hs) {
     const k = Math.round(h.parentNode.getBoundingClientRect().top);
@@ -1278,6 +1281,11 @@ function unclash(box) {
         x += q.w + GAP;
       }
     }
+  }
+  // place sous le mot pour son aide (descendue d'un cran compris) : seule sa ligne s'agrandit, les autres gardent
+  // l'interligne de la phrase
+  for (const h of hs) {
+    h.parentNode.style.paddingBottom = `${h.offsetHeight + parseFloat(h.style.marginTop || 0) + 16}px`;
   }
 }
 function stackDown(hs) {
@@ -2098,16 +2106,20 @@ function streamFrench(el, e, fr) {
   clearInterval(SE.streamTimer);
   if (!el || !el.isConnected) return;
   const n = e.fr.length, box = el.closest(".frs");
+  // phrase finale (aides placées) posée d'avance, invisible au-delà du curseur : les lignes ne bougent pas
+  el.innerHTML = fr ? fr.html : esc(e.fr);
+  if (fr) unclash(box);
+  const tpl = el.cloneNode(true);
+  el.innerHTML = "";
   let k = 0;
   SE.streamTimer = setInterval(() => {
     k += 1;
     if (!el.isConnected) return clearInterval(SE.streamTimer);
-    if (k < n) { el.innerHTML = esc(e.fr.slice(0, k)) + '<span class="caret"></span>'; return; }
+    if (k < n) { el.replaceChildren(...streamClone(tpl, k).childNodes); return; }
     clearInterval(SE.streamTimer);
-    el.innerHTML = fr ? fr.html : esc(e.fr);
+    el.replaceChildren(...tpl.cloneNode(true).childNodes);
     const mks = [...el.querySelectorAll(".mk")];
     mks.forEach((m, i) => m.style.setProperty("--d", `${(0.2 + i * 0.18).toFixed(2)}s`));
-    if (fr) unclash(box);
     box.classList.add("on");
     const late = mks.length ? 0.2 + (mks.length - 1) * 0.18 + 0.75 : 0;  // fin du dernier déroulé
     const rest = box.parentNode.querySelector(".hint.wait");

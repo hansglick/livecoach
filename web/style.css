@@ -277,7 +277,7 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .tchip.kind { background: transparent; border: 1.5px solid var(--grey); color: var(--grey); }
 .tchip.kind.creation { border-color: var(--orange); color: var(--orange); }
 /* création : phrase française à traduire et question de l'expression guidée à la taille du focus */
-.exo .frs { font-size: calc(52px * var(--k)); line-height: 1.5; margin: 14px 0; }
+.exo .frs { font-size: calc(25.5px * var(--k)); line-height: 1.5; margin: 14px 0; }  /* taille du titre d'une fiche */
 .exo .qfr { font-size: calc(25.5px * var(--k)); }
 /* arrivée de l'exercice : « surligné » et le nouveau pronom s'animent 1 s après l'affichage */
 /* surlignage (consigne en français) : balayage commun, de gauche à droite */
@@ -442,8 +442,14 @@ button.ptile:hover { filter: brightness(1.15); } button.ptile.on { box-shadow: 0
 .ptile { color: #fff; }
 /* aides (hints) en séance : police +50 % */
 .exo .frs .mhint { font-size: calc(39px * var(--fs, 1)); }
-.exo .frs.withhints { line-height: 3.6; }
-.exo .frs.withhints .mhint { top: calc(100% - 40px); }  /* écart mot → aide gardé à ~17 px */
+/* interligne de la phrase partout ; seule la ligne d'un mot aidé s'agrandit (place posée sous le mot par unclash) ;
+   l'aide commence ~17 px sous le mot */
+.exo .frs.withhints { line-height: 1.5; }
+.exo .frs.withhints .mhint { top: 100%; }
+/* écriture de la phrase française : la suite est posée invisible, curseur sans largeur (rien ne bouge) */
+.frs .ghost { color: transparent; }
+.frs .caret { display: inline; width: auto; height: auto; background: none; border-left: 2px solid var(--grey);
+  margin: 0 -1px; }
 .exo .sent .mhint { font-size: calc(27px * var(--fs, 1)); }
 .exo .sent:has(.mhint) { margin-bottom: 54px; }
 .exo .ctr .var { font-size: calc(30px * var(--fs, 1)); }
@@ -677,14 +683,15 @@ html:has(.smenu.open) { overflow-x: hidden; }
 /* autres pages : petit lien de retour à l'accueil, à la place de la bande du haut */
 .homelink { display: inline-block; margin: 16px 0 0 28px; font-size: 13px; color: var(--grey); }
 .homelink:hover { color: var(--ink); }
-/* astérisque après un mot dont la racine est référencée (mot de vocabulaire ou verbe référencé) */
-.rstar { color: var(--grey); display: inline-block; cursor: pointer; font-size: .5em; vertical-align: .55em; }
+/* fin soulignement gris sous un mot dont la racine est référencée (mot de vocabulaire ou verbe référencé) ;
+   pop : il se trace de droite à gauche */
 .rword { cursor: pointer; }
-/* pop : l'astérisque grossit en tournant sur elle-même, puis se pose */
-.rstar.pop { animation: rpop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
-@keyframes rpop { 0% { transform: scale(0) rotate(0); opacity: 0; } 60% { transform: scale(1.35) rotate(300deg);
-  opacity: 1; } 100% { transform: scale(1) rotate(360deg); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .rstar.pop { animation: none; } }
+.rline { position: relative; }
+.rline::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: 1.5px;
+  background: var(--grey); opacity: .8; pointer-events: none; transform-origin: right; }
+.rline.pop::after { animation: rline .5s ease-out var(--rd, 0s) both; }
+@keyframes rline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .rline.pop::after { animation: none; } }
 /* fiche d'une racine : même cadre que la fiche vidéo */
 .rootbox { position: relative; padding: 24px 28px 28px; background: #fff; border: 1px solid #d6dfdb; border-radius: 8px;
   box-sizing: border-box; }
@@ -1197,8 +1204,8 @@ html.dark .hgseg { background: #555; }
 /* curseur sans largeur et sans coupure de ligne (en ligne, simple bordure) : rien ne bouge pendant l'écriture */
 .pract .caret { display: inline; width: auto; height: auto; background: none;
   border-left: 2px solid var(--grey); margin: 0 -1px; }
-/* pendant l'écriture : surlignage pas encore là, astérisques invisibles (leur place est gardée) */
-.pract .sent.streaming .rstar { visibility: hidden; }
+/* pendant l'écriture : surlignage et soulignements pas encore là */
+.pract .sent.streaming .rline::after { visibility: hidden; }
 /* surlignage : balayage commun, de droite à gauche */
 .pract .sent mark { --hb: var(--orange-bg); --hl: var(--orange); }
 .pract .sent mark.on { animation: hsweep .6s ease-out forwards; }
@@ -1299,16 +1306,17 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 .lvsnone { margin: 6px 8px; color: var(--grey); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .lvsaves:not([hidden]) .lvsbtn { animation: none; } }
 
-/* sommaire de la séance : frise fixe à gauche des encadrés (trait à 38 px du bord, texte aligné sous « ← Accueil ») */
-.stoc { position: fixed; left: 28px; width: 172px; z-index: 25; font-size: 13.5px; color: var(--grey);
+/* sommaire de la séance : frise fixe, centrée entre le bord gauche de l'écran et le premier encadré (tocSync) */
+.stoc { position: fixed; left: 28px; width: max-content; max-width: 172px; z-index: 25; font-size: 13.5px;
+  color: var(--grey);
   transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 html:has(.smenu.open) .stoc { transform: translateX(112px); }
 .sthead { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer;
   font-size: 12px; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2); }
 .sthead svg { width: 13px; height: 13px; transform: rotate(90deg); transition: transform .3s; }
 .stoc.folded .sthead svg { transform: none; }
-.stoc.folded { left: 112px; }  /* replié : à droite de « ← Accueil », sur un petit fond (lisible au défilement) */
-.stoc.folded .sthead { background: var(--bg); border-radius: 4px; padding: 0 6px; margin-left: -6px; }
+/* replié : « Sommaire » reste à sa place, sur un petit fond (lisible au défilement) */
+.stoc.folded .sthead { background: var(--bg); border-radius: 4px; padding: 0 6px; margin: 0 -6px; }
 .stbody { display: grid; grid-template-rows: 1fr; margin-top: 8px;
   transition: grid-template-rows .3s ease, opacity .25s; }
 .stoc.folded .stbody { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
