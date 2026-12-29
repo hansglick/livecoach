@@ -244,8 +244,13 @@ function tocEl() {
   $("stlist").onclick = e => {
     const a = e.target.closest("[data-k]"), k = a ? +a.dataset.k : -1, el = TOC_ELS[k];
     if (!el || !el.isConnected) return;
-    const prev = TOC_ELS[k - 1];
-    const top = !prev ? 0 : prev.getBoundingClientRect().bottom + scrollY - t.offsetHeight;
+    // bas de l'encadré précédent = bas du fondu de la frise figée ; page trop courte pour y arriver : on ajoute en
+    // bas la place qui manque (retirée au prochain changement d'encadrés)
+    const prev = TOC_ELS[k - 1], bd = document.body;
+    const top = !prev ? 0 : Math.round(prev.getBoundingClientRect().bottom + scrollY - t.offsetHeight);
+    const end = bd.getBoundingClientRect().bottom + scrollY - (parseFloat(bd.style.paddingBottom) || 0);
+    const need = Math.ceil(top + innerHeight - end);
+    bd.style.paddingBottom = prev && need > 0 ? `${need}px` : "";
     scrollTo({top: Math.max(0, top), behavior: "smooth"});
   };
   return t;
@@ -273,7 +278,7 @@ function tocSync(force = false) {
   const t = tocEl(), es = S.onSeance && TOC_ON ? tocEntries() : [];
   t.hidden = !es.length;
   document.documentElement.classList.toggle("tocon", !!es.length);
-  if (!es.length) { TOC_SIG = ""; TOC_ELS = []; return; }
+  if (!es.length) { TOC_SIG = ""; TOC_ELS = []; document.body.style.paddingBottom = ""; return; }
   // largeur et bord gauche du premier encadré (position sans le décalage de la barre latérale, suivi en CSS)
   let x0 = 0;
   for (let el = es[0][0]; el; el = el.offsetParent) x0 += el.offsetLeft;
@@ -281,6 +286,7 @@ function tocSync(force = false) {
   const sig = es.map(e => e.slice(1).join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]);
   if (sig !== TOC_SIG || force) {
+    document.body.style.paddingBottom = "";
     const old = new Set(TOC_SIG.split("¦"));
     $("stlist").innerHTML = es.map(([, n, sub, he], k) => `<li${TOC_SIG && !old.has([n, sub, he].join("|"))
       ? ' class="new"' : ""}><button type="button" data-k="${k}"><i></i><b>${esc(n)}</b>${sub
