@@ -285,7 +285,7 @@ function tocSync(force = false) {
   for (let el = es[0][0]; el; el = el.offsetParent) x0 += el.offsetLeft;
   const x1 = x0 + es[0][0].offsetWidth, room = document.documentElement.clientWidth - x1;
   t.classList.toggle("noroom", room < 150);
-  t.style.left = `${Math.round(x1 + room / 2)}px`; t.style.maxWidth = `${Math.max(0, room - 32)}px`;
+  t.style.left = `${Math.round(x1 + room / 2)}px`;
   const sig = es.map(e => e.slice(1).join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]);
   if (sig !== TOC_SIG || force) {
@@ -296,6 +296,15 @@ function tocSync(force = false) {
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
   }
+  // police : 28 px, réduite (jusqu'à 12 px) pour que le nom le plus long tienne dans l'espace à droite (16 px de
+  // marge de chaque côté) ; les cercles (36 px + 14 px d'écart) gardent leur taille
+  const avail = room - 32, fix = 50;
+  // (sans les noms d'items, coupés par « … » s'ils sont trop longs)
+  t.style.maxWidth = ""; t.style.setProperty("--tocfs", "28px"); t.classList.add("measure");
+  const w = t.offsetWidth;
+  t.classList.remove("measure");
+  const fs = w > avail ? Math.max(12, Math.floor(28 * (avail - fix) / Math.max(1, w - fix))) : 28;
+  t.style.setProperty("--tocfs", `${fs}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
   tocSpy();
 }
 // élément sélectionné : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
