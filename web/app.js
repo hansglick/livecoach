@@ -296,8 +296,8 @@ function tocSync(force = false) {
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
   }
-  // police : 19 px (celle des propositions d'habillage), réduite (jusqu'à 12 px) pour que le nom le plus long tienne dans l'espace à droite (36 px de
-  // marge de chaque côté, pour respirer) ; les cercles (24 px + 14 px d'écart) gardent leur taille
+  // police : 19 px au plus (celle des propositions d'habillage), réduite (jusqu'à 12 px) pour que le nom le plus
+  // long tienne dans l'espace à droite (36 px de marge de chaque côté, pour respirer) ; les cercles (24 px + 14 px d'écart) gardent leur taille
   const avail = room - 72, fix = 38;
   // (sans les noms d'items, coupés par « … » s'ils sont trop longs)
   t.style.maxWidth = ""; t.style.setProperty("--tocfs", "19px"); t.classList.add("measure");
