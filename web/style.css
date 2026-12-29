@@ -824,7 +824,7 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rlist > * { grid-column: 1 / -1; }
 .rlist > .rit { grid-column: 1; }
 /* textes : la ligne remplit la barre ; titre hébreu entier, puis titre français coupé par « … », pastilles au bout */
-.rlist > .rit:has(.rfr) { grid-column: 1 / -1; }
+.rlist > .rit:has(.rfr) { grid-column: 1 / -1; width: 85%; }  /* ligne 15 % plus courte que la barre */
 .rit:has(.rfr) .rlab { flex: none; white-space: nowrap; }
 .rit .rfr { flex: 1 1 0; min-width: 0; margin-left: -6px; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; font-style: italic; color: #8c8c8c; }
