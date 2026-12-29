@@ -1406,7 +1406,7 @@ function sideMenu(s, r) {
   return `<nav class="sbar smenu${SE.menu ? " open" : ""}" id="smenu" aria-label="Menu de la séance">
     <button class="smtab" id="smtab" type="button" aria-label="Afficher ou masquer le menu">${ICON_CHEVRON}</button>
     <div class="clock" id="clock">${String(Math.floor(r / 60)).padStart(2, "0")}:${
-      String(Math.floor(r % 60)).padStart(2, "0")}</div>
+      String(Math.floor(r % 60)).padStart(2, "0")}</div><i class="smgap"></i>
     <div class="smctl"><button class="smprev" id="smprev" type="button" aria-label="Question précédente"
       title="Revoir la question précédente"${SE.past && !SE.past.i ? " disabled" : ""}>${ICON_BACK}</button>
       <button class="smstop" id="stop" type="button" aria-label="Mettre la séance en pause"
@@ -1423,9 +1423,10 @@ function sideMenu(s, r) {
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
     <button class="smico" type="button" title="Professeur (bientôt)" disabled>${smIcon("prof")}</button>
-    ${lookMenu()}
+    ${lookMenu()}<i class="smgap"></i>
     <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`
-    // la hauteur libre se répartit de part et d'autre des traits : le mode sombre finit près de la porte
+    // la hauteur libre se répartit en espaces égaux : de part et d'autre de chaque trait, entre le chronomètre et
+    // la pause, entre le mode sombre et la porte
     .replaceAll('<hr class="smsep">', '<i class="smgap"></i><hr class="smsep"><i class="smgap"></i>');
 }
 
