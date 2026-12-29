@@ -1380,7 +1380,7 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 /* seul le nom de l'encadré sélectionné s'affiche (les autres : nom au survol) */
 #stlist button:not(.on) b, #stlist button:not(.on) small { visibility: hidden; }
 #stlist button.on i { background: var(--ink); }
-#stlist button.on b { background: var(--ink); color: var(--bg); }
+#stlist button.on b, #stlist button.on small { color: var(--ink); }  /* nom sélectionné en noir, sans encadré */
 #stlist li.new { animation: stin .35s ease-out; }
 @keyframes stin { from { opacity: 0; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
