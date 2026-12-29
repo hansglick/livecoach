@@ -3184,7 +3184,8 @@ async function renderRessources() {
     const c = chap(x);
     icnt[c] = (icnt[c] || 0) + 1; inum[x.id] = String(icnt[c]).padStart(2, "0");
   }
-  const row = x => `<button class="rit${x.id === RV.cur ? " on" : ""}" type="button" data-i="${esc(x.id)}"><span
+  const row = x => `<button class="rit rtype t-${item(x.id).type}${x.id === RV.cur ? " on" : ""}" type="button"
+    data-i="${esc(x.id)}"><span
     class="rdot" aria-hidden="true"></span><span class="tnum">${inum[x.id]}</span><span
     class="rlab">${mixed(item(x.id).label.replace(/^\d+\.\d+[a-z]?\s*·\s*/, "")
       .replace(/^([«"\s]*)(\p{Ll})/u, (m, a, c) => a + c.toUpperCase()))}</span></button>`;
