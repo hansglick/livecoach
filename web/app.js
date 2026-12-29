@@ -3217,9 +3217,9 @@ async function renderRessources() {
       .map(([n, xs]) => `<div class="rcap">${esc(n)}</div>${xs.map(row).join("")}`).join("") + fcount;
     const byChap = {};
     for (const x of items) (byChap[chap(x)] ||= []).push(x);
-    // milestone en cours : les 20 fiches les plus récentes, les plus anciennes derrière un « + »
-    const now = byChap[cur] || [], old = now.slice(20), oo = RV.open.old;
-    let h = `<div class="rcap rms">MILESTONE ${milestone(cur)}</div>${now.slice(0, 20).map(row).join("")}`;
+    // milestone en cours : les 10 fiches les plus récentes, les plus anciennes derrière un « + »
+    const now = byChap[cur] || [], old = now.slice(10), oo = RV.open.old;
+    let h = `<div class="rcap rms">MILESTONE ${milestone(cur)}</div>${now.slice(0, 10).map(row).join("")}`;
     if (old.length) {
       h += `<button class="rchap rold" type="button" data-c="old"><span class="rpm">${oo ? "−" : "+"}</span><span
         class="rms">Plus anciennes</span><span class="rn">${old.length} fiche${old.length > 1 ? "s" : ""}</span>
