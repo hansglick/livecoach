@@ -916,10 +916,16 @@ mark.tm:hover { filter: brightness(.93); }
    (#view coupe le débordement). */
 .exo.reading { position: relative; }
 #view { overflow-x: clip; }
-.tlegend { position: absolute; left: calc(100% + 28px); top: 0; bottom: 0; font-size: 16px; text-align: left;
-  width: clamp(150px, calc((100vw - 100%) / 2 - 56px), 260px); }
-.tlegend .tlin { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: flex-start;
-  gap: 4px; }
+/* la colonne occupe tout l'espace entre le bord droit de l'encadré (centré) et le bord droit de l'écran (--vw :
+   largeur sans la barre de défilement, posée en JS ; --sh : décalage de l'encadré quand la barre latérale est
+   ouverte) ; le bloc de la légende y est centré */
+.tlegend { position: absolute; left: 100%; top: 0; bottom: 0; font-size: 16px; text-align: left;
+  width: max(0px, calc((var(--vw, 100vw) - 100%) / 2 - var(--sh, 0px))); display: flex; justify-content: center;
+  transition: width .45s cubic-bezier(.4, 0, .2, 1); }
+.col:has(> .smenu.open) .tlegend { --sh: 112px; }
+.col:has(> .rmenu.open) .tlegend { --sh: min(400px, 92vw); }
+.tlegend .tlin { position: sticky; top: 24px; align-self: flex-start; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 4px; max-width: clamp(150px, calc(100% - 56px), 260px); }
 .tlegend .tlg { align-items: flex-start; text-align: left; font-size: 15px; line-height: 1.35; }
 .tlegend .tlg i { margin-top: 3px; }
 .tlegend hr { align-self: stretch; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
