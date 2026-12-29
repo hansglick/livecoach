@@ -934,6 +934,10 @@ body { overflow-x: clip; }  /* coupe au bord de l'écran (pas au bord de la colo
   align-items: flex-start; gap: 4px; max-width: clamp(150px, calc(100% - 56px), 260px); }
 .tlegend .tlg { align-items: flex-start; text-align: left; font-size: 15px; line-height: 1.35; }
 .tlegend .tlg i { margin-top: 3px; }
+/* un item = une ligne, jamais de retour à la ligne : un nom trop long finit par « … » (nom complet au survol) */
+.tlegend .tlin { min-width: 0; }
+.tlegend .tlg { max-width: 100%; min-width: 0; }
+.tlegend .tlg > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tlegend hr { align-self: stretch; border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 .tlegend .tlcap { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
   margin-bottom: 2px; }

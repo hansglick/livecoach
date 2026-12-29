@@ -2297,7 +2297,7 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
   const lab = id => `<span>${mixed((item(id).titre || item(id).label).split(" — ")[0])}</span>`;
   // item de la légende : un clic affiche sa fiche pédagogique sous le texte (Lectures ciblées comprises)
   const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
-    data-fiche="${esc(id)}"><i${
+    title="${esc((item(id).titre || item(id).label).split(" — ")[0])}" data-fiche="${esc(id)}"><i${
     col ? ` style="background:${col[id]}"` : ""}></i>${lab(id)}</button>`;
   // légende hors de l'encadré, à droite, à la hauteur de la 1re ligne du texte, puis collée en haut de l'écran
   // pendant le défilement ; rubriques (« Items à réviser », « Piqûre de rappel » repliable) séparées par un trait,
