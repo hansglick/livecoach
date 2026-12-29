@@ -693,8 +693,9 @@ html:has(.smenu.open) { overflow-x: hidden; }
    pop : il se trace de droite à gauche */
 .rword { cursor: pointer; }
 .rline { position: relative; }
-.rline::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: 1.5px;
-  background: #d9d9d9; pointer-events: none; transform-origin: right; }  /* gris très clair */
+/* trait gris très clair, au niveau du trait d'un surlignage (2 px sous le mot) */
+.rline::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.75px; height: 1.5px;
+  background: #d9d9d9; pointer-events: none; transform-origin: right; }
 .rline.pop::after { animation: rline .5s ease-out var(--rd, 0s) both; }
 @keyframes rline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .rline.pop::after { animation: none; } }
