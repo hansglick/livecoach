@@ -230,7 +230,7 @@ async function route() {
 
 // ---------- sommaire de la séance ----------
 // en séance, dans l'espace à droite des encadrés : une frise verticale fixe (centrée dans cet espace en largeur et en
-// hauteur, longue des 2/3 de l'écran, trait arrêté aux cercles), un cercle vide par encadré dans l'ordre de la page, le
+// hauteur, longue de 87 % de l'écran, trait arrêté aux cercles), un cercle vide par encadré dans l'ordre de la page, le
 // nom à droite. Elle suit les encadrés affichés (une fiche fermée disparaît) ; l'encadré en haut de l'écran a le
 // cercle plein et son nom en blanc sur fond noir ; un clic amène le haut de l'écran sur le bas de l'encadré précédent
 // (le 1er : page en haut). Pas assez de place à droite : pas de frise.
@@ -305,7 +305,8 @@ function tocSync(force = false) {
   const w = t.offsetWidth;
   t.classList.remove("measure");
   const fs = w > avail ? Math.max(12, Math.floor(19 * (avail - fix) / Math.max(1, w - fix))) : 19;
-  t.style.setProperty("--tocfs", `${fs}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
+  // puis 30 % plus petite (13,3 px au plus, 8,4 px au moins)
+  t.style.setProperty("--tocfs", `${Math.round(fs * 7) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
   // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
   const ul = $("stlist"), cs = ul.querySelectorAll("button i");
   if (cs.length) {
