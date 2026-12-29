@@ -846,11 +846,14 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rit .tnum { color: #8c8c8c; font-size: 11.5px; font-style: italic; flex: none; width: 1.5em;
   font-variant-numeric: tabular-nums; }  /* largeur fixe : les titres commencent tous au même endroit */
 .rit.on .tnum { color: #666; }
-/* fiches : puce de la couleur du type de l'item (comme les tuiles et les surlignages) */
+/* fiches : puce blanche ; au survol (et à l'apparition de la ligne dans l'animation, .lit), couleur du type de
+   l'item (comme les tuiles et les surlignages) */
 .rit.rtype .rdot { width: 7px; height: 7px; }
-.rit.t-conjugaison .rdot { background: var(--c-conj); } .rit.t-declinaison .rdot { background: var(--c-decl); }
-.rit.t-concept .rdot { background: var(--c-concept); } .rit.t-interrogatif .rdot { background: var(--c-interr); }
-.rit.t-vocabulaire .rdot { background: var(--c-vocab); }
+.rit.t-conjugaison:is(:hover, .lit) .rdot { background: var(--c-conj); }
+.rit.t-declinaison:is(:hover, .lit) .rdot { background: var(--c-decl); }
+.rit.t-concept:is(:hover, .lit) .rdot { background: var(--c-concept); }
+.rit.t-interrogatif:is(:hover, .lit) .rdot { background: var(--c-interr); }
+.rit.t-vocabulaire:is(:hover, .lit) .rdot { background: var(--c-vocab); }
 /* essai : pastilles des items à réviser d'un texte (couleur du type), nom au survol */
 .tdots { flex: none; display: inline-flex; flex-wrap: wrap; gap: 5px; align-self: center; max-width: 40%; }
 .tdot { width: 12px; height: 12px; border-radius: 50%; background: #888; cursor: help; }

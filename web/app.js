@@ -2957,6 +2957,7 @@ function railIntro(box, list = null) {
   // l'écoute s'arrête à la fin de l'animation, pour que les clics suivants déplient la barre normalement
   const skip = () => {
     T.forEach(clearTimeout); box.classList.remove("covered", "uncover");
+    m.querySelectorAll(".lit").forEach(x => x.classList.remove("lit"));
     m.getAnimations({subtree: true}).filter(a => !(a instanceof CSSTransition)).forEach(a => a.finish()); };
   $("rtab").addEventListener("click", skip, {once: true});
   (async () => {
@@ -3000,8 +3001,11 @@ const LIST_INTRO = {
       if (bottom > list.scrollTop + list.clientHeight) list.scrollTo({top: bottom - list.clientHeight});
     };
     if (opening) await wait(450);  // barre ouverte
+    let lit = null;  // fiches : la puce de la ligne qui apparaît prend la couleur de son type, jusqu'à la suivante
+    const light = x => { lit?.classList.remove("lit"); lit = x; x?.classList.add("lit"); };
     for (const x of items) {
       follow(x);
+      light(x.matches(".rit") ? x : null);
       if (x.matches(".rit, .rchap")) {
         // puce (ou « + » d'un milestone replié) en pop, puis numéro et titre glissent depuis la gauche
         const [first, ...rest] = x.children;
@@ -3016,6 +3020,7 @@ const LIST_INTRO = {
         await wait(400);
       } else { pop(x, 320); await wait(260); }  // titre de milestone ou de bac
     }
+    light(null);
     if (list.scrollTop > 0) { list.scrollTo({top: 0, behavior: "smooth"}); await wait(550); }
     for (const t of toggles) { t.forEach(c => pop(c, 320)); await wait(120); }
     if (toggles.length) await wait(300);
@@ -3043,7 +3048,7 @@ function listSwap(box) {
   const skip = () => {  // comme railIntro : clic pendant l'animation, écoute retirée à la fin
     T.forEach(clearTimeout); m.getAnimations({subtree: true}).filter(a => !(a instanceof CSSTransition))
       .forEach(a => a.finish());
-    box?.classList.remove("covered", "uncover"); };
+    box?.classList.remove("covered", "uncover"); m.querySelectorAll(".lit").forEach(x => x.classList.remove("lit")); };
   $("rtab").addEventListener("click", skip, {once: true});
   (async () => {
     await LIST_INTRO.run(m, wait, st, false);
