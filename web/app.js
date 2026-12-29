@@ -1756,7 +1756,7 @@ function drawMain0(s) {
   // deux fenêtres : l'exercice (consigne, phrase, aides, livre et ampoule), puis l'évaluation (Réussite / Échec) ;
   // la fiche s'ouvre sous l'évaluation
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo${SE.hint ? ""
-    : " hint-off"}${hintAnim ? " hintanim" : ""}">
+    : " hint-off"}${hintAnim ? " hintanim" : ""}${e.sub === "declinaison" ? " decl" : ""}">
       <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       ${VERDICT}${e.answer ? answerHtml(e.answer.he, e.answer.fr, e.sub === "trad" ? e.covered : null) : ""}</div>
@@ -1901,6 +1901,13 @@ document.addEventListener("click", ev => {
   document.querySelector(src === "x" ? "#view .practice" : src[0] === "p" ? "#view .fanchor" : "#view .evalp")
     .insertAdjacentHTML("afterend", rootBox(true));
   revealFiche();
+});
+// déclinaison : le passage surligné est la forme déclinée travaillée ; un clic ouvre (ou referme) la fiche
+// pédagogique de l'item, comme le livre ouvert (un mot à racine ouvre en plus sa fiche racine, voir plus haut)
+document.addEventListener("click", ev => {
+  const m = ev.target.closest("#view .exo.decl .sent mark");
+  if (!m || ev.target.closest("[data-r]")) return;
+  document.querySelector("#view [data-fiche][data-inline]")?.click();
 });
 function ficheBox() {
   const f = SE.fiche;

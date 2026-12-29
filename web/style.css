@@ -694,7 +694,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .homelink:hover { color: var(--ink); }
 /* fin soulignement gris sous un mot dont la racine est référencée (mot de vocabulaire ou verbe référencé) ;
    pop : il se trace de droite à gauche */
-.rword { cursor: pointer; }
+.rword, .exo.decl .sent mark { cursor: pointer; }  /* déclinaison : la forme surlignée ouvre la fiche */
 .rline { position: relative; }
 /* trait gris très clair, au niveau du trait d'un surlignage (2 px sous le mot) */
 .rline::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.75px; height: 1.5px;
