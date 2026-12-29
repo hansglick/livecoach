@@ -916,9 +916,9 @@ mark.tm:hover { filter: brightness(.93); }
 /* légende hors de l'encadré, à sa droite : la colonne va de la 1re ligne du texte (top posé en JS)
    au bas de l'encadré ;
    son contenu reste collé en haut de l'écran pendant le défilement. Sur un écran étroit, elle déborde, masquée
-   (#view coupe le débordement). */
+   (la page coupe le débordement au bord de l'écran). */
 .exo.reading { position: relative; }
-#view { overflow-x: clip; }
+body { overflow-x: clip; }  /* coupe au bord de l'écran (pas au bord de la colonne centrale #view) */
 /* la colonne occupe tout l'espace entre le bord droit de l'encadré (centré) et le bord droit de l'écran (--vw :
    largeur sans la barre de défilement, posée en JS ; --sh : décalage de l'encadré quand la barre latérale est
    ouverte) ; le bloc de la légende y est centré */
@@ -927,6 +927,9 @@ mark.tm:hover { filter: brightness(.93); }
   transition: width .45s cubic-bezier(.4, 0, .2, 1); }
 .col:has(> .smenu.open) .tlegend { --sh: 112px; }
 .col:has(> .rmenu.open) .tlegend { --sh: min(400px, 92vw); }
+/* barre de Ressources dépliée : plus de place à droite du texte, la légende s'efface (revient au repli) */
+.tlegend { overflow-x: clip; transition: width .45s cubic-bezier(.4, 0, .2, 1), opacity .3s; }
+.col:has(> .rmenu.open) .tlegend { opacity: 0; pointer-events: none; }
 .tlegend .tlin { position: sticky; top: 24px; align-self: flex-start; display: flex; flex-direction: column;
   align-items: flex-start; gap: 4px; max-width: clamp(150px, calc(100% - 56px), 260px); }
 .tlegend .tlg { align-items: flex-start; text-align: left; font-size: 15px; line-height: 1.35; }
