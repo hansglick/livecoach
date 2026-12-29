@@ -296,15 +296,15 @@ function tocSync(force = false) {
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
   }
-  // police : 12 px au plus (celle à l'écran avec trois éléments), réduite (jusqu'à 10 px) pour que le nom le plus
+  // police : 19 px au plus (celle des propositions d'habillage), réduite (jusqu'à 12 px) pour que le nom le plus
   // long tienne dans l'espace à droite (36 px de marge de chaque côté, pour respirer) ; les cercles (24 px + 14 px
   // d'écart) gardent leur taille
   const avail = room - 72, fix = 38;
   // (sans les noms d'items, coupés par « … » s'ils sont trop longs)
-  t.style.maxWidth = ""; t.style.setProperty("--tocfs", "12px"); t.classList.add("measure");
+  t.style.maxWidth = ""; t.style.setProperty("--tocfs", "19px"); t.classList.add("measure");
   const w = t.offsetWidth;
   t.classList.remove("measure");
-  const fs = w > avail ? Math.max(10, Math.floor(12 * (avail - fix) / Math.max(1, w - fix))) : 12;
+  const fs = w > avail ? Math.max(12, Math.floor(19 * (avail - fix) / Math.max(1, w - fix))) : 19;
   t.style.setProperty("--tocfs", `${fs}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
   // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
   const ul = $("stlist"), cs = ul.querySelectorAll("button i");
