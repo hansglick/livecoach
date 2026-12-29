@@ -2332,8 +2332,9 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
   const ext = allow && rappel ? its0(rappel) : [];
   const shown = new Set([...its, ...(open ? ext : [])]);
   const phs = allow ? t.phrases.map(ph => ({...ph, marks: ph.marks.filter(m => shown.has(m.it))})) : t.phrases;
-  const col = allow ? Object.fromEntries([...its, ...ext].map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]]))
-    : null;
+  // une couleur par item (Ressources, révision, séance) ; sinon une couleur par type
+  const col = allow || seance
+    ? Object.fromEntries([...its, ...ext].map((id, i) => [id, ITEM_COLORS[i % ITEM_COLORS.length]])) : null;
   const lab = id => `<span>${mixed((item(id).titre || item(id).label).split(" — ")[0])}</span>`;
   // item de la légende : un clic affiche sa fiche pédagogique sous le texte (Lectures ciblées comprises)
   const lg = id => `<button type="button" class="tlg${col ? "" : ` t-${item(id).type}`}" data-home
@@ -2346,7 +2347,8 @@ function textParts(t, wait, seance, allow, rappel, open, nofiche = false) {
     ? `<hr>${ext.map(lg).join("")}` : ""}`
     : "";
   const legend = !(its.length || ext.length) ? "" : `<div class="tlegend" id="tlegend"><div
-    class="tlin">${col ? `${its.length ? `<div class="tlcap">Items à réviser</div>${its.map(lg).join("")}` : ""}${fold}`
+    class="tlin">${allow
+    ? `${its.length ? `<div class="tlcap">Items à réviser</div>${its.map(lg).join("")}` : ""}${fold}`
     : its.map(lg).join("")}</div></div>`;
   const body = phs.map((ph, k) => `<p>${phraseHtml(ph, k, wait, col)}</p>`).join("");
   return {legend, body};
