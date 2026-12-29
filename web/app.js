@@ -1046,10 +1046,21 @@ function progGroups(g, names = {}, fold = null, tiles = true) {
     : `<p class="muted">Aucun item à travailler.</p>`;
 }
 // ouvrir le programme met la séance en pause (chrono figé) ; le refermer la reprend là où elle s'était arrêtée
+// Évaluation déjà donnée (réponse en cours d'affichage, en attente de « next », ou note en cours d'envoi) : la fenêtre
+// Évaluation est gardée telle quelle pendant la consultation et remise en place au retour ; sinon les smileys
+// redessinés restaient sans effet (évaluation toujours « en cours ») et la séance était bloquée
 function basketToggle(s) {
-  if (!SE.basket) { SE.frozen = remaining(); SE.basket = true; SE.basketAnim = true; seancePause(); }
-  else { SE.basket = false; SE.t0 = Date.now(); SE.rem0 = SE.frozen; SE.frozen = null; seanceBeat(); }
-  scrollTo(0, 0); drawMain(s);
+  if (!SE.basket) {
+    SE.evKeep = SE.busy ? {el: document.querySelector("#view .evalp"), k: repKey(SE.s)} : null;
+    SE.frozen = remaining(); SE.basket = true; SE.basketAnim = true; seancePause();
+  } else { SE.basket = false; SE.t0 = Date.now(); SE.rem0 = SE.frozen; SE.frozen = null; seanceBeat(); }
+  scrollTo(0, 0); drawMain(SE.s || s);  // la séance a pu avancer pendant la consultation (note envoyée)
+  const keep = SE.evKeep;
+  if (!SE.basket && keep) {
+    SE.evKeep = null;
+    const ev = document.querySelector("#view .evalp");
+    if (keep.el && ev && SE.busy && repKey(SE.s) === keep.k) ev.replaceWith(keep.el);
+  }
 }
 // Revoir les étapes déjà passées de la séance (flèche de la barre latérale), de la plus récente à la première :
 // exercices, questions de vocabulaire, lectures et fiches présentées. Consultation seule (rien n'est réévalué),
