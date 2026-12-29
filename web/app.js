@@ -2953,9 +2953,12 @@ function railIntro(box, list = null) {
   const wait = (ms, f = () => {}) => new Promise(r => T.push(setTimeout(() => { if (live()) f(); r(); }, ms)));
   // la liste animée (textes) : tout est caché d'emblée (animations en attente), avant même l'ouverture
   const shown = list ? list.prepare(m, [...m.querySelectorAll(".rtoggle")]) : null;
-  $("rtab").addEventListener("click", () => {
+  // clic sur la languette pendant l'animation : tout se termine d'un coup (sauf le dépliage de la barre lui-même) ;
+  // l'écoute s'arrête à la fin de l'animation, pour que les clics suivants déplient la barre normalement
+  const skip = () => {
     T.forEach(clearTimeout); box.classList.remove("covered", "uncover");
-    m.getAnimations({subtree: true}).forEach(a => a.finish()); }, {once: true});
+    m.getAnimations({subtree: true}).filter(a => !(a instanceof CSSTransition)).forEach(a => a.finish()); };
+  $("rtab").addEventListener("click", skip, {once: true});
   (async () => {
     await wait(350, () => { RV.menu = true; m.classList.add("open"); });
     if (list) await list.run(m, wait, shown, true);
@@ -2964,6 +2967,7 @@ function railIntro(box, list = null) {
     await wait(list ? 0 : 500, () => box.classList.replace("covered", "uncover"));
     await wait(2400 + 400, () => {
       RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); });
+    $("rtab")?.removeEventListener("click", skip);
   })();
 }
 // animation de la liste de Ressources (textes ou fiches), à l'arrivée (barre qui s'ouvre presque vide, « ← Accueil »
@@ -3036,15 +3040,18 @@ function listSwap(box) {
   if (!m) return;
   const wait = ms => new Promise(r => T.push(setTimeout(r, ms)));
   const st = LIST_INTRO.prepare(m, [$("sort")].filter(Boolean));
-  $("rtab").addEventListener("click", () => {
-    T.forEach(clearTimeout); m.getAnimations({subtree: true}).forEach(a => a.finish());
-    box?.classList.remove("covered", "uncover"); }, {once: true});
+  const skip = () => {  // comme railIntro : clic pendant l'animation, écoute retirée à la fin
+    T.forEach(clearTimeout); m.getAnimations({subtree: true}).filter(a => !(a instanceof CSSTransition))
+      .forEach(a => a.finish());
+    box?.classList.remove("covered", "uncover"); };
+  $("rtab").addEventListener("click", skip, {once: true});
   (async () => {
     await LIST_INTRO.run(m, wait, st, false);
     if (live() && box) await unveilText(box.matches(".fichebox"));
     // fin du dévoilement de la fiche ou du texte : la barre latérale se replie (comme à l'arrivée sur Ressources)
     await wait(2400 + 400);
     if (live()) { RV.menu = false; localStorage.setItem("prof-rmenu", "0"); m.classList.remove("open"); }
+    $("rtab")?.removeEventListener("click", skip);
   })();
 }
 // texte ou fiche pédagogique choisi dans la liste : dévoilé de haut en bas (2,4 s), comme en séance
