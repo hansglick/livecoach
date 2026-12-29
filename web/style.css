@@ -523,7 +523,8 @@ button.ptile:hover { filter: brightness(1.15); } button.ptile.on { box-shadow: 0
 /* question de vocabulaire : même présentation que les exercices */
 .exo .frs.vword { min-height: 1.4em; }
 /* processus d'introduction : message du prof, titre de la fiche, fiche, bouton pour continuer */
-.exo.intro .say { font-size: calc(20px * var(--fs, 1)); margin: 6px 0 10px; }
+/* message du prof (introduction, lecture) : même format que la consigne d'un exercice (taille, italique, gris) */
+.exo.intro .say { font-size: calc(25.5px * var(--k)); font-style: italic; color: var(--grey); margin: 6px 0 10px; }
 .verdict.introgo { margin: 18px 0 8px; }
 /* haut-parleur en fin de phrase hébraïque : icône noire pleine, sans pastille ; surgit 0,5 s après le dernier
    caractère */
