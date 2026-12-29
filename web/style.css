@@ -823,6 +823,12 @@ html.dark .hrev .hbul { color: var(--ink); }
 .rlist { display: grid; grid-template-columns: minmax(0, max-content) 1fr; align-content: start; }
 .rlist > * { grid-column: 1 / -1; }
 .rlist > .rit { grid-column: 1; }
+/* textes : la ligne remplit la barre ; titre hébreu entier, puis titre français coupé par « … », pastilles au bout */
+.rlist > .rit:has(.rfr) { grid-column: 1 / -1; }
+.rit:has(.rfr) .rlab { flex: none; white-space: nowrap; }
+.rit .rfr { flex: 1 1 0; min-width: 0; margin-left: -6px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; font-style: italic; color: #8c8c8c; }
+.rit.on .rfr { color: #666; }
 .rlist::-webkit-scrollbar { width: 12px; } .rlist::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
 .rcap { color: #8c8c8c; font-size: 12px; padding: 20px 10px 6px; margin: 0; }
 .rit { display: flex; gap: 14px; align-items: baseline; width: 100%; border: 0; background: none; color: #e8e8e8;

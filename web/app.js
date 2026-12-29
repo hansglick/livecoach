@@ -2345,6 +2345,9 @@ function textHtml(t, wait = false, seance = false, allow = null, rappel = null, 
         esc(ph.fr.slice(ph.sf || 0))}</p>`).join("")}</div></div>
     </div>${legend}`;
 }
+// après le titre hébreu d'un texte (barres latérales) : le titre français, en gris italique, coupé par « … » là où
+// la ligne serait pleine (les pastilles gardent leur place au bout)
+const tfr = x => x.title_fr ? `<span class="rfr"> - ${esc(x.title_fr)}</span>` : "";
 // sous la liste des textes, à gauche du nombre de textes : ce que signifient les pastilles
 const TDKEY = `<span class="tdkey"><i class="tdot tdany" aria-hidden="true"></i>item à réviser</span>`;
 // après le titre d'un texte (barres latérales) : une pastille par item du texte présent dans `set`
@@ -3056,7 +3059,8 @@ async function renderLectures() {
     const t = LV.text ? await api(`/text/${encodeURIComponent(LV.text)}`) : null;
     const row = x => `<button class="rit${x.lesson === LV.text ? " on" : ""}" type="button"
       data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
-      <span class="rlab">${mixed(x.title)}</span>${tdots(x, LV.filter === "rappel" ? rappel : allow)}</button>`;
+      <span class="rlab">${mixed(x.title)}</span>${tfr(x)}${
+      tdots(x, LV.filter === "rappel" ? rappel : allow)}</button>`;
     const first = intro && t, shown = pick && t; intro = false; pick = false;
     $("view").innerHTML = `<div class="col"><nav class="sbar smenu rmenu${RV.menu && !first ? " open" : ""}" id="rmenu"
       aria-label="Lectures ciblées"><button class="smtab" id="rtab" type="button"
@@ -3104,7 +3108,7 @@ async function renderRessources() {
   let tcur = "0";
   const trow = x => `<button class="rit${x.lesson === RV.text ? " on" : ""}" type="button"
     data-t="${esc(x.lesson)}"><span class="rdot" aria-hidden="true"></span><span class="tnum">${nums[x.lesson]}</span>
-    <span class="rlab">${mixed(x.title)}</span>${tdots(x, allow)}</button>`;
+    <span class="rlab">${mixed(x.title)}</span>${tfr(x)}${tdots(x, allow)}</button>`;
   const tlistHtml = () => {
     const by = {};
     for (const x of tlist) (by[tchap(x)] ||= []).push(x);

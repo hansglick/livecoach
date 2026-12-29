@@ -119,7 +119,7 @@ def view(l, practice):
 def listing(ll, proposed):
     """Textes candidats (leçons ouvertes), dans l'ordre du cours, avec le nombre de fois où chacun a été proposé et
     les items qu'il contient (filtre « À réviser » / « Rappel » des ressources)."""
-    return [{"lesson": l, "title": TEXTS[l]["title"], "n": proposed.get(l, 0),
+    return [{"lesson": l, "title": TEXTS[l]["title"], "title_fr": TITLES_FR.get(l, ""), "n": proposed.get(l, 0),
              "items": sorted({it for _, it, _ in occurrences(l)})} for l in candidates(ll)]
 
 
