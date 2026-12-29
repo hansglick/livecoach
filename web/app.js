@@ -293,6 +293,16 @@ function tocSync(force = false) {
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</span></button></li>`).join("");
     TOC_SIG = sig;
   }
+  // page en haut : la première pastille à la hauteur de la puce de la consigne du premier encadré (sinon 8 px sous
+  // « Sommaire »)
+  const body = t.querySelector(".stbody"), d0 = t.querySelector("#stlist i"),
+    cd = es[0][0].querySelector(".consigne .dot");
+  body.style.marginTop = "";
+  if (d0 && cd) {
+    const a = cd.getBoundingClientRect(), b = d0.getBoundingClientRect();
+    const gap = 8 + (a.top + scrollY + a.height / 2) - (b.top + b.height / 2);
+    if (gap >= 0) body.style.marginTop = `${Math.round(gap)}px`;
+  }
   tocSpy();
 }
 // pastille violette : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
