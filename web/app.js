@@ -2454,7 +2454,7 @@ function highlightText(onEnd) {
     const g = groups.at(-1);
     if (g && g[0].dataset.g === m.dataset.g) g.push(m); else groups.push([m]);
   });
-  const step = Math.max(250, Math.min(550, 9000 / (groups.length || 1)));
+  const step = Math.max(100, Math.min(220, 3600 / (groups.length || 1)));  // 2,5 × plus rapide
   let i = 0, moved = false;
   const next = () => {
     if (!tb.isConnected) return;

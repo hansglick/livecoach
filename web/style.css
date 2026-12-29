@@ -927,7 +927,7 @@ html.dark .hrev .hbul { color: var(--ink); }
   to { clip-path: inset(0 -100vw -100vh -100vw); } }
 /* puis chaque passage se surligne : balayage commun (fond + liseré de 3 px), de droite à gauche */
 .ttext mark.tm.pre { --hb: var(--tbg); --hl: var(--tc); --lw: 3px; }
-.ttext mark.tm.pre.on { animation: hsweep .6s ease-out forwards; }
+.ttext mark.tm.pre.on { animation: hsweep .24s ease-out forwards; }
 mark.tm.t-conjugaison { --tc: var(--c-conj); --tbg: rgba(107, 63, 212, .16); }
 mark.tm.t-declinaison { --tc: var(--c-decl); --tbg: rgba(232, 116, 28, .17); }
 mark.tm.t-concept { --tc: var(--c-concept); --tbg: rgba(0, 168, 136, .15); }
