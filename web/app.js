@@ -1642,6 +1642,15 @@ function iaFinish() {
   const b = $("nextbtn"); $("ianext").classList.add("in"); iaScroll(); b.disabled = false;
   b.onclick = () => { b.disabled = true; post("/skip", body); };
 }
+// séance : Entrée = « next » quand le bouton est affiché et actif (pas pendant une saisie, pas si le bouton a déjà
+// le focus : Entrée le clique alors tout seul)
+addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !S.onSeance) return;
+  const b = $("nextbtn"), a = document.activeElement;
+  if (!b || b.disabled || !b.offsetParent || a === b || a?.matches("input, textarea, select, [contenteditable]"))
+    return;
+  e.preventDefault(); b.click();
+});
 // après un redessin : remet la réponse plausible déjà affichée et rebranche « next » (attente de showAnswer, ou
 // passage direct sans note) ; si showAnswer est encore en train d'écrire, il trouvera lui-même le nouveau bouton
 function iaRestore() {
