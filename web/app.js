@@ -2345,6 +2345,8 @@ function textHtml(t, wait = false, seance = false, allow = null, rappel = null, 
         esc(ph.fr.slice(ph.sf || 0))}</p>`).join("")}</div></div>
     </div>${legend}`;
 }
+// sous la liste des textes, à gauche du nombre de textes : ce que signifient les pastilles
+const TDKEY = `<span class="tdkey"><i class="tdot tdany" aria-hidden="true"></i>item à réviser</span>`;
 // après le titre d'un texte (barres latérales) : une pastille par item du texte présent dans `set`
 // (couleur de son type), son nom au survol
 function tdots(x, set) {
@@ -3062,8 +3064,9 @@ async function renderLectures() {
       <div class="rtop"><a class="rhome" href="#/">← Accueil</a><div class="rseg" id="lfilter">${[["reviser",
         "À réviser"], ["rappel", "Rappel"]].map(([v, lab]) => `<button data-v="${v}" type="button"
         class="${LV.filter === v ? "on" : ""}">${lab}</button>`).join("")}</div></div>
-      <div class="rlist" id="rlist">${list.length ? list.map(row).join("") + `<p class="rcount">${list.length}
-        texte${list.length > 1 ? "s" : ""}</p>` : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div>
+      <div class="rlist" id="rlist">${list.length ? list.map(row).join("") + `<p class="rcount">${TDKEY}<span>${
+        list.length} texte${list.length > 1 ? "s" : ""}</span></p>`
+        : `<p class="rcap">Aucun texte ne contient ces items.</p>`}</div>
       </nav>${t ? `<div class="rtextw"><div
       class="panel exo reading${first || shown ? " covered" : ""}">${textHtml(t, false, false, allow, rappel,
       LV.filter === "rappel", true, textTag(LV.text, nums))}</div></div>
@@ -3114,7 +3117,7 @@ async function renderRessources() {
         ? by[c].map(trow).join("") : ""}`;
     }
     // nombre de textes : en bas à droite, à la fin de la liste
-    return h + `<p class="rcount">${tlist.length} texte${tlist.length > 1 ? "s" : ""}</p>`;
+    return h + `<p class="rcount">${TDKEY}<span>${tlist.length} texte${tlist.length > 1 ? "s" : ""}</span></p>`;
   };
   // « ← Accueil » habituel en haut à gauche : visible languette repliée, recouvert par la barre ouverte
   let intro = !NOMOTION();  // animation d'arrivée, au premier affichage seulement
