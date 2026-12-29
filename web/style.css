@@ -1263,7 +1263,7 @@ html.dark .hgseg { background: #555; }
    entre les rubriques ; « Lectures ciblées » est la dernière rubrique : son titre mène aux lectures, livre ouvert
    noir à sa droite */
 .programme.reviser { max-width: none; width: 67%; }
-.reviser .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
+.reviser .progbody .sep, .basket .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
 .reviser .pread .ppract { display: inline-flex; margin: 0; width: auto; font-size: inherit; color: inherit; gap: 8px; }
 .reviser .pread .ppract:hover { color: var(--ink); }
 .reviser .pread .ppract svg { width: 18px; height: 18px; color: var(--ink); }
