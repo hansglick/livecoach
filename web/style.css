@@ -632,6 +632,10 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .smico:disabled { color: #6a6a6a; cursor: default; background: none; }
 .smico svg { width: 24px; height: 24px; }
 .smfill { flex: 1; }
+/* séance : espaces égaux autour des traits (hauteur libre partagée), la porte juste sous le mode sombre */
+#smenu .smgap { flex: 1 1 0; min-height: 10px; }
+#smenu .smsep { margin: 0; flex: none; }
+#smenu #smquit { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .smenu, .smtab svg { transition: none; } }
 /* accueil : nom | repères (trait vertical), puis trait horizontal et trois gros logos ; porte en bas à droite */
 .home { min-height: calc(100vh - 56px); display: flex; flex-direction: column; }

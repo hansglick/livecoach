@@ -1397,8 +1397,10 @@ function sideMenu(s, r) {
     <a class="smico" href="#/ressources" title="Fiches vidéo">${smIcon("book")}</a>
     <a class="smico" href="#/parcours" title="Ma progression">${smIcon("prog")}</a>
     <button class="smico" type="button" title="Professeur (bientôt)" disabled>${smIcon("prof")}</button>
-    ${lookMenu()}<div class="smfill"></div>
-    <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`;
+    ${lookMenu()}
+    <button class="smico" id="smquit" type="button" title="Déconnexion">${smIcon("door")}</button></nav>`
+    // la hauteur libre se répartit de part et d'autre des traits : le mode sombre finit près de la porte
+    .replaceAll('<hr class="smsep">', '<i class="smgap"></i><hr class="smsep"><i class="smgap"></i>');
 }
 
 // étape passée revue : même écran que pendant la séance, sans animation, figé (voir freezePast)
