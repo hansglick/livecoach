@@ -1241,7 +1241,8 @@ html.dark .hgseg { background: #555; }
 .reviser .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
 /* trait continu, couleur du logo livre ouvert, 25 % plus court que les autres traits */
 .reviser .progbody .sep:last-child { border-top: 1px solid var(--grey-2);
-  width: calc((min(100vw, 900px) - 46px) / 4 * .75); }
+  width: calc((min(100vw, 900px) - 46px) / 4 * .75);
+  margin-top: 36px; }  /* écart avec la dernière tuile = écart entre le titre et la 1re rubrique */
 .reviser .ppract { color: var(--ink); margin-top: -9px; }  /* écart avec le trait : 9 px */
 .reviser .ppract svg { color: var(--grey-2); }
 /* programme de la séance : statistiques de l'item sous sa tuile (logo courbe de l'accueil, puis les chiffres) */
