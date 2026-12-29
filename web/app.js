@@ -297,8 +297,8 @@ function tocSync(force = false) {
     TOC_SIG = sig;
   }
   // police : 28 px, réduite (jusqu'à 12 px) pour que le nom le plus long tienne dans l'espace à droite (16 px de
-  // marge de chaque côté) ; les cercles (36 px + 14 px d'écart) gardent leur taille
-  const avail = room - 32, fix = 50;
+  // marge de chaque côté) ; les cercles (24 px + 14 px d'écart) gardent leur taille
+  const avail = room - 32, fix = 38;
   // (sans les noms d'items, coupés par « … » s'ils sont trop longs)
   t.style.maxWidth = ""; t.style.setProperty("--tocfs", "28px"); t.classList.add("measure");
   const w = t.offsetWidth;
