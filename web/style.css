@@ -238,6 +238,8 @@ mark.appear { --hb: var(--orange-bg); --hl: var(--orange); animation: hsweep .6s
 .vocab .consigne .dot { width: 9px; height: 9px; }
 .exo .verdict { margin-top: 66px; }
 main:has(> .col) { max-width: 1540px; }
+/* sous « ← Accueil », le premier encadré (ou le titre) commence à 46 px du haut, comme l'encadré de l'accueil */
+#homelink:not([hidden]) ~ #view { padding-top: 9px; }
 /* icônes après la phrase : deux fois plus grandes */
 .sent .icon, .frs .icon, .instr .icon { width: 68px; height: 68px; }
 .sent .icon svg, .frs .icon svg, .instr .icon svg { width: 40px; height: 40px; }
@@ -939,7 +941,7 @@ mark.tm:hover { filter: brightness(.93); }
 .tlg.on { text-decoration: underline; }
 mark.tm.ci, html.dark mark.tm.ci { background: var(--tbg); border-bottom-color: var(--tc); }
 /* ressources : le texte, à la largeur des fiches */
-.rtextw { position: relative; width: 67%; margin: 18px auto 0; }
+.rtextw { position: relative; width: 67%; margin: 0 auto; }
 .rtextw .panel.exo { width: 100%; }
 /* mon parcours : textes proposés */
 .trows { display: grid; gap: 6px; margin-top: 10px; }
@@ -1251,8 +1253,7 @@ html.dark .hgseg { background: #555; }
 
 /* ---------- milestones du cours / changer de niveau ---------- */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.lvpage { display: flex; justify-content: center; padding: 8px 24px 40px;
-  margin-top: -27px; }  /* encadré à 46 px du haut, comme celui de l'accueil (malgré « ← Accueil ») */
+.lvpage { display: flex; justify-content: center; padding: 0 24px 40px; }
 .lvwin { width: 1000px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 24px; }
 .lvhead { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-height: 52px; }
 .lvhead h1 { margin: 0; font-size: 20px; font-weight: 600; }
