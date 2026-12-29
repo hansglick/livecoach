@@ -244,10 +244,11 @@ function tocEl() {
   $("stlist").onclick = e => {
     const a = e.target.closest("[data-k]"), k = a ? +a.dataset.k : -1, el = TOC_ELS[k];
     if (!el || !el.isConnected) return;
-    // bas de l'encadré précédent = bas du fondu de la frise figée ; page trop courte pour y arriver : on ajoute en
+    // bas de l'encadré précédent caché sous le fond plein de la frise figée, 2 px au-dessus du fondu (14 px, voir
+    // .stoc.stuck) : son bord ne se voit pas ; page trop courte pour y arriver : on ajoute en
     // bas la place qui manque (retirée au prochain changement d'encadrés)
     const prev = TOC_ELS[k - 1], bd = document.body;
-    const top = !prev ? 0 : Math.round(prev.getBoundingClientRect().bottom + scrollY - t.offsetHeight);
+    const top = !prev ? 0 : Math.round(prev.getBoundingClientRect().bottom + scrollY - t.offsetHeight + 16);
     const end = bd.getBoundingClientRect().bottom + scrollY - (parseFloat(bd.style.paddingBottom) || 0);
     const need = Math.ceil(top + innerHeight - end);
     bd.style.paddingBottom = prev && need > 0 ? `${need}px` : "";
