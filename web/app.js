@@ -3137,8 +3137,9 @@ async function renderRessources() {
   }
   const row = x => `<button class="rit${x.id === RV.cur ? " on" : ""}" type="button" data-i="${esc(x.id)}"><span
     class="rdot" aria-hidden="true"></span><span class="tnum">${inum[x.id]}</span><span
-    class="rlab">${mixed(item(x.id).label.replace(/^\d+\.\d+[a-z]?\s*·\s*/, ""))}</span></button>`;
-  // titre sans l'identifiant de leçon (« 1.43 · ») ; pas de R(t)
+    class="rlab">${mixed(item(x.id).label.replace(/^\d+\.\d+[a-z]?\s*·\s*/, "")
+      .replace(/^([«"\s]*)(\p{Ll})/u, (m, a, c) => a + c.toUpperCase()))}</span></button>`;
+  // titre sans l'identifiant de leçon (« 1.43 · »), majuscule au premier mot français ; pas de R(t)
   const fcount = `<p class="rcount">${items.length} fiche${items.length > 1 ? "s" : ""}</p>`;
   const list = () => {
     if (RV.sort === "bac") return BINS.map(([k, n]) => [n, items.filter(x => x.bin === k)]).filter(g => g[1].length)
