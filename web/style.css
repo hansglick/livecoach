@@ -525,7 +525,7 @@ button.ptile:hover { filter: brightness(1.15); } button.ptile.on { box-shadow: 0
    caractère */
 .spk { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
   margin-inline-start: .35em; padding: 2px; border: 0; background: none; color: #111; cursor: pointer; }
-.spk svg { width: 39px; height: 39px; }
+.spk svg { width: 33px; height: 33px; }  /* −15 % */
 .spk:hover { color: #555; }
 .spk.on { color: #555; }
 .spk.fail { color: #c0392b; }
@@ -715,7 +715,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .rootbox hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 .rwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .rwords li { display: flex; align-items: center; gap: 14px; }
-.rwords .spk svg { width: 26px; height: 26px; }
+.rwords .spk svg { width: 22px; height: 22px; }
 .rwords .he { font-size: 28px; text-align: left; }
 .rwords .rfr { font-size: 15px; color: var(--grey); font-style: italic; }
 /* barre latérale : taille du texte (trois « Aa » empilés) et interrupteur clair / sombre, sous un second trait */
