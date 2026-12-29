@@ -1374,6 +1374,8 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 .stoc.measure small { display: none; }
 #stlist button small.he { font-size: 1em; text-align: left; }
 #stlist button:hover b { text-decoration: underline; }
+/* noms des éléments en gris très clair (sauf la sélection, blanc sur fond noir) */
+#stlist button b, #stlist button small { color: #c8c8c8; }
 #stlist button.on i { background: var(--ink); }
 #stlist button.on b { background: var(--ink); color: var(--bg); }
 #stlist li.new { animation: stin .35s ease-out; }
