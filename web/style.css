@@ -690,7 +690,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .rword { cursor: pointer; }
 .rline { position: relative; }
 .rline::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: 1.5px;
-  background: var(--grey); opacity: .8; pointer-events: none; transform-origin: right; }
+  background: #d9d9d9; pointer-events: none; transform-origin: right; }  /* gris très clair */
 .rline.pop::after { animation: rline .5s ease-out var(--rd, 0s) both; }
 @keyframes rline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .rline.pop::after { animation: none; } }

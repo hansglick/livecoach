@@ -110,8 +110,7 @@ document.addEventListener("click", e => {
     SE.fiche = SE.fiche ? null : {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
     SE.root = null;  // une seule fiche ouverte : la fiche racine disparaît (sans animation)
     b.classList.toggle("on", !!SE.fiche);
-    const old = document.querySelector("#view .fichewrap");
-    if (old) old.remove();
+    document.querySelectorAll("#view .fichewrap").forEach(x => x.remove());  // fiche et fiche racine
     if (SE.fiche) {
       document.querySelector("#view .evalp").insertAdjacentHTML("afterend", ficheBox());
       wireFiche(false); revealFiche(); SE.fiche.anim = false;
@@ -1202,11 +1201,14 @@ function sentenceHtml(he, marks, below, roots, src = "q", pop = false) {
     const x = pts[n], y = pts[n + 1];
     const mi = ms.findIndex(m => m[0] <= x && x < m[1]), wi = rs.findIndex(r => r.s <= x && x < r.e);
     const wk = rs.filter((r, j) => j < wi && r.e > 0).length;  // rang du mot souligné (décalage du tracé)
+    // mot déjà surligné (même en partie) : pas de soulignement en plus ; un clic ouvre la fiche puis la fiche racine
+    const hot = wi >= 0 && ms.some(m => m[0] < rs[wi].e && rs[wi].s < m[1]);
     const mk = below && mi === 0;  // première passage surligné : l'aide s'affiche dessous
     if (mk && ms[0][0] === x) h += '<span class="mk">';
     let t = esc(he.slice(x, y));
     if (mi >= 0) t = `<mark>${t}</mark>`;
-    if (wi >= 0) t = `<span class="rword rline${pop ? " pop" : ""}" data-r="${src}:${wi}"${pop
+    if (wi >= 0 && hot) t = `<span class="rword" data-r="${src}:${wi}">${t}</span>`;
+    else if (wi >= 0) t = `<span class="rword rline${pop ? " pop" : ""}" data-r="${src}:${wi}"${pop
       ? ` style="--rd:${(wk * 0.1).toFixed(1)}s"` : ""}>${t}</span>`;
     h += t;
     if (mk && ms[0][1] === y) h += `<span class="mhint" dir="ltr">${below}</span></span>`;
@@ -1808,7 +1810,9 @@ function rootBox(anim = false) {
   const r = o.r;
   const k = r.sens.indexOf(r.r), sens = k < 0 ? esc(r.sens)
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
-  return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}" id="fichebox">
+  // sous la fiche pédagogique (mot surligné) : c'est elle qui porte l'identifiant (dévoilement)
+  return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}"${SE.fiche ? ""
+    : ' id="fichebox"'}>
     <button class="rclose" id="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
     <div class="rlemma"><b class="he" dir="rtl">${esc(r.l)}</b>${r.li ? ` <i>– ${mixed(r.li)}</i>` : ""}</div>
     ${r.tr ? `<div class="rtr">${esc(r.tr[0].toUpperCase() + r.tr.slice(1))}</div>` : ""}
@@ -1844,7 +1848,7 @@ function closeFiches(keepPractice = false) {
   document.querySelector("#view .homefiche")?.remove();
   document.querySelector("#view .homeroot")?.remove();
   document.querySelectorAll("#view [data-home].on").forEach(x => x.classList.remove("on"));
-  document.querySelector("#view .fichewrap")?.remove();
+  document.querySelectorAll("#view .fichewrap").forEach(x => x.remove());
   if (SE.fiche) { SE.fiche = null; document.querySelector("#view [data-fiche][data-inline]")?.classList.remove("on"); }
   SE.root = null;
 }
@@ -1864,6 +1868,16 @@ document.addEventListener("click", ev => {
   const same = SE.root && SE.root.key === el.dataset.r;
   closeFiches(src === "x");  // l'ancienne fiche (vidéo ou racine) disparaît sans animation
   if (same) return;  // second clic sur le même mot : la fiche se referme
+  const book = document.querySelector("#view [data-fiche][data-inline]");
+  if (el.querySelector("mark") && book && (src === "q" || src === "a")) {
+    // mot surligné de l'exercice : la fiche pédagogique (comme le livre ouvert), puis dessous la fiche racine
+    SE.fiche = {id: book.dataset.fiche, rang: book.dataset.rang, anim: true};
+    book.classList.add("on");
+    SE.root = {key: el.dataset.r, r};
+    document.querySelector("#view .evalp").insertAdjacentHTML("afterend", ficheBox() + rootBox(false));
+    wireFiche(false); revealFiche(); SE.fiche.anim = false;
+    return;
+  }
   SE.root = {key: el.dataset.r, r};
   document.querySelector(src === "x" ? "#view .practice" : src[0] === "p" ? "#view .fanchor" : "#view .evalp")
     .insertAdjacentHTML("afterend", rootBox(true));
