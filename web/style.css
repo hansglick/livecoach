@@ -954,6 +954,8 @@ body { overflow-x: clip; }
 .tlegend .tlcap { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--grey-2);
   margin-bottom: 2px; }
 .tlegend + .tbar { margin-top: 31px; }
+/* dernier trait (avant le bloc français) : 31 → 46 px au-dessous */
+.tend > .tbar:last-of-type { margin-bottom: 46px; }
 .tlg { border: 0; background: none; color: var(--ink); display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 2px; text-align: left; }
 .tlg:hover { text-decoration: underline; }
