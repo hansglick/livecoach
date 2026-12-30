@@ -1268,9 +1268,13 @@ html.dark .hgseg { background: #555; }
 .reviser .pread .ppract { display: inline-flex; margin: 0; width: auto; font-size: inherit; color: inherit; gap: 8px; }
 .reviser .pread .ppract:hover { color: var(--ink); }
 /* « Lectures ciblées » sur la même ligne que le bouton « Piqûre de rappel » */
+/* … et dans une pilule comme lui (bordure, arrondi, marges intérieures) */
+.reviser .pread .ppract { padding: 5px 12px 5px 14px; border: 1px solid #d6d6d6; border-radius: 999px;
+  background: #fff; align-items: center; letter-spacing: .08em; }
+.reviser .pread .ppract:hover { border-color: #999; }
 .reviser .pfold .pread { display: inline-flex; vertical-align: middle; margin-left: 24px; }
 .reviser .pfold .pread h3 { margin: 0; }
-.reviser .pread .ppract svg { width: 18px; height: 18px; color: var(--ink); }
+.reviser .pread .ppract svg { width: 16px; height: 16px; color: var(--ink); }
 /* programme de la séance : statistiques de l'item sous sa tuile (logo courbe de l'accueil, puis les chiffres) */
 .pstats { flex: 0 0 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; margin: 2px 0 6px;
   font-size: 14px; color: var(--grey); animation: spkpop .3s ease-out both; }
