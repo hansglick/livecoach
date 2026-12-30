@@ -1381,12 +1381,11 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
   overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .stoc.measure small { display: none; }
 #stlist button small.he { font-size: 1em; text-align: left; }
-#stlist button:hover b { text-decoration: underline; }
 /* noms des éléments en gris très clair (sauf la sélection, blanc sur fond noir) */
-#stlist button b, #stlist button small { color: #c8c8c8; }
+#stlist button b, #stlist button small { color: var(--ink); }  /* noms en noir */
 /* seul le nom de l'encadré sélectionné s'affiche (les autres : nom au survol) */
 /* noms cachés (sauf le sélectionné) ; survol d'un cercle non sélectionné : son nom se dévoile de gauche à droite
-   (gris très clair) pendant que le nom sélectionné s'estompe jusqu'à disparaître */
+   (en noir) pendant que le nom sélectionné s'estompe jusqu'à disparaître */
 #stlist button b, #stlist button small { clip-path: inset(-6px -6px -6px -6px);
   transition: clip-path .35s ease-out, opacity .3s ease-out; }
 #stlist button:not(.on) b, #stlist button:not(.on) small { clip-path: inset(-6px 100% -6px -6px); }
