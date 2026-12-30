@@ -929,7 +929,7 @@ function reviserIntro(root = document.querySelector(".reviser")) {
     }
     t += popTiles([...sec.querySelectorAll(".ptile")], t);
   }
-  const fb = root.querySelector(".pfoldbtn");
+  const fb = root.querySelector(".pfoldbtn"), tf = t;  // tf : départ de « Piqûre de rappel »
   if (fb) {
     A(fb, slide, {delay: t, duration: 600, easing: "ease-out"});
     t += 600;
@@ -945,9 +945,10 @@ function reviserIntro(root = document.querySelector(".reviser")) {
       {delay: t, duration: 600, easing: "ease-out"});
     return;
   }
-  // plateforme de révision : la rubrique « Lectures ciblées » glisse comme les autres, après « Piqûre de rappel »,
-  // puis son livre ouvert surgit en pop, comme les tuiles
+  // plateforme de révision : « Lectures ciblées » glisse en même temps que « Piqûre de rappel » (sur sa ligne),
+  // sinon après les rubriques ; puis son livre ouvert surgit en pop, comme les tuiles
   const pr = root.querySelector(".pread h3");
+  if (pr && fb && fb.parentElement.contains(pr)) t = tf;
   if (pr) {
     A(pr, slide, {delay: t, duration: 600, easing: "ease-out"});
     const ic = pr.querySelector("svg");
