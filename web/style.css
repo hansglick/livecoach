@@ -1267,6 +1267,9 @@ html.dark .hgseg { background: #555; }
 .reviser .progbody .sep, .basket .progbody .sep { border-top-color: transparent; }  /* trait invisible, écart gardé */
 .reviser .pread .ppract { display: inline-flex; margin: 0; width: auto; font-size: inherit; color: inherit; gap: 8px; }
 .reviser .pread .ppract:hover { color: var(--ink); }
+/* « Lectures ciblées » sur la même ligne que le bouton « Piqûre de rappel » */
+.reviser .pfold .pread { display: inline-flex; vertical-align: middle; margin-left: 24px; }
+.reviser .pfold .pread h3 { margin: 0; }
 .reviser .pread .ppract svg { width: 18px; height: 18px; color: var(--ink); }
 /* programme de la séance : statistiques de l'item sous sa tuile (logo courbe de l'accueil, puis les chiffres) */
 .pstats { flex: 0 0 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; margin: 2px 0 6px;

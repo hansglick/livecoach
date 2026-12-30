@@ -850,11 +850,14 @@ async function renderReviser() {
   const st = await api("/state");
   PR = null;
   // « Lectures ciblées » : dernière rubrique (titre cliquable, livre ouvert noir à sa droite)
-  const read = `<section class="pread"><h3><a class="ppract" id="ppract" href="#/lectures"><span>Lectures
-    ciblées</span>${smIcon("book")}</a></h3></section>`;
+  // sur la même ligne que le bouton « Piqûre de rappel » s'il existe, sinon en dernière rubrique
+  const link = `<h3><a class="ppract" id="ppract" href="#/lectures"><span>Lectures
+    ciblées</span>${smIcon("book")}</a></h3>`, read = `<section class="pread">${link}</section>`;
   const pg = progGroups(reviseGroups(st), REVISE_NAMES, "eprouver", "pick");
   $("view").innerHTML = `<div class="col"><div class="panel programme reviser"><h2>Items à réviser</h2>
-    ${pg.includes('class="progbody"') ? pg.replace(/<\/div>\s*$/, `${read}</div>`)
+    ${pg.includes('class="pfoldbtn"')
+    ? pg.replace(/(class="pfoldbtn"[\s\S]*?<\/button>)/, `$1<div class="pread">${link}</div>`)
+    : pg.includes('class="progbody"') ? pg.replace(/<\/div>\s*$/, `${read}</div>`)
     : `${pg}<div class="progbody">${read}</div>`}</div></div>`;
   // tuile : « Fiche » (fiche pédagogique, comme en séance) ou « Phrases » (mise en pratique) sous la tuile
   document.querySelector(".reviser").addEventListener("click", ev => {
@@ -879,8 +882,9 @@ async function renderReviser() {
   const fb = document.querySelector(".pfoldbtn");
   if (fb) fb.onclick = () => {
     const open = fb.getAttribute("aria-expanded") !== "true";
-    fb.setAttribute("aria-expanded", open); fb.nextElementSibling.hidden = !open;
-    if (open && !NOMOTION()) popTiles([...fb.nextElementSibling.querySelectorAll(".ptile")], 0); };
+    const box = fb.parentElement.querySelector(".ptiles");  // « Lectures ciblées » est entre le bouton et les tuiles
+    fb.setAttribute("aria-expanded", open); box.hidden = !open;
+    if (open && !NOMOTION()) popTiles([...box.querySelectorAll(".ptile")], 0); };
   if (!NOMOTION()) reviserIntro();
 }
 
