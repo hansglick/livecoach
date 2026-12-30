@@ -292,8 +292,8 @@ function tocSync(force = false) {
     document.body.style.paddingBottom = "";
     const old = new Set(TOC_SIG.split("¦"));
     $("stlist").innerHTML = es.map(([, n, sub, he], k) => `<li${TOC_SIG && !old.has([n, sub, he].join("|"))
-      ? ' class="new"' : ""}><button type="button" data-k="${k}" title="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${
-      esc(n)}</b>${sub
+      ? ' class="new"' : ""}><button type="button" data-k="${k}"
+      aria-label="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${esc(n)}</b>${sub
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
   }
