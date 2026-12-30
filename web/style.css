@@ -1385,10 +1385,15 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 /* noms des éléments en gris très clair (sauf la sélection, blanc sur fond noir) */
 #stlist button b, #stlist button small { color: #c8c8c8; }
 /* seul le nom de l'encadré sélectionné s'affiche (les autres : nom au survol) */
-#stlist button:not(.on) b, #stlist button:not(.on) small { visibility: hidden; }
-/* survol d'un cercle non sélectionné : son nom apparaît (gris très clair) */
-#stlist button:hover b, #stlist button:hover small, #stlist button:focus-visible b,
-#stlist button:focus-visible small { visibility: visible; }
+/* noms cachés (sauf le sélectionné) ; survol d'un cercle non sélectionné : son nom se dévoile de gauche à droite
+   (gris très clair) pendant que le nom sélectionné s'estompe jusqu'à disparaître */
+#stlist button b, #stlist button small { clip-path: inset(-6px -6px -6px -6px);
+  transition: clip-path .35s ease-out, opacity .3s ease-out; }
+#stlist button:not(.on) b, #stlist button:not(.on) small { clip-path: inset(-6px 100% -6px -6px); }
+#stlist button:not(.on):hover b, #stlist button:not(.on):hover small, #stlist button:not(.on):focus-visible b,
+#stlist button:not(.on):focus-visible small { clip-path: inset(-6px -6px -6px -6px); }
+#stlist:has(button:not(.on):hover, button:not(.on):focus-visible) button.on :is(b, small) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #stlist button b, #stlist button small { transition: none; } }
 #stlist button.on i { background: var(--ink); }
 #stlist button.on b, #stlist button.on small { color: var(--ink); }  /* nom sélectionné en noir, sans encadré */
 #stlist li.new { animation: stin .35s ease-out; }
