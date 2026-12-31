@@ -1429,10 +1429,13 @@ const pronOf = e => {
   const m = /(?:par|celle de) « ([^»]+) »/.exec(e.instruction || "");
   return m && GENRE[m[1]] ? {fr: m[1], g: GENRE[m[1]]} : null;
 };
-// conjugaison et déclinaison : le nouveau pronom en gras, couleur du genre (bleu masculin, rose féminin, noir neutre)
+// conjugaison et déclinaison : le nouveau pronom en gras (noir) ; la précision du genre entre parenthèses, non grasse
 const instrHtml = (t, pron) => {
   let h = esc(t.replace(/\s*:$/, ".")).replace(/(surlign[ée]+)/, "<mark>$1</mark>");
-  if (pron) h = h.replace(`« ${esc(pron.fr)} »`, `« <b class="g-${pron.g}">${esc(pron.fr)}</b> »`);
+  if (pron) {
+    const [, w, g] = /^(.*?)(\s*\(.*\))?$/.exec(pron.fr);
+    h = h.replace(`« ${esc(pron.fr)} »`, `« <b class="g-${pron.g}">${esc(w)}</b>${esc(g || "")} »`);
+  }
   return h;
 };
 
@@ -1803,11 +1806,14 @@ function drawMain0(s) {
   const below = under ? e.hint.map(mixed).join("<br>") : "";
   SE.below = below;
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
+  // livre et ampoule : à la suite de la phrase (hébreu : après le haut-parleur ; français : après le dernier mot) ;
+  // sans phrase, en bas de la fenêtre
+  const inl = e.he || e.fr ? `<span class="exotools inl">${tools}</span>` : "";
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below, e.roots)}</span>${speaker(e.he, stream)}</div>`
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below, e.roots)}</span>${speaker(e.he, stream)}${inl}</div>`
     : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
-    : esc(e.fr)}</span></div>` : "";
+    : esc(e.fr)}</span>${inl}</div>` : "";
   // traduction assistée : une aide qui n'a pas pu être placée sous un mot français (pas de passage repéré, ou passage
   // qui chevauche celui d'une autre aide) n'est pas affichée
   const hint = fr ? "" : hints && !under
@@ -1831,7 +1837,7 @@ function drawMain0(s) {
   // expression guidée : consigne, contraintes, puis la question ; sinon consigne, phrase, aide, contraintes
   // livre et ampoule en bas de la fenêtre, dans l'angle opposé au début de la phrase (hébreu : à gauche ; français ou
   // sans phrase : à droite), sous un petit trait gris
-  const foot = `<div class="exofoot ${e.he ? "left" : "right"}"><div class="exotools">${tools}</div></div>`;
+  const foot = inl ? "" : `<div class="exofoot right"><div class="exotools">${tools}</div></div>`;
   const body = (e.sub === "jdr" ? question + ctr + enonce + hint : question + enonce + hint + ctr) + foot;
   // deux fenêtres : l'exercice (consigne, phrase, aides, livre et ampoule), puis l'évaluation (Réussite / Échec) ;
   // la fiche s'ouvre sous l'évaluation

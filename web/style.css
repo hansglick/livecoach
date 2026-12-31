@@ -205,7 +205,7 @@ table.t tr.sel td { background: #faf8ff; }
 .msg ul { margin: 6px 0 0; padding-left: 18px; }
 .msg li { margin: 3px 0; }
 .vocab .consigne { justify-content: center; }
-.g-m { color: #1d5fd1; } .g-f { color: #d63384; } .g-n { color: var(--ink); }
+.g-m, .g-f, .g-n { color: var(--ink); }  /* pronom en noir, quel que soit le genre */
 /* arrivée des icônes à la fin du streaming (option C, atterrissage avec petit rebond) */
 .tools.later .icon { opacity: 0; }
 .tools.later .icon.arrive { animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) forwards; }
@@ -290,7 +290,7 @@ html { --pw: 100%; } html.fs-m { --pw: 83.5%; } html.fs-s { --pw: 67%; }
 .exo .instr.intro mark { --hb: var(--orange-bg); --hl: var(--orange); --hpos: left;
   animation: hsweep .6s ease-out 1s both; }
 /* pronom : les lettres se colorient de gauche à droite (balayage), sans changement de taille */
-.g-m { --gc: #1d5fd1; } .g-f { --gc: #d63384; } .g-n { --gc: var(--ink); }
+.g-m, .g-f, .g-n { --gc: var(--ink); }
 .exo .instr.intro b[class^="g-"] { color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(to right, var(--gc) 50%, var(--grey) 50%); background-size: 200% 100%;
   background-position: 100% 0; animation: colorsweep .6s linear 1s forwards; }
@@ -389,6 +389,9 @@ html.dark .programme #begin { background: var(--bg); color: var(--ink); }
 .exo .exotools .icon svg { width: 27px; height: 27px; }
 .exo .exotools .icon:hover { background: #efefef; }
 .exo .exotools .icon.on { color: var(--orange); }
+/* livre et ampoule à la suite de la phrase, centrés sur la ligne */
+.exo .exotools.inl { display: inline-flex; vertical-align: middle; margin: 0 0 0 14px; }
+.exo .sent .exotools.inl { margin: 0 14px 0 0; }  /* hébreu : à gauche du haut-parleur (sens de lecture) */
 /* création : tuiles des contraintes noires, texte blanc, un tiers plus petites ; l'aide (mot hébreu) arrive sous
    chaque tuile comme dans le focus de traduction : trait orange tracé, puis mot déroulé de gauche à droite */
 .ctile { font-size: 20px; padding: 3px 13px; border-radius: 16px; background: var(--ink); border-color: var(--ink);
