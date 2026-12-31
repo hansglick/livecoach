@@ -392,6 +392,9 @@ html.dark .programme #begin { background: var(--bg); color: var(--ink); }
 /* livre et ampoule à la suite de la phrase, centrés sur la ligne */
 .exo .exotools.inl { display: inline-flex; vertical-align: middle; margin: 0 0 0 14px; }
 .exo .sent .exotools.inl { margin: 0 14px 0 0; }  /* hébreu : à gauche du haut-parleur (sens de lecture) */
+/* haut-parleur + livre + ampoule : un seul bloc, jamais coupé (passe entier à la ligne si besoin) */
+.exo .sentend { display: inline-flex; align-items: center; vertical-align: middle; white-space: nowrap; }
+.exo .exotools.inl, .exo .exotools.inl .tools { flex-wrap: nowrap; white-space: nowrap; }
 /* création : tuiles des contraintes noires, texte blanc, un tiers plus petites ; l'aide (mot hébreu) arrive sous
    chaque tuile comme dans le focus de traduction : trait orange tracé, puis mot déroulé de gauche à droite */
 .ctile { font-size: 20px; padding: 3px 13px; border-radius: 16px; background: var(--ink); border-color: var(--ink);

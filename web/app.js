@@ -1804,9 +1804,11 @@ function drawMain0(s) {
   const fr = e.fhint && SE.hint ? frenchHtml(e.fr, e.fhint) : null;
   // livre et ampoule : à la suite de la phrase (hébreu : après le haut-parleur ; français : après le dernier mot) ;
   // sans phrase, en bas de la fenêtre
+  // (haut-parleur, livre et ampoule forment un bloc insécable : tous sur la même ligne)
   const inl = e.he || e.fr ? `<span class="exotools inl">${tools}</span>` : "";
   const enonce = e.he ? `<div class="sent" dir="rtl" lang="he"><span id="stxt">${stream ? "" : e.sub === "jdr"
-    ? esc(e.he) : sentenceHtml(e.he, e.marks, below, e.roots)}</span>${speaker(e.he, stream)}${inl}</div>`
+    ? esc(e.he) : sentenceHtml(e.he, e.marks, below, e.roots)}</span><span class="sentend">${speaker(e.he, stream)}${inl
+    }</span></div>`
     : e.fr ? `<div class="frs${fr
     ? " withhints" : ""}${streamFr ? " streaming" : ""}"><span id="stxt">${streamFr ? "" : fr ? fr.html
     : esc(e.fr)}</span>${inl}</div>` : "";
