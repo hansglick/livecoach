@@ -946,14 +946,10 @@ function reviserIntro(root = document.querySelector(".reviser")) {
     return;
   }
   // plateforme de révision : « Lectures ciblées » glisse en même temps que « Piqûre de rappel » (sur sa ligne),
-  // sinon après les rubriques ; puis son livre ouvert surgit en pop, comme les tuiles
+  // sinon après les rubriques ; chaque pilule glisse d'un bloc, son logo avec elle
   const pr = root.querySelector(".pread h3");
   if (pr && fb && fb.parentElement.contains(pr)) t = tf;
-  if (pr) {
-    A(pr, slide, {delay: t, duration: 600, easing: "ease-out"});
-    const ic = pr.querySelector("svg");
-    if (ic) popTiles([ic], t + 450);
-  }
+  if (pr) A(pr, slide, {delay: t, duration: 600, easing: "ease-out"});
 }
 
 // ---------- séance ----------
