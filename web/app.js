@@ -352,7 +352,10 @@ function tocSync(force = false) {
   ul.querySelectorAll(".stbr").forEach(x => x.remove());
   let u = 0;
   const R = el => el.querySelector("i").getBoundingClientRect();
-  const c = li => { const r = R(li); return r.top - u + r.height / 2; };
+  // positions des traits : mesurées sans les glissements en cours (offsetTop ignore les transformations), sinon
+  // un recalcul pendant l'animation poserait des traits aux positions intermédiaires
+  const off = el => { let y = 0; for (; el && el !== ul; el = el.offsetParent) y += el.offsetTop; return y; };
+  const I = li => li.querySelector("i"), c = li => off(I(li)) + I(li).offsetHeight / 2;
   const lis = [...ul.children].filter(x => x.matches("li:not(.ghost)"));
   const main = lis.filter(x => !x.classList.contains("sub"));
   // longueur fixe : 2/3 de la hauteur de l'écran du premier au dernier cercle ; écart entre deux rubriques d'une
@@ -379,9 +382,9 @@ function tocSync(force = false) {
   main.forEach((m, k) => {
     const subs = [];
     for (let x = m.nextElementSibling; x && x.classList.contains("sub"); x = x.nextElementSibling) subs.push(x);
-    const next = main[k + 1], a = R(m).bottom - u, b = next ? R(next).top - u : null;
+    const next = main[k + 1], a = off(I(m)) + I(m).offsetHeight, b = next ? off(I(next)) : null;
     if (!subs.length) { if (next) html += seg("l", a, b - a); return; }
-    const y = Math.min(m.querySelector("button").getBoundingClientRect().bottom - u + 4, c(subs[0]) - 10);
+    const bt = m.querySelector("button"), y = Math.min(off(bt) + bt.offsetHeight + 4, c(subs[0]) - 10);
     const z = c(subs[subs.length - 1]);
     html += seg("a", a, y - a);
     if (!next) { html += seg("b", y, z - y); return; }
