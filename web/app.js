@@ -340,9 +340,27 @@ function tocSync(force = false) {
   // si un encadré suit, une encoche de retour au-dessus de son cercle (graphie inverse)
   const ul = $("stlist");
   ul.querySelectorAll(".stbr").forEach(x => x.remove());
-  const u = ul.getBoundingClientRect().top, R = el => el.querySelector("i").getBoundingClientRect();
+  let u = 0;
+  const R = el => el.querySelector("i").getBoundingClientRect();
   const c = li => { const r = R(li); return r.top - u + r.height / 2; };
   const lis = [...ul.children].filter(x => x.matches("li")), main = lis.filter(x => !x.classList.contains("sub"));
+  // longueur fixe : 2/3 de la hauteur de l'écran du premier au dernier cercle ; écart entre deux rubriques d'une
+  // fiche deux fois plus petit qu'entre deux encadrés (ouvrir une fiche resserre donc les pastilles)
+  const isSub = li => li.classList.contains("sub");
+  const wt = lis.map((li, k) => !k ? 0 : isSub(li) && isSub(lis[k - 1]) ? 0.5 : 1);
+  const tot = wt.reduce((x, y) => x + y, 0), unit = tot ? innerHeight * 2 / 3 / tot : 0;
+  lis.forEach(li => { li.style.marginTop = ""; });
+  let cum = 0, y0 = 0, end = 0;
+  lis.forEach((li, k) => {
+    const lt = li.getBoundingClientRect().top, ci = R(li).top - lt + R(li).height / 2;
+    cum += wt[k];
+    const yk = k ? y0 + unit * cum : ci;
+    if (!k) y0 = ci;
+    const top = yk - ci;
+    li.style.marginTop = k ? `${top - end}px` : "";
+    end = top + li.offsetHeight;
+  });
+  u = ul.getBoundingClientRect().top;  // (après les écarts : la frise, centrée, a pu bouger)
   const seg = (cls, top, h) => h > 0 ? `<span class="stbr ${cls}" style="top:${top}px;height:${h}px"></span>` : "";
   let html = "";
   main.forEach((m, k) => {
