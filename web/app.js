@@ -235,7 +235,14 @@ async function route() {
 // cercle plein et son nom en blanc sur fond noir ; un clic amène le haut de l'écran sur le bas de l'encadré précédent
 // (le 1er : page en haut). Pas assez de place à droite : pas de frise.
 const TOC_ON = true;
-let TOC_SIG = "", TOC_RAF = 0, TOC_ELS = [];
+let TOC_SIG = "", TOC_RAF = 0, TOC_ELS = [], TOC_SUB = [];
+// position à l'écran d'un encadré, y compris une rubrique dans l'iframe de la fiche (qui ne défile pas)
+function tocRect(el) {
+  const r = el.getBoundingClientRect(), fr = el.ownerDocument.defaultView?.frameElement;
+  if (!fr) return r;
+  const f = fr.getBoundingClientRect();
+  return {top: r.top + f.top, bottom: r.bottom + f.top};
+}
 function tocEl() {
   let t = $("stoc");
   if (t) return t;
@@ -247,8 +254,19 @@ function tocEl() {
     if (!el || !el.isConnected) return;
     // page trop courte pour y arriver : on ajoute en bas la place qui manque (retirée au prochain changement
     // d'encadrés)
-    const prev = TOC_ELS[k - 1], bd = document.body;
-    const top = !prev ? 0 : Math.round(prev.getBoundingClientRect().bottom + scrollY);
+    // rubrique de fiche : bord inférieur de la rubrique précédente (ou 22 px au-dessus de la première) ;
+    // encadré : bord inférieur de l'encadré précédent, rubriques de fiche ignorées
+    let prev = TOC_ELS[k - 1], top;
+    if (TOC_SUB[k]) {
+      let ps = el.previousElementSibling;
+      while (ps && !ps.offsetHeight) ps = ps.previousElementSibling;  // rubriques masquées en séance : ignorées
+      top = ps && ps.matches(".part") ? tocRect(ps).bottom + scrollY : tocRect(el).top + scrollY - 22;
+    } else {
+      for (let j = k - 1; j >= 0 && TOC_SUB[j]; j--) prev = TOC_ELS[j - 1];
+      top = !prev ? 0 : tocRect(prev).bottom + scrollY;
+    }
+    top = Math.round(top);
+    const bd = document.body;
     const end = bd.getBoundingClientRect().bottom + scrollY - (parseFloat(bd.style.paddingBottom) || 0);
     const need = Math.ceil(top + innerHeight - end);
     bd.style.paddingBottom = prev && need > 0 ? `${need}px` : "";
@@ -269,16 +287,22 @@ function tocEntries() {
           .split("#k=")[1] || "").split("|");
         const its = k ? S.course.items.filter(x => x.fiche && x.fiche.id === k[0]) : [];
         const it = its.find(x => String(x.fiche.rang) === k[1]) || its[0];
-        return [el, "Fiche pédagogique", it ? name(it.id) : "", false];
+        // rubriques de la fiche (branches sous la pastille de la fiche)
+        let d = null;
+        try { d = fr && fr.contentDocument; } catch (x) { d = null; }
+        const subs = d ? [...d.querySelectorAll(".sheet > .part")].filter(p => p.offsetHeight)
+          .map(p => [p, p.querySelector(":scope > h3")?.textContent.replace(/\s+/g, " ").trim() || ""])
+          .filter(x => x[1]).map(([p, t]) => [p, t.charAt(0) + t.slice(1).toLowerCase(), "", false, true]) : [];
+        return [[el, "Fiche pédagogique", it ? name(it.id) : "", false], ...subs];
       }
       const t = el.querySelector(":scope > .ptitle");
-      return t ? [el, t.textContent.replace(/\s+/g, " ").trim(), "", false] : null;
-    }).filter(Boolean);
+      return t ? [[el, t.textContent.replace(/\s+/g, " ").trim(), "", false]] : null;
+    }).filter(Boolean).flat();
 }
 function tocSync(force = false) {
   const t = tocEl(), es = S.onSeance && TOC_ON ? tocEntries() : [];
   t.hidden = !es.length;
-  if (!es.length) { TOC_SIG = ""; TOC_ELS = []; document.body.style.paddingBottom = ""; return; }
+  if (!es.length) { TOC_SIG = ""; TOC_ELS = []; TOC_SUB = []; document.body.style.paddingBottom = ""; return; }
   // milieu de l'espace entre le bord droit du premier encadré et le bord droit de l'écran (position sans le
   // décalage de la barre latérale, suivi en CSS)
   let x0 = 0;
@@ -286,13 +310,13 @@ function tocSync(force = false) {
   const x1 = x0 + es[0][0].offsetWidth, room = document.documentElement.clientWidth - x1;
   t.classList.toggle("noroom", room < 150);
   t.style.left = `${Math.round(x1 + room / 2)}px`;
-  const sig = es.map(e => e.slice(1).join("|")).join("¦");
-  TOC_ELS = es.map(e => e[0]);
+  const sig = es.map(e => [e[1], e[2], e[3], e[4]].join("|")).join("¦");
+  TOC_ELS = es.map(e => e[0]); TOC_SUB = es.map(e => !!e[4]);
   if (sig !== TOC_SIG || force) {
     document.body.style.paddingBottom = "";
     const old = new Set(TOC_SIG.split("¦"));
-    $("stlist").innerHTML = es.map(([, n, sub, he], k) => `<li${TOC_SIG && !old.has([n, sub, he].join("|"))
-      ? ' class="new"' : ""}><button type="button" data-k="${k}"
+    $("stlist").innerHTML = es.map(([, n, sub, he, rub], k) => `<li class="${rub ? "sub" : ""}${TOC_SIG
+      && !old.has([n, sub, he, rub].join("|")) ? " new" : ""}"><button type="button" data-k="${k}"
       aria-label="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${esc(n)}</b>${sub
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
@@ -311,7 +335,8 @@ function tocSync(force = false) {
   // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
   const ul = $("stlist"), cs = ul.querySelectorAll("button i");
   if (cs.length) {
-    const c = i => i.offsetTop + i.offsetHeight / 2;
+    const u = ul.getBoundingClientRect().top, c = i => { const r = i.getBoundingClientRect();
+      return r.top - u + r.height / 2; };
     ul.style.setProperty("--a", `${c(cs[0])}px`);
     ul.style.setProperty("--z", `${ul.clientHeight - c(cs[cs.length - 1])}px`);
   }
@@ -323,7 +348,7 @@ function tocSpy() {
   if (!t || t.hidden || !TOC_ELS[0]?.isConnected) return;
   const bs = [...document.querySelectorAll("#stlist [data-k]")];
   let cur = 0;
-  TOC_ELS.forEach((el, k) => { if (el.isConnected && el.getBoundingClientRect().top <= 40) cur = k; });
+  TOC_ELS.forEach((el, k) => { if (el.isConnected && tocRect(el).top <= 40) cur = k; });
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = TOC_ELS.length - 1;
   bs.forEach((b, k) => b.classList.toggle("on", k === cur));
 }
@@ -2017,7 +2042,7 @@ async function revealFiche(then) {
 const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !important; background: transparent;
     margin: 0; }
   .app { height: auto; display: block; } .main { display: block; }
-  .read { overflow: visible; padding: 24px 28px 32px; background: var(--bg); border: 1px solid var(--line);
+  .read { overflow: visible; padding: 24px 28px 32px; background: var(--line); border: 1px solid var(--line);
     border-radius: 8px; }
   .sheet { max-width: none; }
   /* en séance : seules les rubriques pédagogiques (pas de leçons, de post-it ni de contraintes de création) */
@@ -2066,7 +2091,7 @@ function wireFiche(anim) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
-    const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; };
+    const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; tocLater(); };
     fit();
     new ResizeObserver(fit).observe(d.body);
     if (anim) $("fichebox").classList.add("unveil");

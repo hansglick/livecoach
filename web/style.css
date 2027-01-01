@@ -1403,6 +1403,13 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist button.on i { background: var(--ink); }
 #stlist button.on b, #stlist button.on small { color: var(--ink); }  /* nom sélectionné en noir, sans encadré */
 #stlist li.new { animation: stin .35s ease-out; }
+/* rubriques de la fiche pédagogique : petite branche arrondie partant du trait, cercle plus petit */
+#stlist li.sub { position: relative; padding-left: 16px; }
+#stlist li.sub::before { content: ""; position: absolute; left: 5.5px; top: calc(50% - 8px); width: 12px;
+  height: 8px; border-left: 1px solid var(--ink); border-bottom: 1px solid var(--ink); border-bottom-left-radius: 6px; }
+#stlist li.sub button { grid-template-columns: 8px auto; }
+#stlist li.sub button i { width: 8px; height: 8px; }
+#stlist li.sub button b { font-size: .9em; }
 @keyframes stin { from { opacity: 0; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
   .stoc, #stlist li.new, #stlist button i, #stlist button b { transition: none; animation: none; } }
