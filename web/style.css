@@ -1435,7 +1435,6 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist li.sub.grp button b { clip-path: inset(-6px -6px -6px -6px); color: var(--grey); opacity: 1; }
 #stlist li.sub.grp button.on b { color: var(--ink); }
 #stlist li.sub button.on i { background: var(--violet); border-color: var(--violet); }
-#stlist li.sub button.on b { font-weight: 700; }
 /* fiche qui s'ouvre : noms des rubriques dévoilés un instant (voir tocFlip) */
 #stlist li.sub.flash button b { clip-path: inset(-6px -6px -6px -6px); color: var(--grey); opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
