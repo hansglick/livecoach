@@ -1401,13 +1401,13 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 @media (prefers-reduced-motion: reduce) { #stlist button b, #stlist button small { transition: none; } }
 #stlist button.on i { background: var(--ink); }
 #stlist button.on b, #stlist button.on small { color: var(--ink); }  /* nom sélectionné en noir, sans encadré */
-#stlist li.new { animation: stin .35s ease-out; }
 /* rubriques de la fiche pédagogique : petite branche arrondie partant du trait, cercle plus petit */
 /* (branche à part, décalée à droite du trait des encadrés : de la fiche, vers la droite puis vers le bas) */
 #stlist li.sub { position: relative; padding-left: 34px; }
 #stlist li.sub::before { content: ""; position: absolute; left: 22px; top: 50%; width: 10px;
   border-top: 1px solid var(--ink); }
-#stlist .stbr { position: absolute; pointer-events: none; border: 0 solid var(--ink); }
+#stlist .stbr { position: absolute; pointer-events: none; border: 0 solid var(--ink); transition: opacity .25s; }
+#stlist.anim .stbr { opacity: 0; transition: none; }  /* traits cachés pendant que les pastilles bougent */
 #stlist .stbr.a { left: 5.5px; width: 11px; border-left-width: 1px; border-bottom-width: 1px;
   border-bottom-left-radius: 6px; }
 #stlist .stbr.b { left: 16px; width: 7px; border-top-width: 1px; border-right-width: 1px;
@@ -1425,6 +1425,7 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist li.sub.grp button.on b { color: var(--ink); }
 #stlist li.sub button.on i { background: var(--ink); border-color: var(--ink); }
 #stlist li.sub button.on b { font-weight: 700; }
-@keyframes stin { from { opacity: 0; transform: translateX(6px); } }
+/* fiche qui s'ouvre : noms des rubriques dévoilés un instant (voir tocFlip) */
+#stlist li.sub.flash button b { clip-path: inset(-6px -6px -6px -6px); color: var(--grey); opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .stoc, #stlist li.new, #stlist button i, #stlist button b { transition: none; animation: none; } }

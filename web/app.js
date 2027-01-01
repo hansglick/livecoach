@@ -315,8 +315,17 @@ function tocSync(force = false) {
   t.style.left = `${Math.round(x1 + room / 2)}px`;
   const sig = es.map(e => [e[1], e[2], e[3], e[4], e[5]].join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]); TOC_SUB = es.map(e => !!e[4]);
+  let before = null;  // positions avant reconstruction (animation : voir tocFlip)
   if (sig !== TOC_SIG || force) {
     document.body.style.paddingBottom = "";
+    if (TOC_SIG && !force && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      before = new Map();
+      const ks = tocKeys(TOC_SIG);
+      [...$("stlist").children].filter(x => x.matches("li:not(.ghost)")).forEach((li, k) => {
+        const r = li.querySelector("i").getBoundingClientRect();
+        before.set(ks[k], {li, cy: r.top + r.height / 2, r: li.getBoundingClientRect()});
+      });
+    }
     const old = new Set(TOC_SIG.split("¦"));
     $("stlist").innerHTML = es.map(([, n, sub, he, rub, col], k) => `<li class="${rub ? "sub" : ""}${TOC_SIG
       && !old.has([n, sub, he, rub, col].join("|")) ? " new" : ""}"${col ? ` style="--rc:${col}"` : ""}><button
@@ -343,7 +352,8 @@ function tocSync(force = false) {
   let u = 0;
   const R = el => el.querySelector("i").getBoundingClientRect();
   const c = li => { const r = R(li); return r.top - u + r.height / 2; };
-  const lis = [...ul.children].filter(x => x.matches("li")), main = lis.filter(x => !x.classList.contains("sub"));
+  const lis = [...ul.children].filter(x => x.matches("li:not(.ghost)"));
+  const main = lis.filter(x => !x.classList.contains("sub"));
   // longueur fixe : 2/3 de la hauteur de l'écran du premier au dernier cercle ; écart entre deux rubriques d'une
   // fiche deux fois plus petit qu'entre deux encadrés (ouvrir une fiche resserre donc les pastilles)
   const isSub = li => li.classList.contains("sub");
@@ -361,6 +371,7 @@ function tocSync(force = false) {
     end = top + li.offsetHeight;
   });
   u = ul.getBoundingClientRect().top;  // (après les écarts : la frise, centrée, a pu bouger)
+  if (before) tocFlip(before, lis, tocKeys(sig));
   const seg = (cls, top, h) => h > 0 ? `<span class="stbr ${cls}" style="top:${top}px;height:${h}px"></span>` : "";
   let html = "";
   main.forEach((m, k) => {
@@ -377,6 +388,58 @@ function tocSync(force = false) {
   });
   ul.insertAdjacentHTML("beforeend", html);
   tocSpy();
+}
+// clé de chaque entrée du sommaire (signature + rang parmi les entrées identiques)
+function tocKeys(sig) { const n = {}; return sig.split("¦").map(p => `${p}#${n[p] = (n[p] || 0) + 1}`); }
+// ouverture / fermeture d'une fiche : les pastilles glissent vers leur nouvelle place avec un léger rebond, les
+// nouvelles sortent de la pastille qui les précède en grossissant, celles qui disparaissent s'y replient ; les
+// traits reviennent en fondu à la fin. Rubriques d'une fiche qui s'ouvre : leurs noms se dévoilent de haut en
+// bas, restent un instant, puis se replient de bas en haut.
+let TOC_FX = [];
+function tocFlip(before, lis, keys) {
+  const ul = $("stlist"), EZ = "cubic-bezier(.34, 1.56, .64, 1)", ur = ul.getBoundingClientRect();
+  const cy = li => { const r = li.querySelector("i").getBoundingClientRect(); return r.top + r.height / 2; };
+  const isSub = li => li.classList.contains("sub");
+  TOC_FX.forEach(clearTimeout); TOC_FX = [];
+  // mesures d'abord (une animation lancée fausserait les suivantes)
+  const now = new Map(keys.map((k, i) => [k, lis[i]])), ys = lis.map(cy), gone = [];
+  let keep = null;
+  before.forEach((b, k) => { if (now.has(k)) keep = ys[lis.indexOf(now.get(k))]; else gone.push([b, keep]); });
+  let n = 0;
+  const fresh = [];
+  lis.forEach((li, i) => {
+    const b = before.get(keys[i]);
+    if (b) {
+      const d = b.cy - ys[i];
+      if (Math.abs(d) > .5)
+        li.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: 650, easing: EZ});
+      return;
+    }
+    let j = i - 1;
+    while (j >= 0 && isSub(li) && isSub(lis[j])) j--;
+    const d = j >= 0 ? ys[j] - ys[i] : 0, o = {duration: 650, easing: EZ, delay: isSub(li) ? 50 * n++ : 0,
+      fill: "backwards"};
+    li.animate([{transform: `translateY(${d}px)`, opacity: 0}, {transform: "none", opacity: 1}], o);
+    li.querySelector("i").animate([{transform: "scale(.1)"}, {transform: "none"}], o);
+    if (isSub(li)) fresh.push(li);
+  });
+  gone.forEach(([b, y]) => {
+    const g = b.li;
+    g.classList.add("ghost"); g.querySelectorAll("[data-k]").forEach(x => x.removeAttribute("data-k"));
+    Object.assign(g.style, {position: "absolute", margin: "0", pointerEvents: "none", top: `${b.r.top - ur.top}px`,
+      left: `${b.r.left - ur.left}px`, width: `${b.r.width}px`});
+    ul.append(g);
+    g.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: `translateY(${y === null ? 0 : y - b.cy}px)`
+      + " scale(.3)"}], {duration: 380, easing: "ease-in", fill: "forwards"}).onfinish = () => g.remove();
+  });
+  ul.classList.add("anim");
+  TOC_FX.push(setTimeout(() => ul.classList.remove("anim"), 650 + 50 * n));
+  const t0 = 600 + 50 * n;
+  fresh.forEach((li, i) => {
+    TOC_FX.push(setTimeout(() => li.classList.add("flash"), t0 + i * 120));
+    TOC_FX.push(setTimeout(() => li.classList.remove("flash"), t0 + (fresh.length - 1) * 120 + 1450
+      + (fresh.length - 1 - i) * 120));
+  });
 }
 // élément sélectionné : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
 function tocSpy() {
