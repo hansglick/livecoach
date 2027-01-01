@@ -1417,13 +1417,15 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist .stbr.d { left: 5.5px; width: 11px; border-top-width: 1px; border-left-width: 1px;
   border-top-left-radius: 6px; }
 #stlist .stbr.l { left: 5.5px; width: 0; border-left-width: 1px; }
+/* branche des rubriques (de la fiche jusqu'à la dernière rubrique) en violet */
+#stlist .stbr.a, #stlist .stbr.b, #stlist li.sub::before { border-color: var(--violet); }
 #stlist li.sub button { grid-template-columns: 8px auto; }
-#stlist li.sub button i { width: 8px; height: 8px; border-color: var(--grey-2);
-  background: var(--grey-2); }  /* pastille pleine, grise */
+#stlist li.sub button i { width: 8px; height: 8px; border-color: var(--violet);
+  background: #fff; }  /* cercle violet, fond blanc */
 #stlist li.sub button b { font-size: .9em; }
 #stlist li.sub.grp button b { clip-path: inset(-6px -6px -6px -6px); color: var(--grey); opacity: 1; }
 #stlist li.sub.grp button.on b { color: var(--ink); }
-#stlist li.sub button.on i { background: var(--ink); border-color: var(--ink); }
+#stlist li.sub button.on i { background: var(--violet); border-color: var(--violet); }
 #stlist li.sub button.on b { font-weight: 700; }
 /* fiche qui s'ouvre : noms des rubriques dévoilés un instant (voir tocFlip) */
 #stlist li.sub.flash button b { clip-path: inset(-6px -6px -6px -6px); color: var(--grey); opacity: 1; }
