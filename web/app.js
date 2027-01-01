@@ -49,7 +49,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1&v=4#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=5#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);

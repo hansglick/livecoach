@@ -123,7 +123,7 @@ div.from, .ex-line .src, .ref h4 .src { display: none; }
 /* Le mot clé en rouge, tout le reste en noir (couleur du texte) : plus de gris dans le schéma. */
 .r-sch { --muted: var(--fg); --fixed: var(--fg); }
 .r-sch { --sk: #c0362c; --sa: var(--fg); }
-.r-sch { --sk: #6b3fd4; } .r-sch > h3 { color: #6b3fd4; }  /* schéma : mise en valeur et titre en violet */
+.r-sch { --sk: #6b3fd4; border-left-color: #6b3fd4; } .r-sch > h3 { color: #6b3fd4; }  /* schéma : mise en valeur et titre en violet */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .r-sch {
   --sk: #ff8a7a; --sa: var(--fg); } }
 :root[data-theme="dark"] .r-sch { --sk: #ff8a7a; --sa: var(--fg); }
