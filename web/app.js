@@ -343,8 +343,8 @@ function tocSync(force = false) {
   const w = t.offsetWidth;
   t.classList.remove("measure");
   const fs = w > avail ? Math.max(12, Math.floor(19 * (avail - fix) / Math.max(1, w - fix))) : 19;
-  // puis 30 % plus grande, le tout divisé par deux (12,4 px au plus, 7,8 px au moins)
-  t.style.setProperty("--tocfs", `${Math.round(fs * 6.5) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
+  // puis 30 % plus grande, le tout divisé par deux, puis 33 % plus grande (16,4 px au plus, 10,4 px au moins)
+  t.style.setProperty("--tocfs", `${Math.round(fs * 8.645) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
   // trait arrêté, par segments entre les cercles des encadrés (jamais par-dessus un cercle) ; rubriques d'une
   // fiche : branche décalée à droite, avec une encoche de sortie sous le nom de la fiche (qui reste lisible) et,
   // si un encadré suit, une encoche de retour au-dessus de son cercle (graphie inverse)
