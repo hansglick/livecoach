@@ -1370,7 +1370,7 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 .stoc { position: fixed; z-index: 25; top: 50%; width: max-content;  /* hauteur : voir tocSync */
   font-size: var(--tocfs, 19px);  /* taille posée en JS : la plus grande (≤ 19 px) qui tient à droite */
   color: var(--ink);
-  transform: translate(calc(-50% + var(--shx, 0px)), -50%); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+  transform: translate(var(--shx, 0px), -50%); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
 .stoc.noroom { display: none; }
 html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist { display: flex; flex-direction: column; list-style: none;  /* écarts (margin-top) posés en JS */

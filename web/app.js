@@ -237,7 +237,7 @@ async function route() {
 // cercle plein et son nom en blanc sur fond noir ; un clic amène le haut de l'écran sur le bas de l'encadré précédent
 // (le 1er : page en haut). Pas assez de place à droite : pas de frise.
 const TOC_ON = true;
-let TOC_SIG = "", TOC_RAF = 0, TOC_ELS = [], TOC_SUB = [];
+let TOC_SIG = "", TOC_RAF = 0, TOC_ELS = [], TOC_SUB = [], TOC_W = 0, TOC_FIRST = null, TOC_ROOM = 0;
 // position à l'écran d'un encadré, y compris une rubrique dans l'iframe de la fiche (qui ne défile pas)
 function tocRect(el) {
   const r = el.getBoundingClientRect(), fr = el.ownerDocument.defaultView?.frameElement;
@@ -312,7 +312,6 @@ function tocSync(force = false) {
   for (let el = es[0][0]; el; el = el.offsetParent) x0 += el.offsetLeft;
   const x1 = x0 + es[0][0].offsetWidth, room = document.documentElement.clientWidth - x1;
   t.classList.toggle("noroom", room < 150);
-  t.style.left = `${Math.round(x1 + room / 2)}px`;
   const sig = es.map(e => [e[1], e[2], e[3], e[4], e[5]].join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]); TOC_SUB = es.map(e => !!e[4]);
   let before = null;  // positions avant reconstruction (animation : voir tocFlip)
@@ -347,6 +346,19 @@ function tocSync(force = false) {
   const fs = w > avail ? Math.max(12, Math.floor(19 * (avail - fix) / Math.max(1, w - fix))) : 19;
   // puis 30 % plus grande, le tout divisé par deux, puis 33 % plus grande (16,4 px au plus, 10,4 px au moins)
   t.style.setProperty("--tocfs", `${Math.round(fs * 8.645) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
+  // position : bloc centré dans l'espace à droite selon sa plus grande largeur depuis l'affichage de l'écran, pour
+  // que les cercles ne se décalent pas quand une fiche se ferme (noms plus courts, bloc moins large)
+  // (place réservée d'emblée pour une fiche ouverte : son nom et celui d'une longue rubrique)
+  if (TOC_FIRST !== es[0][0] || TOC_ROOM !== room) {
+    TOC_FIRST = es[0][0]; TOC_ROOM = room;
+    const ul = $("stlist");
+    ul.insertAdjacentHTML("beforeend", `<li class="fiche probe"><button type="button"><i></i><b>Fiche pédagogique</b>
+      </button></li><li class="sub probe"><button type="button"><i></i><b>Exceptions et pièges</b></button></li>`);
+    TOC_W = t.offsetWidth + 8;  // (+ 8 px : marge pour le nom de l'item sous la fiche)
+    ul.querySelectorAll(".probe").forEach(x => x.remove());
+  }
+  TOC_W = Math.max(TOC_W, t.offsetWidth);
+  t.style.left = `${Math.round(x1 + (room - TOC_W) / 2)}px`;
   // trait arrêté, par segments entre les cercles des encadrés (jamais par-dessus un cercle) ; rubriques d'une
   // fiche : branche décalée à droite, avec une encoche de sortie sous le nom de la fiche (qui reste lisible) et,
   // si un encadré suit, une encoche de retour au-dessus de son cercle (graphie inverse)
