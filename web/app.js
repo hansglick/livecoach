@@ -284,7 +284,7 @@ function tocEntries() {
     .filter(el => el.offsetHeight && !el.closest("[hidden]")).map(el => {
       if (el.matches(".fichewrap")) {
         const rt = el.querySelector(".rootbox .rtitle");
-        if (rt) return [el, "Fiche shoresh", rt.textContent.trim(), true];
+        if (rt) return [[el, "Fiche shoresh", rt.textContent.trim(), true]];
         const fr = el.querySelector("iframe"), k = fr && decodeURIComponent((fr.getAttribute("src") || "")
           .split("#k=")[1] || "").split("|");
         const its = k ? S.course.items.filter(x => x.fiche && x.fiche.id === k[0]) : [];
