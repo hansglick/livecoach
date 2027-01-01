@@ -328,7 +328,7 @@ function tocSync(force = false) {
       });
     }
     const old = new Set(TOC_SIG.split("¦"));
-    const cls = (n, rub) => rub ? "sub" : n === "Fiche pédagogique" ? "fiche" : "";
+    const cls = (n, rub) => rub ? "sub" : n === "Fiche pédagogique" ? "fiche" : n === "Fiche shoresh" ? "shoresh" : "";
     $("stlist").innerHTML = es.map(([, n, sub, he, rub, col], k) => `<li class="${cls(n, rub)}${TOC_SIG
       && !old.has([n, sub, he, rub, col].join("|")) ? " new" : ""}"${col ? ` style="--rc:${col}"` : ""}><button
       type="button" data-k="${k}" aria-label="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${esc(n)}</b>${sub
@@ -405,13 +405,14 @@ function tocLines(vis = false) {
     const subs = [];
     for (let x = m.nextElementSibling; x && x.classList.contains("sub"); x = x.nextElementSibling) subs.push(x);
     const next = main[k + 1], a = off(I(m)) + I(m).offsetHeight, b = next ? off(I(next)) : null;
-    if (!subs.length) { if (next) html += seg("l", a, b - a); return; }
+    const gw = next && next.classList.contains("grow") ? " grow" : "";  // trait vers une fiche shoresh qui arrive
+    if (!subs.length) { if (next) html += seg("l" + gw, a, b - a); return; }
     const bt = m.querySelector("button"), y = Math.min(off(bt) + bt.offsetHeight + 4, c(subs[0]) - 10);
     const z = c(subs[subs.length - 1]);
     html += seg("a", a, y - a);
     if (!next) { html += seg("b", y, z - y); return; }
     const y2 = Math.max(z + 10, b - 10);
-    html += seg("b", y, y2 - y) + seg("d", y2, b - y2);
+    html += seg("b", y, y2 - y) + seg("d" + gw, y2, b - y2);
   });
   ul.insertAdjacentHTML("beforeend", html);
 }
@@ -428,11 +429,19 @@ function tocFlip(before, lis, keys) {
   const cy = li => { const r = li.querySelector("i").getBoundingClientRect(); return r.top + r.height / 2; };
   const isSub = li => li.classList.contains("sub");
   const fx = (ms, f) => TOC_FX.push(setTimeout(f, ms));
-  TOC_FX.forEach(clearTimeout); TOC_FX = []; TOC_TR?.cancel(); ul.classList.remove("drawing"); TOC_VIS = 0;
+  // pendant un glissement : traits recalculés image par image pour suivre les pastilles
+  const follow = ms => {
+    TOC_VIS = performance.now() + ms + 30;
+    const loop = () => { const v = performance.now() < TOC_VIS; tocLines(v); if (v) requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  };
+  TOC_FX.forEach(clearTimeout); TOC_FX = []; TOC_TR?.cancel(); TOC_VIS = 0;
+  ul.classList.remove("drawing", "growing");
   // mesures d'abord (une animation lancée fausserait les suivantes)
   const now = new Map(keys.map((k, i) => [k, lis[i]])), ys = lis.map(cy), gone = [];
   let keep = null;
   before.forEach((b, k) => { if (now.has(k)) keep = ys[lis.indexOf(now.get(k))]; else gone.push([b, keep]); });
+  let shi = -1;
   const fresh = [], C5 = 500, closing = gone.length && lis.every((li, i) => before.has(keys[i]));
   lis.forEach((li, i) => {
     const b = before.get(keys[i]);
@@ -443,6 +452,7 @@ function tocFlip(before, lis, keys) {
       return;
     }
     if (isSub(li)) { fresh.push(i); return; }
+    if (li.classList.contains("shoresh") && i) { shi = i; return; }
     li.animate([{opacity: 0, transform: "translateX(-12px)"}, {opacity: 1, transform: "none"}],
       {delay: M - 100, duration: 450, easing: OUT, fill: "backwards"});
   });
@@ -463,9 +473,22 @@ function tocFlip(before, lis, keys) {
       x.classList.add("ghost"); x.style.top = `${parseFloat(x.style.top) + before.ut - ur.top}px`; ul.append(x);
       x.animate([{opacity: 1}, {opacity: 0}], {duration: 300, fill: "forwards"}).onfinish = () => x.remove();
     });
-    TOC_VIS = performance.now() + C5 + 30;
-    const loop = () => { const v = performance.now() < TOC_VIS; tocLines(v); if (v) requestAnimationFrame(loop); };
-    requestAnimationFrame(loop);
+    follow(C5);
+    return;
+  }
+  if (shi >= 0 && !fresh.length) {
+    // fiche shoresh (choix du user, S1 « prolongement ») : les pastilles se resserrent (le trait suit), puis le
+    // trait descend jusqu'à la fiche shoresh, qui apparaît en grossissant ; son nom glisse depuis la gauche
+    const li = lis[shi], end = li.querySelector("i").getBoundingClientRect().top - ur.top + 1;
+    ul.classList.add("growing"); li.classList.add("grow");
+    TOC_TR = ul.animate([{"--tr": `${ys[shi - 1] - ur.top}px`}, {"--tr": `${end}px`}],
+      {delay: M, duration: 350, easing: "linear", fill: "both"});
+    li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.15)", offset: .7},
+      {transform: "none"}], {delay: M + 330, duration: 350, easing: "ease-out", fill: "backwards"});
+    li.querySelectorAll("b, small").forEach(x => x.animate([{opacity: 0, transform: "translateX(-12px)"},
+      {opacity: 1, transform: "none"}], {delay: M + 430, duration: 450, easing: OUT, fill: "backwards"}));
+    follow(M);
+    fx(M + 400, () => { ul.classList.remove("growing"); li.classList.remove("grow"); });
     return;
   }
   ul.classList.add("anim");  // traits cachés pendant le glissement

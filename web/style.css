@@ -1413,6 +1413,8 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist.drawing .stbr.a, #stlist.drawing .stbr.b {
   clip-path: inset(-2px -2px max(-2px, calc(var(--h) - var(--tr) + var(--y))) -2px); }
 #stlist.drawing .stbr.d { opacity: 0; }
+/* fiche shoresh qui arrive : son trait descend jusqu'à elle (même principe) */
+#stlist.growing .stbr.grow { clip-path: inset(-2px -2px max(-2px, calc(var(--h) - var(--tr) + var(--y))) -2px); }
 #stlist li.sub::before { transform-origin: left; }
 #stlist li.fiche.fon button i { background: var(--violet); border-color: var(--violet); }
 #stlist .stbr.a { left: 5.5px; width: 11px; border-left-width: 1px; border-bottom-width: 1px;
