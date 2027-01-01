@@ -125,6 +125,7 @@ div.from, .ex-line .src, .ref h4 .src { display: none; }
 .r-sch { --sk: #c0362c; --sa: var(--fg); }
 .rule { --rc: #b46b3f; }  /* la règle : C4 (titre, bordure, puces) */
 .r-sch { --rc: #6b3fd4; --sk: var(--rc); }  /* schéma : mise en valeur et titre en violet */
+.rule .ref .form .mo { color: var(--rc); }  /* la règle : terminaisons des tableaux à la couleur de la rubrique */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .r-sch {
   --sk: #ff8a7a; --sa: var(--fg); } }
 :root[data-theme="dark"] .r-sch { --sk: #ff8a7a; --sa: var(--fg); }
