@@ -327,7 +327,8 @@ function tocSync(force = false) {
       });
     }
     const old = new Set(TOC_SIG.split("¦"));
-    $("stlist").innerHTML = es.map(([, n, sub, he, rub, col], k) => `<li class="${rub ? "sub" : ""}${TOC_SIG
+    const cls = (n, rub) => rub ? "sub" : n === "Fiche pédagogique" ? "fiche" : "";
+    $("stlist").innerHTML = es.map(([, n, sub, he, rub, col], k) => `<li class="${cls(n, rub)}${TOC_SIG
       && !old.has([n, sub, he, rub, col].join("|")) ? " new" : ""}"${col ? ` style="--rc:${col}"` : ""}><button
       type="button" data-k="${k}" aria-label="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${esc(n)}</b>${sub
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
@@ -372,7 +373,8 @@ function tocSync(force = false) {
   });
   u = ul.getBoundingClientRect().top;  // (après les écarts : la frise, centrée, a pu bouger)
   if (before) tocFlip(before, lis, tocKeys(sig));
-  const seg = (cls, top, h) => h > 0 ? `<span class="stbr ${cls}" style="top:${top}px;height:${h}px"></span>` : "";
+  const seg = (cls, top, h) => h > 0
+    ? `<span class="stbr ${cls}" style="top:${top}px;height:${h}px;--y:${top}px;--h:${h}px"></span>` : "";
   let html = "";
   main.forEach((m, k) => {
     const subs = [];
@@ -391,37 +393,34 @@ function tocSync(force = false) {
 }
 // clé de chaque entrée du sommaire (signature + rang parmi les entrées identiques)
 function tocKeys(sig) { const n = {}; return sig.split("¦").map(p => `${p}#${n[p] = (n[p] || 0) + 1}`); }
-// ouverture / fermeture d'une fiche : les pastilles glissent vers leur nouvelle place avec un léger rebond, les
-// nouvelles sortent de la pastille qui les précède en grossissant, celles qui disparaissent s'y replient ; les
-// traits reviennent en fondu à la fin. Rubriques d'une fiche qui s'ouvre : leurs noms se dévoilent de haut en
-// bas, restent un instant, puis se replient de bas en haut.
-let TOC_FX = [];
+// ouverture / fermeture d'une fiche : les pastilles glissent vers leur nouvelle place, celles qui disparaissent se
+// replient vers la précédente. Rubriques d'une fiche qui s'ouvre (comme la frise des milestones) : la branche
+// violette se trace de haut en bas ; à chaque rubrique, son petit trait se dessine, puis sa pastille et son nom
+// sortent en glissant depuis la gauche ; les noms restent un instant puis se replient.
+let TOC_FX = [], TOC_TR = null;
 function tocFlip(before, lis, keys) {
-  const ul = $("stlist"), EZ = "cubic-bezier(.34, 1.56, .64, 1)", ur = ul.getBoundingClientRect();
+  const ul = $("stlist"), ur = ul.getBoundingClientRect(), EZ = "cubic-bezier(.4, 0, .2, 1)", M = 400;
+  const OUT = "cubic-bezier(.2, .7, .2, 1)";
   const cy = li => { const r = li.querySelector("i").getBoundingClientRect(); return r.top + r.height / 2; };
   const isSub = li => li.classList.contains("sub");
-  TOC_FX.forEach(clearTimeout); TOC_FX = [];
+  const fx = (ms, f) => TOC_FX.push(setTimeout(f, ms));
+  TOC_FX.forEach(clearTimeout); TOC_FX = []; TOC_TR?.cancel(); ul.classList.remove("drawing");
   // mesures d'abord (une animation lancée fausserait les suivantes)
   const now = new Map(keys.map((k, i) => [k, lis[i]])), ys = lis.map(cy), gone = [];
   let keep = null;
   before.forEach((b, k) => { if (now.has(k)) keep = ys[lis.indexOf(now.get(k))]; else gone.push([b, keep]); });
-  let n = 0;
   const fresh = [];
   lis.forEach((li, i) => {
     const b = before.get(keys[i]);
     if (b) {
       const d = b.cy - ys[i];
       if (Math.abs(d) > .5)
-        li.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: 650, easing: EZ});
+        li.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: M, easing: EZ});
       return;
     }
-    let j = i - 1;
-    while (j >= 0 && isSub(li) && isSub(lis[j])) j--;
-    const d = j >= 0 ? ys[j] - ys[i] : 0, o = {duration: 650, easing: EZ, delay: isSub(li) ? 50 * n++ : 0,
-      fill: "backwards"};
-    li.animate([{transform: `translateY(${d}px)`, opacity: 0}, {transform: "none", opacity: 1}], o);
-    li.querySelector("i").animate([{transform: "scale(.1)"}, {transform: "none"}], o);
-    if (isSub(li)) fresh.push(li);
+    if (isSub(li)) { fresh.push(i); return; }
+    li.animate([{opacity: 0, transform: "translateX(-12px)"}, {opacity: 1, transform: "none"}],
+      {delay: M - 100, duration: 450, easing: OUT, fill: "backwards"});
   });
   gone.forEach(([b, y]) => {
     const g = b.li;
@@ -430,16 +429,27 @@ function tocFlip(before, lis, keys) {
       left: `${b.r.left - ur.left}px`, width: `${b.r.width}px`});
     ul.append(g);
     g.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: `translateY(${y === null ? 0 : y - b.cy}px)`
-      + " scale(.3)"}], {duration: 380, easing: "ease-in", fill: "forwards"}).onfinish = () => g.remove();
+      + " scale(.3)"}], {duration: 300, easing: "ease-in", fill: "forwards"}).onfinish = () => g.remove();
   });
-  ul.classList.add("anim");
-  TOC_FX.push(setTimeout(() => ul.classList.remove("anim"), 650 + 50 * n));
-  const t0 = 600 + 50 * n;
-  fresh.forEach((li, i) => {
-    TOC_FX.push(setTimeout(() => li.classList.add("flash"), t0 + i * 120));
-    TOC_FX.push(setTimeout(() => li.classList.remove("flash"), t0 + (fresh.length - 1) * 120 + 1450
-      + (fresh.length - 1 - i) * 120));
+  ul.classList.add("anim");  // traits cachés pendant le glissement
+  fx(M, () => ul.classList.remove("anim"));
+  if (!fresh.length) return;
+  // tracé de la branche : du bas du cercle de la fiche jusqu'à la dernière rubrique
+  const y0 = lis[fresh[0] - 1].querySelector("i").getBoundingClientRect().bottom - ur.top;
+  const yc = fresh.map(i => ys[i] - ur.top), y1 = yc[yc.length - 1], D = Math.max(700, (y1 - y0) * 3);
+  ul.style.setProperty("--tr", `${y0}px`); ul.classList.add("drawing");
+  TOC_TR = ul.animate([{"--tr": `${y0}px`}, {"--tr": `${y1 + 2}px`}], {delay: M, duration: D, easing: "linear",
+    fill: "both"});
+  fresh.forEach((i, n) => {
+    const li = lis[i], at = M + (yc[n] - y0) / Math.max(1, y1 - y0) * D;
+    li.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}],
+      {pseudoElement: "::before", delay: at, duration: 180, easing: "ease-out", fill: "backwards"});
+    li.querySelector("button").animate([{opacity: 0, transform: "translateX(-12px)"}, {opacity: 1, transform: "none"}],
+      {delay: at + 150, duration: 450, easing: OUT, fill: "backwards"});
+    fx(at + 150, () => li.classList.add("flash"));
   });
+  fx(M + D, () => ul.classList.remove("drawing"));
+  fx(M + D + 1600, () => fresh.forEach(i => lis[i].classList.remove("flash")));
 }
 // élément sélectionné : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)
 function tocSpy() {
@@ -458,6 +468,10 @@ function tocSpy() {
     for (let k = cur + 1; k < lis.length && lis[k].classList.contains("sub"); k++) grp.add(lis[k]);
   }
   lis.forEach(li => li.classList.toggle("grp", grp.has(li)));
+  // en haut d'une fiche pédagogique ou sur une de ses rubriques : pastille de la fiche violette et pleine
+  let f = cur;
+  while (f > 0 && lis[f].classList.contains("sub")) f--;
+  lis.forEach((li, k) => li.classList.toggle("fon", k === f && li.classList.contains("fiche")));
 }
 function tocLater() { cancelAnimationFrame(TOC_RAF); TOC_RAF = requestAnimationFrame(() => tocSync()); }
 new MutationObserver(tocLater).observe($("view"), {childList: true, subtree: true, attributes: true,

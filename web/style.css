@@ -1408,6 +1408,13 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
   border-top: 1px solid var(--ink); }
 #stlist .stbr { position: absolute; pointer-events: none; border: 0 solid var(--ink); transition: opacity .25s; }
 #stlist.anim .stbr { opacity: 0; transition: none; }  /* traits cachés pendant que les pastilles bougent */
+/* fiche qui s'ouvre : branche des rubriques tracée de haut en bas (--tr animé en JS, voir tocFlip) */
+@property --tr { syntax: "<length>"; inherits: true; initial-value: 0px; }
+#stlist.drawing .stbr.a, #stlist.drawing .stbr.b {
+  clip-path: inset(-2px -2px max(-2px, calc(var(--h) - var(--tr) + var(--y))) -2px); }
+#stlist.drawing .stbr.d { opacity: 0; }
+#stlist li.sub::before { transform-origin: left; }
+#stlist li.fiche.fon button i { background: var(--violet); border-color: var(--violet); }
 #stlist .stbr.a { left: 5.5px; width: 11px; border-left-width: 1px; border-bottom-width: 1px;
   border-bottom-left-radius: 6px; }
 #stlist .stbr.b { left: 16px; width: 7px; border-top-width: 1px; border-right-width: 1px;
