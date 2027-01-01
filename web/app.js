@@ -320,6 +320,8 @@ function tocSync(force = false) {
     document.body.style.paddingBottom = "";
     if (TOC_SIG && !force && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       before = new Map();
+      before.segs = [...$("stlist").querySelectorAll(".stbr:not(.ghost)")];
+      before.ut = $("stlist").getBoundingClientRect().top;
       const ks = tocKeys(TOC_SIG);
       [...$("stlist").children].filter(x => x.matches("li:not(.ghost)")).forEach((li, k) => {
         const r = li.querySelector("i").getBoundingClientRect();
@@ -349,15 +351,9 @@ function tocSync(force = false) {
   // fiche : branche décalée à droite, avec une encoche de sortie sous le nom de la fiche (qui reste lisible) et,
   // si un encadré suit, une encoche de retour au-dessus de son cercle (graphie inverse)
   const ul = $("stlist");
-  ul.querySelectorAll(".stbr").forEach(x => x.remove());
-  let u = 0;
+  ul.querySelectorAll(".stbr:not(.ghost)").forEach(x => x.remove());
   const R = el => el.querySelector("i").getBoundingClientRect();
-  // positions des traits : mesurées sans les glissements en cours (offsetTop ignore les transformations), sinon
-  // un recalcul pendant l'animation poserait des traits aux positions intermédiaires
-  const off = el => { let y = 0; for (; el && el !== ul; el = el.offsetParent) y += el.offsetTop; return y; };
-  const I = li => li.querySelector("i"), c = li => off(I(li)) + I(li).offsetHeight / 2;
   const lis = [...ul.children].filter(x => x.matches("li:not(.ghost)"));
-  const main = lis.filter(x => !x.classList.contains("sub"));
   // longueur fixe : 2/3 de la hauteur de l'écran du premier au dernier cercle ; écart entre deux rubriques d'une
   // fiche deux fois plus petit qu'entre deux encadrés (ouvrir une fiche resserre donc les pastilles)
   const isSub = li => li.classList.contains("sub");
@@ -374,8 +370,22 @@ function tocSync(force = false) {
     li.style.marginTop = k ? `${top - end}px` : "";
     end = top + li.offsetHeight;
   });
-  u = ul.getBoundingClientRect().top;  // (après les écarts : la frise, centrée, a pu bouger)
   if (before) tocFlip(before, lis, tocKeys(sig));
+  tocLines(performance.now() < TOC_VIS);
+  tocSpy();
+}
+// traits de la frise. Positions mesurées sans les glissements en cours (offsetTop ignore les transformations),
+// sinon un recalcul pendant une animation poserait des traits aux positions intermédiaires ; sauf pendant la
+// fermeture d'une fiche (vis), où les traits suivent les pastilles image par image.
+let TOC_VIS = 0;
+function tocLines(vis = false) {
+  const ul = $("stlist"), u = ul.getBoundingClientRect().top;
+  ul.querySelectorAll(".stbr:not(.ghost)").forEach(x => x.remove());
+  const off = vis ? el => el.getBoundingClientRect().top - u
+    : el => { let y = 0; for (; el && el !== ul; el = el.offsetParent) y += el.offsetTop; return y; };
+  const I = li => li.querySelector("i"), c = li => off(I(li)) + I(li).offsetHeight / 2;
+  const lis = [...ul.children].filter(x => x.matches("li:not(.ghost)"));
+  const main = lis.filter(x => !x.classList.contains("sub"));
   const seg = (cls, top, h) => h > 0
     ? `<span class="stbr ${cls}" style="top:${top}px;height:${h}px;--y:${top}px;--h:${h}px"></span>` : "";
   let html = "";
@@ -392,7 +402,6 @@ function tocSync(force = false) {
     html += seg("b", y, y2 - y) + seg("d", y2, b - y2);
   });
   ul.insertAdjacentHTML("beforeend", html);
-  tocSpy();
 }
 // clé de chaque entrée du sommaire (signature + rang parmi les entrées identiques)
 function tocKeys(sig) { const n = {}; return sig.split("¦").map(p => `${p}#${n[p] = (n[p] || 0) + 1}`); }
@@ -407,18 +416,18 @@ function tocFlip(before, lis, keys) {
   const cy = li => { const r = li.querySelector("i").getBoundingClientRect(); return r.top + r.height / 2; };
   const isSub = li => li.classList.contains("sub");
   const fx = (ms, f) => TOC_FX.push(setTimeout(f, ms));
-  TOC_FX.forEach(clearTimeout); TOC_FX = []; TOC_TR?.cancel(); ul.classList.remove("drawing");
+  TOC_FX.forEach(clearTimeout); TOC_FX = []; TOC_TR?.cancel(); ul.classList.remove("drawing"); TOC_VIS = 0;
   // mesures d'abord (une animation lancée fausserait les suivantes)
   const now = new Map(keys.map((k, i) => [k, lis[i]])), ys = lis.map(cy), gone = [];
   let keep = null;
   before.forEach((b, k) => { if (now.has(k)) keep = ys[lis.indexOf(now.get(k))]; else gone.push([b, keep]); });
-  const fresh = [];
+  const fresh = [], C5 = 500, closing = gone.length && lis.every((li, i) => before.has(keys[i]));
   lis.forEach((li, i) => {
     const b = before.get(keys[i]);
     if (b) {
       const d = b.cy - ys[i];
       if (Math.abs(d) > .5)
-        li.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: M, easing: EZ});
+        li.animate([{transform: `translateY(${d}px)`}, {transform: "none"}], {duration: closing ? C5 : M, easing: EZ});
       return;
     }
     if (isSub(li)) { fresh.push(i); return; }
@@ -431,9 +440,22 @@ function tocFlip(before, lis, keys) {
     Object.assign(g.style, {position: "absolute", margin: "0", pointerEvents: "none", top: `${b.r.top - ur.top}px`,
       left: `${b.r.left - ur.left}px`, width: `${b.r.width}px`});
     ul.append(g);
-    g.animate([{opacity: 1, transform: "none"}, {opacity: 0, transform: `translateY(${y === null ? 0 : y - b.cy}px)`
-      + " scale(.3)"}], {duration: 300, easing: "ease-in", fill: "forwards"}).onfinish = () => g.remove();
+    g.animate(closing ? [{opacity: 1}, {opacity: 0}] : [{opacity: 1, transform: "none"}, {opacity: 0,
+      transform: `translateY(${y === null ? 0 : y - b.cy}px) scale(.3)`}], {duration: 300,
+      easing: closing ? "ease" : "ease-in", fill: "forwards"}).onfinish = () => g.remove();
   });
+  if (closing) {
+    // fermeture (choix du user, C5 « fondu simultané ») : les pastilles qui partent et leurs traits s'estompent
+    // sur place pendant que les autres s'écartent ; le trait suit les pastilles
+    before.segs.forEach(x => {
+      x.classList.add("ghost"); x.style.top = `${parseFloat(x.style.top) + before.ut - ur.top}px`; ul.append(x);
+      x.animate([{opacity: 1}, {opacity: 0}], {duration: 300, fill: "forwards"}).onfinish = () => x.remove();
+    });
+    TOC_VIS = performance.now() + C5 + 30;
+    const loop = () => { const v = performance.now() < TOC_VIS; tocLines(v); if (v) requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    return;
+  }
   ul.classList.add("anim");  // traits cachés pendant le glissement
   fx(M, () => ul.classList.remove("anim"));
   if (!fresh.length) return;
