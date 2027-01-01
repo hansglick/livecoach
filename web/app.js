@@ -387,6 +387,14 @@ function tocSpy() {
   TOC_ELS.forEach((el, k) => { if (el.isConnected && tocRect(el).top <= 40) cur = k; });
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = TOC_ELS.length - 1;
   bs.forEach((b, k) => b.classList.toggle("on", k === cur));
+  // rubrique de fiche sélectionnée : les noms de toutes les rubriques de cette fiche s'affichent (gris, la
+  // sélectionnée en noir)
+  const lis = bs.map(b => b.parentElement), grp = new Set();
+  if (lis[cur] && lis[cur].classList.contains("sub")) {
+    for (let k = cur; k >= 0 && lis[k].classList.contains("sub"); k--) grp.add(lis[k]);
+    for (let k = cur + 1; k < lis.length && lis[k].classList.contains("sub"); k++) grp.add(lis[k]);
+  }
+  lis.forEach(li => li.classList.toggle("grp", grp.has(li)));
 }
 function tocLater() { cancelAnimationFrame(TOC_RAF); TOC_RAF = requestAnimationFrame(() => tocSync()); }
 new MutationObserver(tocLater).observe($("view"), {childList: true, subtree: true, attributes: true,
