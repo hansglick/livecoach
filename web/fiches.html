@@ -124,7 +124,7 @@ div.from, .ex-line .src, .ref h4 .src { display: none; }
 .r-sch { --muted: var(--fg); --fixed: var(--fg); }
 .r-sch { --sk: #c0362c; --sa: var(--fg); }
 .rule { --rc: #b46b3f; }  /* la règle : C4 (titre, bordure, puces) */
-.r-sch { --sk: #6b3fd4; border-left-color: #6b3fd4; } .r-sch > h3 { color: #6b3fd4; }  /* schéma : mise en valeur et titre en violet */
+.r-sch { --rc: #6b3fd4; --sk: var(--rc); }  /* schéma : mise en valeur et titre en violet */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .r-sch {
   --sk: #ff8a7a; --sa: var(--fg); } }
 :root[data-theme="dark"] .r-sch { --sk: #ff8a7a; --sa: var(--fg); }

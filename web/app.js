@@ -49,7 +49,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1&v=6#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=7#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);
@@ -2140,6 +2140,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .exs li > .ex-line { order: 1 !important; justify-content: flex-start !important; }
   .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
   .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
+const RUB_COLORS = ["#6b3fd4", "#b46b3f", "#d43f5d", "#a8d43f"];  // schéma, règle, exemples, remarques
 function wireFiche(anim, fr = $("ficheframe")) {
   if (!fr) return;
   fr.onload = () => {
@@ -2153,6 +2154,10 @@ function wireFiche(anim, fr = $("ficheframe")) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
+    // couleurs des rubriques affichées, en cycle dans l'ordre de la fiche : violet, C4, C8, C9, puis de nouveau
+    // violet… (titre, bordure gauche, puces, mises en valeur du schéma)
+    [...d.querySelectorAll(".sheet > .part")].filter(x => x.offsetHeight)
+      .forEach((x, i) => x.style.setProperty("--rc", RUB_COLORS[i % RUB_COLORS.length]));
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; tocLater(); };
     fit();
     new ResizeObserver(fit).observe(d.body);

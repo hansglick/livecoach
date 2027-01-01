@@ -1419,8 +1419,7 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist .stbr.l { left: 5.5px; width: 0; border-left-width: 1px; }
 #stlist li.sub button { grid-template-columns: 8px auto; }
 #stlist li.sub button i { width: 8px; height: 8px; border-color: var(--rc, var(--ink));
-  background: var(--rc, var(--ink)); }  /* pastille pleine, couleur de la rubrique ; sélection : anneau */
-#stlist li.sub button.on i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--rc, var(--ink)); }
+  background: var(--rc, var(--ink)); }  /* pastille pleine, couleur de la rubrique */
 #stlist li.sub button b { font-size: .9em; }
 @keyframes stin { from { opacity: 0; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
