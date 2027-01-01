@@ -541,6 +541,12 @@ button.ptile:hover { filter: brightness(1.15); } button.ptile.on { box-shadow: 0
 .spk:hover { color: #555; }
 .spk.on { color: #555; }
 .spk.fail { color: #c0392b; }
+/* essai : pastille violette (celle de la page d'accueil), icône blanche */
+.spk { width: 38px; height: 38px; padding: 0; border-radius: 50%; background: var(--violet); color: #fff; }
+.spk svg { width: 22px; height: 22px; }
+.spk:hover, .spk.on { color: #fff; background: #5a32b8; }
+.spk.fail { color: #fff; background: #c0392b; }
+.rwords .spk { width: 28px; height: 28px; }
 .spk.wait { opacity: 0; transform: scale(0); }
 .spk.pop { animation: spkpop .4s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
 @keyframes spkpop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
@@ -729,7 +735,7 @@ html:has(.smenu.open) { overflow-x: hidden; }
 .rootbox hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 .rwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .rwords li { display: flex; align-items: center; gap: 14px; }
-.rwords .spk svg { width: 22px; height: 22px; }
+.rwords .spk svg { width: 16px; height: 16px; }
 .rwords .he { font-size: 28px; text-align: left; }
 .rwords .rfr { font-size: 15px; color: var(--grey); font-style: italic; }
 /* barre latérale : taille du texte (trois « Aa » empilés) et interrupteur clair / sombre, sous un second trait */
@@ -767,7 +773,7 @@ html.dark table.t td, html.dark .msg { border-color: #2c2c2c; }
 html.dark table.t tr.sel td { background: #241f33; }
 html.dark .evalp .nextbtn { background: #ececec; color: #111; }
 html.dark .evalp .ansslide { background: var(--panel); }
-html.dark .spk { color: #ececec; }
+html.dark .spk { color: #fff; }
 html.dark .hname { background: radial-gradient(ellipse at 30% 30%, #2a2a2a 0%, #1c1c1c 55%, #151515 100%);
   border-color: #333; }
 html.dark .hring .track { stroke: #333; }
@@ -1111,6 +1117,8 @@ html.dark .reptrack { background: #4a4a4a; }
   transition: background .25s, border-radius .25s, transform .25s; }
 .recmic svg { width: 30px; height: 30px; transition: opacity .2s; }
 .recmic:hover { background: #333; }
+.recmic { background: var(--violet); color: #fff; }  /* essai : micro blanc sur violet */
+.recmic:hover { background: #5a32b8; }
 .rep.rec .recmic { background: #d62828; border-radius: 7px; transform: scale(.75);
   animation: recglow 1.6s ease-out infinite; }
 .rep.rec .recmic svg { opacity: 0; }
