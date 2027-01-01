@@ -49,7 +49,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1&v=8#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=9#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);
@@ -2105,6 +2105,10 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
     margin: 0; }
   .app { height: auto; display: block; } .main { display: block; }
   @media (prefers-color-scheme: light) { :root { --line: #dedede; } }  /* gris neutre : bordures et fond */
+  /* rubriques : titre du gris des titres d'encadrés, bordure gauche noire, couleurs en violet */
+  .sheet .part { --rc: #6b3fd4; --sk: #6b3fd4; --mould: #6b3fd4; --accent: #6b3fd4; --r-post: #6b3fd4;
+    border-left-color: #141414 !important; }
+  .sheet .part > h3, .sheet .part > summary { color: #a3a3a3 !important; }
   .read { overflow: visible; padding: 24px 28px 32px; background: #ededed; border: 1px solid var(--line);
     border-radius: 8px; }
   .sheet { max-width: none; }
@@ -2140,7 +2144,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .exs li > .ex-line { order: 1 !important; justify-content: flex-start !important; }
   .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
   .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
-const RUB_COLORS = ["#6b3fd4", "#b46b3f", "#d43f5d", "#a8d43f"];  // schéma, règle, exemples, remarques
+const VIOLET = "#6b3fd4";  // violet de la page d'accueil
 function wireFiche(anim, fr = $("ficheframe")) {
   if (!fr) return;
   fr.onload = () => {
@@ -2154,10 +2158,18 @@ function wireFiche(anim, fr = $("ficheframe")) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
-    // couleurs des rubriques affichées, en cycle dans l'ordre de la fiche : violet, C4, C8, C9, puis de nouveau
-    // violet… (titre, bordure gauche, puces, mises en valeur du schéma)
-    [...d.querySelectorAll(".sheet > .part")].filter(x => x.offsetHeight)
-      .forEach((x, i) => x.style.setProperty("--rc", RUB_COLORS[i % RUB_COLORS.length]));
+    // rubriques : titre gris, bordure gauche noire, toute autre couleur (hors noir et gris) en violet (sauf les
+    // pastilles .sw, qui montrent de vraies couleurs)
+    const chroma = c => { const m = c.match(/\d+(\.\d+)?/g); return !!m && (m[3] === undefined || +m[3] > 0)
+      && Math.max(+m[0], +m[1], +m[2]) - Math.min(+m[0], +m[1], +m[2]) > 24; };
+    d.querySelectorAll(".sheet .part *").forEach(x => {
+      if (x.closest(".sw")) return;
+      const cs = d.defaultView.getComputedStyle(x);
+      if (chroma(cs.color)) x.style.setProperty("color", VIOLET, "important");
+      for (const side of ["Top", "Right", "Bottom", "Left"])
+        if (parseFloat(cs[`border${side}Width`]) && chroma(cs[`border${side}Color`]))
+          x.style.setProperty(`border-${side.toLowerCase()}-color`, VIOLET, "important");
+    });
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; tocLater(); };
     fit();
     new ResizeObserver(fit).observe(d.body);
