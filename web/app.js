@@ -335,30 +335,29 @@ function tocSync(force = false) {
   const fs = w > avail ? Math.max(12, Math.floor(19 * (avail - fix) / Math.max(1, w - fix))) : 19;
   // puis 30 % plus grande, le tout divisé par deux (12,4 px au plus, 7,8 px au moins)
   t.style.setProperty("--tocfs", `${Math.round(fs * 6.5) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
-  // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
-  // (cercles des encadrés seulement : les rubriques de fiche ont leur propre branche, décalée à droite)
-  const ul = $("stlist"), cs = ul.querySelectorAll("li:not(.sub) > button i");
+  // trait arrêté, par segments entre les cercles des encadrés (jamais par-dessus un cercle) ; rubriques d'une
+  // fiche : branche décalée à droite, avec une encoche de sortie sous le nom de la fiche (qui reste lisible) et,
+  // si un encadré suit, une encoche de retour au-dessus de son cercle (graphie inverse)
+  const ul = $("stlist");
   ul.querySelectorAll(".stbr").forEach(x => x.remove());
-  if (cs.length) {
-    const u = ul.getBoundingClientRect().top, c = i => { const r = i.getBoundingClientRect();
-      return r.top - u + r.height / 2; };
-    ul.style.setProperty("--a", `${c(cs[0])}px`);
-    ul.style.setProperty("--z", `${ul.clientHeight - c(cs[cs.length - 1])}px`);
-    // branche : du cercle de la fiche jusqu'à la dernière de ses rubriques
-    ul.querySelectorAll("li:not(.sub) + li.sub").forEach(f => {
-      let l = f;
-      while (l.nextElementSibling?.classList.contains("sub")) l = l.nextElementSibling;
-      // encoche sous le nom de la fiche (qui reste lisible) : descente le long du trait, virage vers la droite,
-      // puis descente jusqu'à la dernière rubrique
-      // (départ sous le cercle de la fiche : le trait ne passe jamais par-dessus)
-      const fb = f.previousElementSibling.querySelector("button"), a = fb.querySelector("i").getBoundingClientRect()
-        .bottom - u;
-      const z = c(l.querySelector("i"));
-      const y = Math.min(fb.getBoundingClientRect().bottom - u + 4, c(f.querySelector("i")) - 10);
-      ul.insertAdjacentHTML("beforeend", `<span class="stbr a" style="top:${a}px;height:${y - a}px"></span><span
-        class="stbr b" style="top:${y}px;height:${z - y}px"></span>`);
-    });
-  }
+  const u = ul.getBoundingClientRect().top, R = el => el.querySelector("i").getBoundingClientRect();
+  const c = li => { const r = R(li); return r.top - u + r.height / 2; };
+  const lis = [...ul.children].filter(x => x.matches("li")), main = lis.filter(x => !x.classList.contains("sub"));
+  const seg = (cls, top, h) => h > 0 ? `<span class="stbr ${cls}" style="top:${top}px;height:${h}px"></span>` : "";
+  let html = "";
+  main.forEach((m, k) => {
+    const subs = [];
+    for (let x = m.nextElementSibling; x && x.classList.contains("sub"); x = x.nextElementSibling) subs.push(x);
+    const next = main[k + 1], a = R(m).bottom - u, b = next ? R(next).top - u : null;
+    if (!subs.length) { if (next) html += seg("l", a, b - a); return; }
+    const y = Math.min(m.querySelector("button").getBoundingClientRect().bottom - u + 4, c(subs[0]) - 10);
+    const z = c(subs[subs.length - 1]);
+    html += seg("a", a, y - a);
+    if (!next) { html += seg("b", y, z - y); return; }
+    const y2 = Math.max(z + 10, b - 10);
+    html += seg("b", y, y2 - y) + seg("d", y2, b - y2);
+  });
+  ul.insertAdjacentHTML("beforeend", html);
   tocSpy();
 }
 // élément sélectionné : l'encadré en haut de l'écran (le dernier si on a fait défiler la page jusqu'en bas)

@@ -1375,8 +1375,7 @@ html.dark .lvcard.dim { background: #262626; } html.dark .lvcan, html.dark .lvdl
 html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; list-style: none;
   margin: 0; padding: 0; position: relative; }
-#stlist::before { content: ""; position: absolute; left: 5.5px; top: var(--a, 0); bottom: var(--z, 0);
-  width: 1px; background: var(--ink); }  /* trait arrêté au premier et au dernier cercle (--a, --z posés en JS) */
+/* trait : segments .stbr posés en JS (voir tocSync) */
 #stlist li { min-width: 0; }
 #stlist button { display: grid; grid-template-columns: 12px auto; column-gap: 7px; align-items: center; border: 0;
   background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; max-width: 100%; }
@@ -1413,6 +1412,11 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
   border-bottom-left-radius: 6px; }
 #stlist .stbr.b { left: 16px; width: 7px; border-top-width: 1px; border-right-width: 1px;
   border-top-right-radius: 6px; }
+/* branche avec retour : descente à droite puis encoche vers la gauche ; .d : retour au trait, puis descente */
+#stlist .stbr.b:has(+ .stbr.d) { border-bottom-width: 1px; border-bottom-right-radius: 6px; }
+#stlist .stbr.d { left: 5.5px; width: 11px; border-top-width: 1px; border-left-width: 1px;
+  border-top-left-radius: 6px; }
+#stlist .stbr.l { left: 5.5px; width: 0; border-left-width: 1px; }
 #stlist li.sub button { grid-template-columns: 8px auto; }
 #stlist li.sub button i { width: 8px; height: 8px; border-color: var(--rc, var(--ink));
   background: var(--rc, var(--ink)); }  /* pastille pleine, couleur de la rubrique ; sélection : anneau */
