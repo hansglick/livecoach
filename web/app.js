@@ -2117,6 +2117,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .part { --rc: #6b3fd4; --sk: #6b3fd4; --mould: #6b3fd4; --accent: #6b3fd4; --r-post: #6b3fd4;
     border-left-color: #141414 !important; }
   .sheet .part > h3, .sheet .part > summary { color: #a3a3a3 !important; }
+.sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #7a6aa6 !important; }
   .read { overflow: visible; padding: 24px 28px 32px; background: #ededed; border: 1px solid var(--line);
     border-radius: 8px; }
   .sheet { max-width: none; }
@@ -2153,6 +2154,8 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
   .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
 const VIOLET = "#6b3fd4";  // violet de la page d'accueil
+// fiches : intitulés en gras après une puce (hors schéma) et « Schéma des binyanim » en violet désaturé
+const SOFT_RGB = "rgb(122, 106, 166)", SOFT_SEL = ".part:not(.r-sch) li > h4, .part:not(.r-sch) li > b, .bschema";
 function wireFiche(anim, fr = $("ficheframe")) {
   if (!fr) return;
   fr.onload = () => {
@@ -2173,6 +2176,7 @@ function wireFiche(anim, fr = $("ficheframe")) {
     d.querySelectorAll(".sheet .part *").forEach(x => {
       if (x.closest(".sw")) return;
       const cs = d.defaultView.getComputedStyle(x);
+      if (x.closest(SOFT_SEL) && cs.color === SOFT_RGB) return;  // intitulés après puce : violet désaturé
       if (chroma(cs.color)) x.style.setProperty("color", VIOLET, "important");
       for (const side of ["Top", "Right", "Bottom", "Left"])
         if (parseFloat(cs[`border${side}Width`]) && chroma(cs[`border${side}Color`]))

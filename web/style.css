@@ -1423,6 +1423,8 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist li.sub button b { font-size: .9em; }
 #stlist li.sub.grp button b { clip-path: inset(-6px -6px -6px -6px); color: var(--grey); opacity: 1; }
 #stlist li.sub.grp button.on b { color: var(--ink); }
+#stlist li.sub button.on i { background: var(--ink); border-color: var(--ink); }
+#stlist li.sub button.on b { font-weight: 700; }
 @keyframes stin { from { opacity: 0; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
   .stoc, #stlist li.new, #stlist button i, #stlist button b { transition: none; animation: none; } }
