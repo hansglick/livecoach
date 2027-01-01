@@ -49,7 +49,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1&v=5#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=6#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);
@@ -292,7 +292,8 @@ function tocEntries() {
         try { d = fr && fr.contentDocument; } catch (x) { d = null; }
         const subs = d ? [...d.querySelectorAll(".sheet > .part")].filter(p => p.offsetHeight)
           .map(p => [p, p.querySelector(":scope > h3")?.textContent.replace(/\s+/g, " ").trim() || ""])
-          .filter(x => x[1]).map(([p, t]) => [p, t.charAt(0) + t.slice(1).toLowerCase(), "", false, true]) : [];
+          .filter(x => x[1]).map(([p, t]) => [p, t.charAt(0) + t.slice(1).toLowerCase(), "", false, true,
+            getComputedStyle(p).borderLeftColor]) : [];  // couleur de la rubrique (sa bordure gauche)
         return [[el, "Fiche pédagogique", it ? name(it.id) : "", false], ...subs];
       }
       const t = el.querySelector(":scope > .ptitle");
@@ -310,14 +311,14 @@ function tocSync(force = false) {
   const x1 = x0 + es[0][0].offsetWidth, room = document.documentElement.clientWidth - x1;
   t.classList.toggle("noroom", room < 150);
   t.style.left = `${Math.round(x1 + room / 2)}px`;
-  const sig = es.map(e => [e[1], e[2], e[3], e[4]].join("|")).join("¦");
+  const sig = es.map(e => [e[1], e[2], e[3], e[4], e[5]].join("|")).join("¦");
   TOC_ELS = es.map(e => e[0]); TOC_SUB = es.map(e => !!e[4]);
   if (sig !== TOC_SIG || force) {
     document.body.style.paddingBottom = "";
     const old = new Set(TOC_SIG.split("¦"));
-    $("stlist").innerHTML = es.map(([, n, sub, he, rub], k) => `<li class="${rub ? "sub" : ""}${TOC_SIG
-      && !old.has([n, sub, he, rub].join("|")) ? " new" : ""}"><button type="button" data-k="${k}"
-      aria-label="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${esc(n)}</b>${sub
+    $("stlist").innerHTML = es.map(([, n, sub, he, rub, col], k) => `<li class="${rub ? "sub" : ""}${TOC_SIG
+      && !old.has([n, sub, he, rub, col].join("|")) ? " new" : ""}"${col ? ` style="--rc:${col}"` : ""}><button
+      type="button" data-k="${k}" aria-label="${esc(sub ? `${n} · ${sub}` : n)}"><i></i><b>${esc(n)}</b>${sub
       ? `<small${he ? ' class="he" dir="rtl"' : ""}>${esc(sub)}</small>` : ""}</button></li>`).join("");
     TOC_SIG = sig;
   }
