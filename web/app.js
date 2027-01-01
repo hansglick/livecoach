@@ -2254,7 +2254,8 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .part { --rc: #6b3fd4; --sk: #6b3fd4; --mould: #6b3fd4; --accent: #6b3fd4; --r-post: #6b3fd4;
     border-left-color: #7a6aa6 !important; }
   .sheet .part > h3, .sheet .part > summary { color: #a3a3a3 !important; }
-.sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #6b3fd4 !important; }
+.sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #7a6aa6 !important; }
+.sheet .part:not(.r-sch) { --rc: #7a6aa6; --sk: #7a6aa6; --mould: #7a6aa6; --accent: #7a6aa6; --r-post: #7a6aa6; }
 /* seuls violets désaturés : les puces (pas les petites puces grises des exemples) et la bordure gauche */
 .sheet .part li:not(.cases .exs li, .mould .exs li, .puces .exs li, .ctr-v > li)::before {
   background-color: #7a6aa6 !important; }
@@ -2293,7 +2294,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .exs li > .ex-line { order: 1 !important; justify-content: flex-start !important; }
   .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
   .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
-const VIOLET = "#6b3fd4";  // violet de la page d'accueil
+const VIOLET = "#6b3fd4", SOFT = "#7a6aa6";  // violet de la page d'accueil, violet désaturé des fiches
 // fiches : intitulés en gras après une puce (hors schéma) et « Schéma des binyanim » (en violet)
 const SOFT_SEL = ".part:not(.r-sch) li > h4, .part:not(.r-sch) li > b, .bschema";
 function wireFiche(anim, fr = $("ficheframe")) {
@@ -2309,19 +2310,20 @@ function wireFiche(anim, fr = $("ficheframe")) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
-    // rubriques : titre gris, bordure gauche violet désaturé, toute autre couleur (hors noir et gris) en violet
-    // (sauf les pastilles .sw, qui montrent de vraies couleurs)
+    // rubriques : titre gris, toute autre couleur (hors noir et gris) en violet désaturé, sauf la rubrique schéma
+    // et les terminaisons des tables de référence (violet normal) et les pastilles .sw (vraies couleurs)
     const chroma = c => { const m = c.match(/\d+(\.\d+)?/g); return !!m && (m[3] === undefined || +m[3] > 0)
       && Math.max(+m[0], +m[1], +m[2]) - Math.min(+m[0], +m[1], +m[2]) > 24; };
     d.querySelectorAll(".sheet .part *").forEach(x => {
       if (x.closest(".sw")) return;
       const cs = d.defaultView.getComputedStyle(x);
-      // intitulés après puce et tout texte en gras (hors titres) : violet, comme les autres couleurs
+      // (intitulés après puce et tout texte en gras, hors titres, compris)
+      const col = x.closest(".r-sch, .ref .mo") ? VIOLET : SOFT;
       const vio = x.closest(SOFT_SEL) || +cs.fontWeight >= 600 && !x.closest("h3, summary");
-      if (vio || chroma(cs.color)) x.style.setProperty("color", VIOLET, "important");
+      if (vio || chroma(cs.color)) x.style.setProperty("color", col, "important");
       for (const side of ["Top", "Right", "Bottom", "Left"])
         if (parseFloat(cs[`border${side}Width`]) && chroma(cs[`border${side}Color`]))
-          x.style.setProperty(`border-${side.toLowerCase()}-color`, VIOLET, "important");
+          x.style.setProperty(`border-${side.toLowerCase()}-color`, col, "important");
     });
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; tocLater(); };
     fit();
