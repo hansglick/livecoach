@@ -107,40 +107,42 @@ document.addEventListener("click", e => {
   if (!b) return;
   if (b.dataset.inline !== undefined && SE.s && SE.s.exercise) {  // séance : fiche sous l'exercice
     // ouverture / fermeture sur place : le reste de l'écran (exercice, évaluation en cours) n'est pas redessiné
-    SE.fiche = SE.fiche ? null : {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
-    SE.root = null;  // une seule fiche ouverte : la fiche racine disparaît (sans animation)
-    b.classList.toggle("on", !!SE.fiche);
-    document.querySelectorAll("#view .fichewrap").forEach(x => x.remove());  // fiche et fiche racine
-    if (SE.fiche) {
-      document.querySelector("#view .evalp").insertAdjacentHTML("afterend", ficheBox());
-      wireFiche(false); revealFiche(); SE.fiche.anim = false;
-    }
+    // les autres fiches (racines) restent ouvertes ; le livre ouvre ou referme la seule fiche pédagogique
+    const old = document.querySelector('#view .fichewrap[data-key^="f:"]');
+    if (old) { old.remove(); SE.fiche = null; b.classList.remove("on"); return; }
+    SE.fiche = {id: b.dataset.fiche, rang: b.dataset.rang, anim: true};
+    b.classList.add("on");
+    const w = addFiche(document.querySelector("#view .evalp"), ficheBox());
+    wireFiche(false, w.querySelector("iframe")); revealFiche(null, w); SE.fiche.anim = false;
     return;
   }
   // accueil (sous les logos) et programme de la séance (sous le programme) : fiche comme en séance (même largeur,
   // dévoilement de haut en bas, l'écran se place au début de la fiche)
   if (b.dataset.home !== undefined) {
-    const old = document.querySelector("#view .homefiche"), same = old && old.dataset.id === b.dataset.fiche;
-    closeFiches();  // ancienne fiche (de tuile, du livre ouvert ou de racine) masquée, ancienne tuile repliée
-    if (same) return;
-    b.classList.add("on");
-    document.querySelector("#view .home, #view .panel.programme, #view .fanchor, #view .evalp")
-      .insertAdjacentHTML("afterend", `<div
-      class="col homefiche"
-      data-id="${esc(b.dataset.fiche)}"><div class="fichewrap"><div class="fichebox covered" id="fichebox"><iframe
-      id="ficheframe" title="Fiche vidéo" scrolling="no" src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe>
-      </div></div></div>`);
-    // mot surligné d'un texte qui est aussi un mot de vocabulaire à racine : sa fiche racine suit la fiche de l'item
+    // les fiches déjà ouvertes restent ouvertes ; second clic sur la même tuile ou le même passage : sa fiche (et
+    // la fiche racine ouverte avec elle) se referme
+    const key = `h:${b.dataset.fiche}|${b.dataset.rang || ""}`;
     const rw = b.matches("mark") && b.querySelector(".rword");
-    if (rw && CUR_TEXT) {
+    if (removeFiche(key)) {
+      if (rw) removeFiche(`r:${rw.dataset.r}`);
+      if (!b.matches("mark")) b.classList.remove("on");
+      return;
+    }
+    b.classList.add("on");
+    const col = addFiche(document.querySelector("#view .home, #view .panel.programme, #view .fanchor, #view .evalp"),
+      `<div class="col homefiche" data-id="${esc(b.dataset.fiche)}"><div class="fichewrap" data-key="${esc(key)}"><div
+      class="fichebox covered"><iframe title="Fiche vidéo" scrolling="no"
+      src="${ficheUrl(b.dataset.fiche, b.dataset.rang)}"></iframe></div></div></div>`);
+    // mot surligné d'un texte qui est aussi un mot de vocabulaire à racine : sa fiche racine suit la fiche de l'item
+    if (rw && CUR_TEXT && !findFiche(`r:${rw.dataset.r}`)) {
       const [src, k] = rw.dataset.r.split(":"), r = (CUR_TEXT.phrases[+src.slice(1)] || {roots: []}).roots[+k];
       if (r) {
         SE.root = {key: rw.dataset.r, r};
-        document.querySelector("#view .homefiche").insertAdjacentHTML("afterend",
-          `<div class="col homeroot">${rootBox(false).replace('id="fichebox"', "")}</div>`);
+        col.insertAdjacentHTML("afterend", `<div class="col homeroot">${noIds(rootBox(false))}</div>`);
       }
     }
-    wireFiche(false); revealFiche();
+    const w = col.querySelector(".fichewrap");
+    wireFiche(false, w.querySelector("iframe")); revealFiche(null, w);
     return;
   }
   openFiche(b.dataset.fiche, b.dataset.rang);
@@ -348,7 +350,9 @@ function tocSync(force = false) {
       while (l.nextElementSibling?.classList.contains("sub")) l = l.nextElementSibling;
       // encoche sous le nom de la fiche (qui reste lisible) : descente le long du trait, virage vers la droite,
       // puis descente jusqu'à la dernière rubrique
-      const fb = f.previousElementSibling.querySelector("button"), a = c(fb.querySelector("i"));
+      // (départ sous le cercle de la fiche : le trait ne passe jamais par-dessus)
+      const fb = f.previousElementSibling.querySelector("button"), a = fb.querySelector("i").getBoundingClientRect()
+        .bottom - u;
       const z = c(l.querySelector("i"));
       const y = Math.min(fb.getBoundingClientRect().bottom - u + 4, c(f.querySelector("i")) - 10);
       ul.insertAdjacentHTML("beforeend", `<span class="stbr a" style="top:${a}px;height:${y - a}px"></span><span
@@ -1954,9 +1958,9 @@ function rootBox(anim = false) {
   const k = r.sens.indexOf(r.r), sens = k < 0 ? esc(r.sens)
     : `${esc(r.sens.slice(0, k))}<b>${esc(r.r)}</b>${esc(r.sens.slice(k + r.r.length))}`;
   // sous la fiche pédagogique (mot surligné) : c'est elle qui porte l'identifiant (dévoilement)
-  return `<div class="fichewrap"><div class="fichebox rootbox${anim ? " covered" : ""}"${SE.fiche ? ""
-    : ' id="fichebox"'}>
-    <button class="rclose" id="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
+  return `<div class="fichewrap" data-key="r:${esc(o.key)}"><div class="fichebox rootbox${anim ? " covered" : ""}"${
+    SE.fiche ? "" : ' id="fichebox"'}>
+    <button class="rclose" type="button" title="Fermer" aria-label="Fermer la fiche">×</button>
     <div class="rlemma"><b class="he" dir="rtl">${esc(r.l)}</b>${r.li ? ` <i>– ${mixed(r.li)}</i>` : ""}</div>
     ${r.tr ? `<div class="rtr">${esc(r.tr[0].toUpperCase() + r.tr.slice(1))}</div>` : ""}
     <div class="rtitle he" dir="rtl">${esc(r.r)}</div>
@@ -1964,6 +1968,24 @@ function rootBox(anim = false) {
     <ul class="rwords">${r.words.map(w => `<li>${speaker(w.hebrew)}<div><div class="he" dir="rtl">${esc(w.hebrew)}</div>
       <div class="rfr">${esc(w.french)}</div></div></li>`).join("")}</ul></div>
     </div>`;
+}
+// plusieurs fiches ouvertes à la fois (le sommaire permet d'y naviguer) : chacune a une clé (data-key) ;
+// f: fiche pédagogique de l'exercice, h: fiche d'une tuile ou d'un passage de texte, r: fiche racine
+const noIds = h => h.replace(' id="fichebox"', "").replace(' id="ficheframe"', "");
+const findFiche = key => [...document.querySelectorAll("#view .fichewrap[data-key]")]
+  .find(w => w.dataset.key === key);
+function removeFiche(key) {
+  const w = findFiche(key);
+  if (w) (w.closest(".homefiche, .homeroot") || w).remove();
+  return !!w;
+}
+// nouvelle fiche : après l'ancre et les fiches déjà ouvertes à sa suite ; renvoie le premier élément ajouté
+function addFiche(anchor, html) {
+  let last = anchor;
+  while (last.nextElementSibling && last.nextElementSibling.matches(".fichewrap, .homefiche, .homeroot"))
+    last = last.nextElementSibling;
+  last.insertAdjacentHTML("afterend", noIds(html));
+  return last.nextElementSibling;
 }
 function closeRoot() {
   document.querySelector("#view .rootbox")?.closest(".fichewrap")?.remove();
@@ -1997,7 +2019,12 @@ function closeFiches(keepPractice = false) {
   SE.root = null;
 }
 document.addEventListener("click", ev => {
-  if (ev.target.closest("#rclose")) { closeFiches(!!document.querySelector("#view .practice")); return; }
+  if (ev.target.closest(".rclose")) {  // croix : seule cette fiche racine se referme
+    const w = ev.target.closest(".fichewrap");
+    if (SE.root && w && w.dataset.key === `r:${SE.root.key}`) SE.root = null;
+    w && (w.closest(".homeroot") || w).remove();
+    return;
+  }
   const el = ev.target.closest("[data-r]");
   if (!el || !el.closest("#view") || ev.target.closest("mark[data-fiche]")) return;
   // question de vocabulaire : seule la réponse (le mot) a une astérisque
@@ -2009,23 +2036,24 @@ document.addEventListener("click", ev => {
     : src[0] === "p" ? ((CUR_TEXT && CUR_TEXT.phrases[+src.slice(1)]) || {roots: []}).roots[+k]
     : e ? ((src === "a" ? (e.answer || {}).roots : e.roots) || [])[+k] : null;
   if (!r) return;
-  const same = SE.root && SE.root.key === el.dataset.r;
-  closeFiches(src === "x");  // l'ancienne fiche (vidéo ou racine) disparaît sans animation
-  if (same) return;  // second clic sur le même mot : la fiche se referme
+  // les autres fiches restent ouvertes ; second clic sur le même mot : sa fiche racine se referme
+  if (removeFiche(`r:${el.dataset.r}`)) { if (SE.root && SE.root.key === el.dataset.r) SE.root = null; return; }
   const book = document.querySelector("#view [data-fiche][data-inline]");
+  const anchor = document.querySelector(src === "x" ? "#view .practice" : src[0] === "p" ? "#view .fanchor"
+    : "#view .evalp");
   if (el.querySelector("mark") && book && (src === "q" || src === "a")) {
-    // mot surligné de l'exercice : la fiche pédagogique (comme le livre ouvert), puis dessous la fiche racine
-    SE.fiche = {id: book.dataset.fiche, rang: book.dataset.rang, anim: true};
-    book.classList.add("on");
+    // mot surligné de l'exercice : la fiche pédagogique (comme le livre ouvert, si elle n'est pas déjà ouverte),
+    // puis dessous la fiche racine
+    const open = document.querySelector('#view .fichewrap[data-key^="f:"]');
+    if (!open) { SE.fiche = {id: book.dataset.fiche, rang: book.dataset.rang, anim: true}; book.classList.add("on"); }
     SE.root = {key: el.dataset.r, r};
-    document.querySelector("#view .evalp").insertAdjacentHTML("afterend", ficheBox() + rootBox(false));
-    wireFiche(false); revealFiche(); SE.fiche.anim = false;
+    const w = addFiche(anchor, (open ? "" : ficheBox()) + rootBox(!!open));
+    if (!open) { wireFiche(false, w.querySelector("iframe")); SE.fiche.anim = false; }
+    revealFiche(null, w);
     return;
   }
   SE.root = {key: el.dataset.r, r};
-  document.querySelector(src === "x" ? "#view .practice" : src[0] === "p" ? "#view .fanchor" : "#view .evalp")
-    .insertAdjacentHTML("afterend", rootBox(true));
-  revealFiche();
+  revealFiche(null, addFiche(anchor, rootBox(true)));
 });
 // déclinaison : le passage surligné est la forme déclinée travaillée ; un clic ouvre (ou referme) la fiche
 // pédagogique de l'item, comme le livre ouvert (un mot à racine ouvre en plus sa fiche racine, voir plus haut)
@@ -2037,19 +2065,21 @@ document.addEventListener("click", ev => {
 function ficheBox() {
   const f = SE.fiche;
   if (!f) return "";
-  return `<div class="fichewrap"><div class="fichebox${f.anim ? " covered" : ""}" id="fichebox"><iframe id="ficheframe"
-    title="Fiche vidéo" scrolling="no" src="${ficheUrl(f.id, f.rang)}"></iframe></div></div>`;
+  return `<div class="fichewrap" data-key="f:${esc(f.id)}|${esc(f.rang || "")}"><div class="fichebox${f.anim
+    ? " covered" : ""}" id="fichebox"><iframe id="ficheframe" title="Fiche vidéo" scrolling="no"
+    src="${ficheUrl(f.id, f.rang)}"></iframe></div></div>`;
 }
 // ouverture d'une fiche (livre ouvert, mot à racine ou introduction) : l'écran se place au début de la fiche, qui se
 // dévoile de haut en bas ; then : appelé à la fin du dévoilement
-async function revealFiche(then) {
-  // l'écran se place au début de la fiche (une fois la fiche chargée, pour que la page soit assez haute)
-  const fr = $("ficheframe");
+async function revealFiche(then, w0) {
+  // l'écran se place au début de la fiche (une fois la fiche chargée, pour que la page soit assez haute) ;
+  // w0 : la fiche à dévoiler (sinon la première de la page)
+  const fr = w0 ? w0.querySelector("iframe") : $("ficheframe");
   for (let i = 0; i < 30 && fr && fr.isConnected && !fr.offsetHeight; i++) await new Promise(r => setTimeout(r, 50));
-  const w = document.querySelector(".fichewrap");
-  if (!w) return;
+  const w = w0 || document.querySelector(".fichewrap");
+  if (!w || !w.isConnected) return;
   scrollTo({top: w.getBoundingClientRect().top + scrollY - 16, behavior: "smooth"});
-  const box = $("fichebox");
+  const box = w0 ? w0.querySelector(".fichebox") : $("fichebox");
   if (!box) return;
   box.classList.replace("covered", "uncover");
   if (then) setTimeout(then, 2400);
@@ -2093,8 +2123,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .exs li > .ex-line { order: 1 !important; justify-content: flex-start !important; }
   .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
   .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
-function wireFiche(anim) {
-  const fr = $("ficheframe");
+function wireFiche(anim, fr = $("ficheframe")) {
   if (!fr) return;
   fr.onload = () => {
     const d = fr.contentDocument;
@@ -2110,7 +2139,7 @@ function wireFiche(anim) {
     const fit = () => { fr.style.height = d.documentElement.scrollHeight + "px"; tocLater(); };
     fit();
     new ResizeObserver(fit).observe(d.body);
-    if (anim) $("fichebox").classList.add("unveil");
+    if (anim) fr.closest(".fichebox").classList.add("unveil");
   };
 }
 
