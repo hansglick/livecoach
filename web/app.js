@@ -333,12 +333,21 @@ function tocSync(force = false) {
   // puis 30 % plus grande, le tout divisé par deux (12,4 px au plus, 7,8 px au moins)
   t.style.setProperty("--tocfs", `${Math.round(fs * 6.5) / 10}px`); t.style.maxWidth = `${Math.max(0, avail)}px`;
   // trait arrêté : du centre du premier cercle au centre du dernier (cercles mesurés depuis la liste)
-  const ul = $("stlist"), cs = ul.querySelectorAll("button i");
+  // (cercles des encadrés seulement : les rubriques de fiche ont leur propre branche, décalée à droite)
+  const ul = $("stlist"), cs = ul.querySelectorAll("li:not(.sub) > button i");
+  ul.querySelectorAll(".stbr").forEach(x => x.remove());
   if (cs.length) {
     const u = ul.getBoundingClientRect().top, c = i => { const r = i.getBoundingClientRect();
       return r.top - u + r.height / 2; };
     ul.style.setProperty("--a", `${c(cs[0])}px`);
     ul.style.setProperty("--z", `${ul.clientHeight - c(cs[cs.length - 1])}px`);
+    // branche : du cercle de la fiche jusqu'à la dernière de ses rubriques
+    ul.querySelectorAll("li:not(.sub) + li.sub").forEach(f => {
+      let l = f;
+      while (l.nextElementSibling?.classList.contains("sub")) l = l.nextElementSibling;
+      const a = c(f.previousElementSibling.querySelector("i")), z = c(l.querySelector("i"));
+      ul.insertAdjacentHTML("beforeend", `<span class="stbr" style="top:${a}px;height:${z - a}px"></span>`);
+    });
   }
   tocSpy();
 }
@@ -2042,6 +2051,7 @@ async function revealFiche(then) {
 const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !important; background: transparent;
     margin: 0; }
   .app { height: auto; display: block; } .main { display: block; }
+  @media (prefers-color-scheme: light) { :root { --line: #dedede; } }  /* gris neutre : bordures et fond */
   .read { overflow: visible; padding: 24px 28px 32px; background: var(--line); border: 1px solid var(--line);
     border-radius: 8px; }
   .sheet { max-width: none; }
