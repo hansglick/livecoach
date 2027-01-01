@@ -1418,8 +1418,8 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
   border-top-left-radius: 6px; }
 #stlist .stbr.l { left: 5.5px; width: 0; border-left-width: 1px; }
 #stlist li.sub button { grid-template-columns: 8px auto; }
-#stlist li.sub button i { width: 8px; height: 8px; border-color: var(--rc, var(--ink));
-  background: var(--rc, var(--ink)); }  /* pastille pleine, couleur de la rubrique */
+#stlist li.sub button i { width: 8px; height: 8px; border-color: var(--grey-2);
+  background: var(--grey-2); }  /* pastille pleine, grise */
 #stlist li.sub button b { font-size: .9em; }
 @keyframes stin { from { opacity: 0; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
