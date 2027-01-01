@@ -49,7 +49,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1&v=2#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=3#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);
@@ -1841,7 +1841,7 @@ function drawMain0(s) {
   // la fiche s'ouvre sous l'évaluation
   $("view").innerHTML = `<div class="col">${bar}${SE.info ? info : ""}<div class="panel exo${SE.hint ? ""
     : " hint-off"}${hintAnim ? " hintanim" : ""}${e.sub === "declinaison" ? " decl" : ""}">
-      <div class="ptitle">${e.intro ? `Introduction · exercice ${e.intro} / 3` : "Exercice"}</div>${body}</div>
+      <div class="ptitle">Exercice</div>${body}</div>
     <div class="panel evalp"><div class="ptitle">Évaluation</div>
       ${VERDICT}${e.answer ? answerHtml(e.answer.he, e.answer.fr, e.sub === "trad" ? e.covered : null) : ""}</div>
     ${ficheBox()}${rootBox()}</div>`;
