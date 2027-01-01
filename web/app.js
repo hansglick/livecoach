@@ -2315,7 +2315,7 @@ function wireFiche(anim, fr = $("ficheframe")) {
     const chroma = c => { const m = c.match(/\d+(\.\d+)?/g); return !!m && (m[3] === undefined || +m[3] > 0)
       && Math.max(+m[0], +m[1], +m[2]) - Math.min(+m[0], +m[1], +m[2]) > 24; };
     d.querySelectorAll(".sheet .part *").forEach(x => {
-      if (x.closest(".sw")) return;
+      if (x.closest(".sw, .bgrid")) return;  // (pastilles et schéma des binyanim : couleurs d'origine)
       const cs = d.defaultView.getComputedStyle(x);
       // (intitulés après puce et tout texte en gras, hors titres, compris)
       const col = x.closest(".r-sch, .ref .mo") ? VIOLET : SOFT;
