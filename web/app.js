@@ -2306,8 +2306,8 @@ function wireFiche(anim, fr = $("ficheframe")) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
-    // rubriques : titre gris, bordure gauche violet désaturé, toute autre couleur (hors noir et gris) en violet (sauf les
-    // pastilles .sw, qui montrent de vraies couleurs)
+    // rubriques : titre gris, bordure gauche violet désaturé, toute autre couleur (hors noir et gris) en violet
+    // (sauf les pastilles .sw, qui montrent de vraies couleurs)
     const chroma = c => { const m = c.match(/\d+(\.\d+)?/g); return !!m && (m[3] === undefined || +m[3] > 0)
       && Math.max(+m[0], +m[1], +m[2]) - Math.min(+m[0], +m[1], +m[2]) > 24; };
     d.querySelectorAll(".sheet .part *").forEach(x => {
