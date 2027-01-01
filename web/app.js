@@ -2254,7 +2254,10 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .part { --rc: #6b3fd4; --sk: #6b3fd4; --mould: #6b3fd4; --accent: #6b3fd4; --r-post: #6b3fd4;
     border-left-color: #7a6aa6 !important; }
   .sheet .part > h3, .sheet .part > summary { color: #a3a3a3 !important; }
-.sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #7a6aa6 !important; }
+.sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #6b3fd4 !important; }
+/* seuls violets désaturés : les puces (pas les petites puces grises des exemples) et la bordure gauche */
+.sheet .part li:not(.cases .exs li, .mould .exs li, .puces .exs li, .ctr-v > li)::before {
+  background-color: #7a6aa6 !important; }
   .read { overflow: visible; padding: 24px 28px 32px; background: #ededed; border: 1px solid var(--line);
     border-radius: 8px; }
   .sheet { max-width: none; }
@@ -2291,8 +2294,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .exs li > .ex-ph { order: 2 !important; text-align: left !important; }
   .sheet .exs li > .ex-fr { order: 3 !important; text-align: left !important; }`;
 const VIOLET = "#6b3fd4";  // violet de la page d'accueil
-// fiches : intitulés en gras après une puce (hors schéma) et « Schéma des binyanim » en violet désaturé
-const SOFT = "#7a6aa6", SOFT_RGB = "rgb(122, 106, 166)";
+// fiches : intitulés en gras après une puce (hors schéma) et « Schéma des binyanim » (en violet)
 const SOFT_SEL = ".part:not(.r-sch) li > h4, .part:not(.r-sch) li > b, .bschema";
 function wireFiche(anim, fr = $("ficheframe")) {
   if (!fr) return;
@@ -2314,12 +2316,9 @@ function wireFiche(anim, fr = $("ficheframe")) {
     d.querySelectorAll(".sheet .part *").forEach(x => {
       if (x.closest(".sw")) return;
       const cs = d.defaultView.getComputedStyle(x);
-      // intitulés après puce et tout texte en gras (hors schéma, titres et terminaisons des tables de référence) :
-      // violet désaturé
-      const soft = x.closest(SOFT_SEL) && cs.color === SOFT_RGB
-        || +cs.fontWeight >= 600 && !x.closest(".r-sch, .ref .mo, h3, summary");
-      if (soft) x.style.setProperty("color", SOFT, "important");
-      else if (chroma(cs.color)) x.style.setProperty("color", VIOLET, "important");
+      // intitulés après puce et tout texte en gras (hors titres) : violet, comme les autres couleurs
+      const vio = x.closest(SOFT_SEL) || +cs.fontWeight >= 600 && !x.closest("h3, summary");
+      if (vio || chroma(cs.color)) x.style.setProperty("color", VIOLET, "important");
       for (const side of ["Top", "Right", "Bottom", "Left"])
         if (parseFloat(cs[`border${side}Width`]) && chroma(cs[`border${side}Color`]))
           x.style.setProperty(`border-${side.toLowerCase()}-color`, VIOLET, "important");
