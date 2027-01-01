@@ -2250,9 +2250,9 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
     margin: 0; }
   .app { height: auto; display: block; } .main { display: block; }
   @media (prefers-color-scheme: light) { :root { --line: #dedede; } }  /* gris neutre : bordures et fond */
-  /* rubriques : titre du gris des titres d'encadrés, bordure gauche noire, couleurs en violet */
+  /* rubriques : titre du gris des titres d'encadrés, bordure gauche violet désaturé, couleurs en violet */
   .sheet .part { --rc: #6b3fd4; --sk: #6b3fd4; --mould: #6b3fd4; --accent: #6b3fd4; --r-post: #6b3fd4;
-    border-left-color: #141414 !important; }
+    border-left-color: #7a6aa6 !important; }
   .sheet .part > h3, .sheet .part > summary { color: #a3a3a3 !important; }
 .sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #7a6aa6 !important; }
   .read { overflow: visible; padding: 24px 28px 32px; background: #ededed; border: 1px solid var(--line);
@@ -2306,7 +2306,7 @@ function wireFiche(anim, fr = $("ficheframe")) {
       const w = d.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
-    // rubriques : titre gris, bordure gauche noire, toute autre couleur (hors noir et gris) en violet (sauf les
+    // rubriques : titre gris, bordure gauche violet désaturé, toute autre couleur (hors noir et gris) en violet (sauf les
     // pastilles .sw, qui montrent de vraies couleurs)
     const chroma = c => { const m = c.match(/\d+(\.\d+)?/g); return !!m && (m[3] === undefined || +m[3] > 0)
       && Math.max(+m[0], +m[1], +m[2]) - Math.min(+m[0], +m[1], +m[2]) > 24; };
