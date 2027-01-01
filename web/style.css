@@ -1408,8 +1408,11 @@ html:has(.smenu.open) .stoc { --shx: 56px; }
 #stlist li.sub { position: relative; padding-left: 34px; }
 #stlist li.sub::before { content: ""; position: absolute; left: 22px; top: 50%; width: 10px;
   border-top: 1px solid var(--ink); }
-#stlist .stbr { position: absolute; left: 12px; width: 10px; border-top: 1px solid var(--ink);
-  border-right: 1px solid var(--ink); border-top-right-radius: 6px; pointer-events: none; }
+#stlist .stbr { position: absolute; pointer-events: none; border: 0 solid var(--ink); }
+#stlist .stbr.a { left: 5.5px; width: 11px; border-left-width: 1px; border-bottom-width: 1px;
+  border-bottom-left-radius: 6px; }
+#stlist .stbr.b { left: 16px; width: 7px; border-top-width: 1px; border-right-width: 1px;
+  border-top-right-radius: 6px; }
 #stlist li.sub button { grid-template-columns: 8px auto; }
 #stlist li.sub button i { width: 8px; height: 8px; }
 #stlist li.sub button b { font-size: .9em; }

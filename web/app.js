@@ -49,7 +49,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString("fr-FR", {day: "2-digi
 // ---------- fiche (tiroir) ----------
 // rang : partie de la fiche à ouvrir (mots interrogatifs : la famille du mot travaillé), sinon celle de l'item
 const ficheUrl = (id, rang) => { const f = item(id).fiche;
-  return `/fiches.html?embed=1&v=3#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
+  return `/fiches.html?embed=1&v=4#k=${encodeURIComponent(f.id)}|${rang || f.rang}`; };
 function openFiche(id, rang) {
   $("drawer-title").innerHTML = itemLabel(id);
   $("drawer-frame").src = ficheUrl(id, rang);
@@ -345,8 +345,13 @@ function tocSync(force = false) {
     ul.querySelectorAll("li:not(.sub) + li.sub").forEach(f => {
       let l = f;
       while (l.nextElementSibling?.classList.contains("sub")) l = l.nextElementSibling;
-      const a = c(f.previousElementSibling.querySelector("i")), z = c(l.querySelector("i"));
-      ul.insertAdjacentHTML("beforeend", `<span class="stbr" style="top:${a}px;height:${z - a}px"></span>`);
+      // encoche sous le nom de la fiche (qui reste lisible) : descente le long du trait, virage vers la droite,
+      // puis descente jusqu'à la dernière rubrique
+      const fb = f.previousElementSibling.querySelector("button"), a = c(fb.querySelector("i"));
+      const z = c(l.querySelector("i"));
+      const y = Math.min(fb.getBoundingClientRect().bottom - u + 4, c(f.querySelector("i")) - 10);
+      ul.insertAdjacentHTML("beforeend", `<span class="stbr a" style="top:${a}px;height:${y - a}px"></span><span
+        class="stbr b" style="top:${y}px;height:${z - y}px"></span>`);
     });
   }
   tocSpy();
@@ -2052,7 +2057,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
     margin: 0; }
   .app { height: auto; display: block; } .main { display: block; }
   @media (prefers-color-scheme: light) { :root { --line: #dedede; } }  /* gris neutre : bordures et fond */
-  .read { overflow: visible; padding: 24px 28px 32px; background: var(--line); border: 1px solid var(--line);
+  .read { overflow: visible; padding: 24px 28px 32px; background: #ededed; border: 1px solid var(--line);
     border-radius: 8px; }
   .sheet { max-width: none; }
   /* en séance : seules les rubriques pédagogiques (pas de leçons, de post-it ni de contraintes de création) */
