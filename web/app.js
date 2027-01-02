@@ -2256,6 +2256,7 @@ const FICHE_INLINE = `html, body { height: auto !important; overflow: visible !i
   .sheet .part > h3, .sheet .part > summary { color: #a3a3a3 !important; }
 .sheet .part:not(.r-sch) li > h4, .sheet .part:not(.r-sch) li > b, .bschema { color: #7a6aa6 !important; }
 .sheet .part:not(.r-sch) { --rc: #7a6aa6; --sk: #7a6aa6; --mould: #7a6aa6; --accent: #7a6aa6; --r-post: #7a6aa6; }
+.sheet .part .ref { --rc: #6b3fd4; --sk: #6b3fd4; --mould: #6b3fd4; --accent: #6b3fd4; --r-post: #6b3fd4; }
 /* seuls violets désaturés : les puces (pas les petites puces grises des exemples) et la bordure gauche */
 .sheet .part li:not(.cases .exs li, .mould .exs li, .puces .exs li, .ctr-v > li)::before {
   background-color: #7a6aa6 !important; }
@@ -2311,14 +2312,14 @@ function wireFiche(anim, fr = $("ficheframe")) {
       while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/\s*\(\d+\s*\/\s*\d+\)/g, "");
     });
     // rubriques : titre gris, toute autre couleur (hors noir et gris) en violet désaturé, sauf la rubrique schéma
-    // et les terminaisons des tables de référence (violet normal) et les pastilles .sw (vraies couleurs)
+    // et les tables de référence (violet normal) et les pastilles .sw (vraies couleurs)
     const chroma = c => { const m = c.match(/\d+(\.\d+)?/g); return !!m && (m[3] === undefined || +m[3] > 0)
       && Math.max(+m[0], +m[1], +m[2]) - Math.min(+m[0], +m[1], +m[2]) > 24; };
     d.querySelectorAll(".sheet .part *").forEach(x => {
       if (x.closest(".sw, .bgrid")) return;  // (pastilles et schéma des binyanim : couleurs d'origine)
       const cs = d.defaultView.getComputedStyle(x);
       // (intitulés après puce et tout texte en gras, hors titres, compris)
-      const col = x.closest(".r-sch, .ref .mo") ? VIOLET : SOFT;
+      const col = x.closest(".r-sch, .ref") ? VIOLET : SOFT;  // (tables de référence : violet vif)
       const vio = x.closest(SOFT_SEL) || +cs.fontWeight >= 600 && !x.closest("h3, summary");
       if (vio || chroma(cs.color)) x.style.setProperty("color", col, "important");
       for (const side of ["Top", "Right", "Bottom", "Left"])
